@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feud! · Board</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='30' ry='20' fill='%231436a3' stroke='%23ffd04d' stroke-width='4'/%3E%3Ctext x='32' y='41' font-size='26' font-family='Impact,sans-serif' text-anchor='middle' fill='%23ffd04d'%3EF!%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/feud.css" />
+    <link rel="stylesheet" href="css/board.css" />
+  </head>
+  <body class="board">
+    <div class="stage-bg" aria-hidden="true"></div>
+    <div class="marquee" aria-hidden="true"></div>
+
+    <div class="frame" id="frame">
+      <section class="scr scr-empty" data-screen="empty">
+        <div class="logo"><span class="logo-word">FEUD!</span></div>
+        <p>Waiting for the host to start a game…</p>
+        <a class="btn ghost" href="./">Open setup</a>
+      </section>
+
+      <section class="scr scr-logo" data-screen="logo">
+        <div class="logo big-logo"><span class="logo-word">FEUD!</span></div>
+        <h1 class="logo-title" id="logoTitle"></h1>
+        <div class="logo-vs">
+          <span id="logoTeam0"></span>
+          <em>vs</em>
+          <span id="logoTeam1"></span>
+        </div>
+      </section>
+
+      <section class="scr scr-round" data-screen="round">
+        <div class="round-top">
+          <div class="round-label" id="roundLabel"></div>
+          <div class="bank" id="bankBox">
+            <span class="bank-num" id="bank">0</span>
+          </div>
+          <div class="round-mult" id="roundMult"></div>
+        </div>
+        <div class="question" id="question"><span></span></div>
+        <div class="board-shell">
+          <div class="answers" id="answers"></div>
+        </div>
+        <div class="teams">
+          <div class="team" id="team0">
+            <div class="team-name"></div>
+            <div class="team-score"></div>
+            <div class="team-strikes"></div>
+            <div class="team-badge"></div>
+          </div>
+          <div class="team" id="team1">
+            <div class="team-name"></div>
+            <div class="team-score"></div>
+            <div class="team-strikes"></div>
+            <div class="team-badge"></div>
+          </div>
+        </div>
+        <div class="splash" id="splash">
+          <div class="splash-round" id="splashRound"></div>
+          <div class="splash-mult" id="splashMult"></div>
+        </div>
+      </section>
+
+      <section class="scr scr-final" data-screen="final">
+        <div class="final-kicker" id="finalKicker">And the winner is…</div>
+        <div class="final-winner" id="finalWinner"></div>
+        <div class="final-scores" id="finalScores"></div>
+      </section>
+
+      <section class="scr scr-fm" data-screen="fastmoney">
+        <div class="fm-head">
+          <div class="fm-title">FAST MONEY</div>
+          <div class="fm-timer" id="fmTimer"><span>20</span></div>
+        </div>
+        <div class="fm-board">
+          <div class="fm-col" id="fmCol0"></div>
+          <div class="fm-col" id="fmCol1"></div>
+        </div>
+        <div class="fm-total">
+          <span>TOTAL</span>
+          <strong id="fmTotal">0</strong>
+          <em id="fmTarget"></em>
+        </div>
+      </section>
+
+      <div class="strike-overlay" id="strikes" aria-hidden="true"></div>
+      <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="tools">
+      <button type="button" class="tool" id="muteBtn" title="Mute (M)">Sound on</button>
+      <button type="button" class="tool" id="fsBtn" title="Fullscreen (F)">Fullscreen</button>
+    </div>
+
+    <div class="start" id="start">
+      <div class="logo"><span class="logo-word">FEUD!</span></div>
+      <button class="btn lg" type="button" id="startBtn">Click to start the show</button>
+      <p>This turns on sound. Drag this window to the TV and press <span class="kbd">F</span> for fullscreen.</p>
+    </div>
+
+    <script src="data/games.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/board.js"></script>
+  </body>
+</html>

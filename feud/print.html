@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feud! · Host answer sheet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/print.css" />
+  </head>
+  <body>
+    <div class="toolbar">
+      <a class="tb-back" href="./">← Setup</a>
+      <label class="tb-select">
+        <span>Game</span>
+        <select id="gamePick"></select>
+      </label>
+      <button type="button" class="tb-print" id="printBtn">Print</button>
+    </div>
+    <main id="sheets"></main>
+
+    <script src="data/games.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/print.js"></script>
+  </body>
+</html>

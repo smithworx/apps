@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feud! · Host</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='30' ry='20' fill='%231436a3' stroke='%23ffd04d' stroke-width='4'/%3E%3Ctext x='32' y='41' font-size='26' font-family='Impact,sans-serif' text-anchor='middle' fill='%23ffd04d'%3EF!%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/feud.css" />
+    <link rel="stylesheet" href="css/host.css" />
+  </head>
+  <body class="host">
+    <div class="stage-bg" aria-hidden="true"></div>
+
+    <header class="host-bar">
+      <a class="brand" href="./" title="Back to setup"><span class="logo"><span class="logo-word">FEUD!</span></span><span class="brand-tag">Host</span></a>
+      <div class="bar-game" id="barGame"></div>
+      <nav class="round-tabs" id="roundTabs" aria-label="Rounds"></nav>
+      <div class="bar-actions">
+        <button class="btn ghost sm" type="button" data-act="undo" id="undoBtn" title="Undo (U)">Undo</button>
+        <button class="btn ghost sm" type="button" data-act="print">Print answers</button>
+        <button class="btn blue sm" type="button" data-act="openBoard">Open board</button>
+      </div>
+    </header>
+
+    <main class="host-main" id="main">
+      <section class="host-play" id="play"></section>
+      <aside class="host-side" id="side"></aside>
+    </main>
+
+    <section class="host-empty" id="empty" hidden>
+      <div class="logo"><span class="logo-word">FEUD!</span></div>
+      <h1>No game in progress</h1>
+      <p>Pick a game and name your teams on the setup page.</p>
+      <a class="btn lg" href="./">Go to setup</a>
+    </section>
+
+    <script src="data/games.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/host.js"></script>
+  </body>
+</html>

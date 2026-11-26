@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feud! · Family survey game night</title>
+    <meta name="description" content="A family survey game for the big screen. A board for the TV, a control panel for the host, and printable answer sheets." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='30' ry='20' fill='%231436a3' stroke='%23ffd04d' stroke-width='4'/%3E%3Ctext x='32' y='41' font-size='26' font-family='Impact,sans-serif' text-anchor='middle' fill='%23ffd04d'%3EF!%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/feud.css" />
+    <link rel="stylesheet" href="css/setup.css" />
+  </head>
+  <body class="setup">
+    <div class="stage-bg" aria-hidden="true"></div>
+
+    <main class="setup-main">
+      <header class="hero">
+        <div class="logo hero-logo"><span class="logo-word">FEUD!</span></div>
+        <p class="tagline">Survey says… it's game night. Pick a game, name your teams, and put the board on the big screen.</p>
+      </header>
+
+      <section id="resume" class="resume panel" hidden>
+        <div>
+          <span class="pill">Game in progress</span>
+          <h2 id="resumeTitle"></h2>
+          <p id="resumeMeta"></p>
+        </div>
+        <div class="resume-actions">
+          <button class="btn ghost" id="resumeBoard" type="button">Open board</button>
+          <a class="btn" href="host.html">Resume hosting</a>
+        </div>
+      </section>
+
+      <section class="panel step-panel">
+        <header class="step-head">
+          <span class="step-num">1</span>
+          <h2>Pick a game</h2>
+          <div class="chips" id="themes" role="toolbar" aria-label="Filter by theme"></div>
+        </header>
+        <div class="game-grid" id="games" role="radiogroup" aria-label="Games"></div>
+      </section>
+
+      <section class="split">
+        <div class="panel step-panel">
+          <header class="step-head">
+            <span class="step-num">2</span>
+            <h2>Name your teams</h2>
+          </header>
+          <div class="teams-form">
+            <label class="team-field">
+              <span>Left team</span>
+              <input class="field" id="team0" maxlength="20" value="The Smiths" autocomplete="off" />
+            </label>
+            <span class="vs">VS</span>
+            <label class="team-field">
+              <span>Right team</span>
+              <input class="field" id="team1" maxlength="20" value="The Joneses" autocomplete="off" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel step-panel">
+          <header class="step-head">
+            <span class="step-num">3</span>
+            <h2>Play</h2>
+          </header>
+          <div class="play-box">
+            <p class="selected" id="selected">Pick a game to begin.</p>
+            <div class="play-actions">
+              <button class="btn ghost" id="printBtn" type="button" disabled>Print answers</button>
+              <button class="btn lg" id="startBtn" type="button" disabled>Start game</button>
+            </div>
+            <p class="fine">Start game opens the board in a new window and turns this tab into the host panel.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="howto">
+        <article>
+          <h3><span>1</span>Board on the TV</h3>
+          <p>Drag the board window to your TV or projector and press <span class="kbd">F</span> for fullscreen. Click it once so sound can play.</p>
+        </article>
+        <article>
+          <h3><span>2</span>Host on the laptop</h3>
+          <p>The host panel shows every answer. Click answers to reveal them, press <span class="kbd">X</span> for strikes, and the scores add up for you.</p>
+        </article>
+        <article>
+          <h3><span>3</span>Print the answers</h3>
+          <p>Want a paper copy? Print the answer sheet for one game or <a href="print.html?game=all">every game</a> before the party.</p>
+        </article>
+      </section>
+
+      <footer class="setup-foot">Answers are written for fun, not from a real survey. Board and host need to run in the same browser on the same computer.</footer>
+    </main>
+
+    <script src="data/games.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/setup.js"></script>
+  </body>
+</html>

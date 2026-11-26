@@ -10,6 +10,7 @@ This repository contains lightweight apps, each in its own folder.
 ## Current apps
 
 - `countdown`
+- `feud`: family survey game (TV board, host panel, printable answers)
 
 ## Deployment
 
