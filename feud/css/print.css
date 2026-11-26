@@ -143,8 +143,8 @@ main {
 .rounds {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 14px;
-  margin-top: 12px;
+  gap: 8px 14px;
+  margin-top: 10px;
 }
 
 .round {
@@ -196,7 +196,7 @@ main {
   grid-template-columns: 16px 1fr auto;
   align-items: center;
   gap: 6px;
-  padding: 2px 4px;
+  padding: 1px 4px;
   font-size: 11px;
   border-bottom: 1px dotted var(--line);
 }
@@ -235,7 +235,7 @@ main {
 }
 
 .fast {
-  margin-top: 12px;
+  margin-top: 10px;
   padding: 9px 11px;
   border-radius: 10px;
   background: #f3f5fc;

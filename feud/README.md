@@ -42,6 +42,7 @@ The board and host stay in sync with `BroadcastChannel` and `localStorage`, so b
 
 ## Printing
 
+- Host cheat sheet: `guide.html` (one page of tips and shortcuts)
 - One game: `print.html?game=<id>`, or the **Print answers** button on the setup page
 - Every game: `print.html?game=all`
 

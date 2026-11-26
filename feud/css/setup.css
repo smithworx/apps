@@ -304,6 +304,17 @@
   color: var(--gold-300);
 }
 
+.guide-link {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.guide-link a {
+  color: var(--gold-300);
+}
+
 .setup-foot {
   text-align: center;
   font-size: 0.8rem;
