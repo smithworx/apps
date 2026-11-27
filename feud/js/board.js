@@ -153,8 +153,9 @@
     const winner = a.score > b.score ? 0 : 1;
     $("finalKicker").textContent = tie ? "What a game!" : "And the winner is…";
     $("finalWinner").textContent = tie ? "It's a tie!" : s.teams[winner].name;
+    $("finalWinner").className = "final-winner" + (tie ? "" : " t" + winner);
     $("finalScores").innerHTML = s.teams
-      .map((t, i) => `<div class="${!tie && i === winner ? "won" : ""}"><span>${esc(t.name)}</span><strong>${t.score}</strong></div>`)
+      .map((t, i) => `<div class="t${i} ${!tie && i === winner ? "won" : ""}"><span>${esc(t.name)}</span><strong>${t.score}</strong></div>`)
       .join("");
   }
 
@@ -222,6 +223,52 @@
     }
   }
 
+  const FM_STEP = 2000;
+  const FM_FIRST_TEXT = 300;
+  const FM_FIRST_POINTS = 1300;
+
+  // Reveals one player's column answer by answer: text, a beat, then points.
+  function revealFastMoney(s, ev) {
+    const rows = $("fmCol" + ev.player).querySelectorAll(".fm-row");
+    const totalEl = $("fmTotal");
+    const targetEl = $("fmTarget");
+    const totalBox = document.querySelector(".fm-total");
+    const finalTotal = F.fmTotals(s.fm).shown;
+    let running = ev.before;
+    totalEl.textContent = running;
+    targetEl.textContent = "/ " + F.FAST_MONEY_TARGET;
+    totalBox.classList.remove("win");
+
+    ev.qs.forEach((q, k) => {
+      const row = rows[q];
+      if (!row) return;
+      const [text, pts] = row.children;
+      text.classList.remove("in");
+      pts.classList.remove("in");
+      text.classList.add("pending");
+      pts.classList.add("pending");
+      setTimeout(() => {
+        text.classList.remove("pending");
+        text.classList.add("in");
+        S.play("whoosh");
+      }, FM_FIRST_TEXT + k * FM_STEP);
+      setTimeout(() => {
+        pts.classList.remove("pending");
+        pts.classList.add("in");
+        const value = Number(pts.textContent) || 0;
+        S.play(value > 0 ? "ding" : "buzz");
+        running += value;
+        totalEl.textContent = running;
+        if (k === ev.qs.length - 1) {
+          totalEl.textContent = finalTotal;
+          const won = finalTotal >= F.FAST_MONEY_TARGET;
+          targetEl.textContent = won ? "WINNER!" : "/ " + F.FAST_MONEY_TARGET;
+          totalBox.classList.toggle("win", won);
+        }
+      }, FM_FIRST_POINTS + k * FM_STEP);
+    });
+  }
+
   function showStrikes(count) {
     const el = $("strikes");
     el.innerHTML = Array.from({ length: count }, () => `<div class="big-x">X</div>`).join("");
@@ -234,6 +281,9 @@
     if (fx.id === lastFx) return;
     lastFx = fx.id;
     if (fresh || Date.now() - fx.at > 4000) return;
+
+    const seq = (fx.events || []).find((e) => e.kind === "fmRevealPlayer");
+    const seqEnd = seq ? FM_FIRST_POINTS + (seq.qs.length - 1) * FM_STEP + 300 : 400;
 
     (fx.events || []).forEach((ev) => {
       switch (ev.kind) {
@@ -291,11 +341,14 @@
         case "fmZero":
           S.play("buzz");
           break;
+        case "fmRevealPlayer":
+          revealFastMoney(s, ev);
+          break;
         case "fmWin":
           setTimeout(() => {
             S.play("fanfare");
             confetti(320);
-          }, 400);
+          }, seqEnd);
           break;
         case "timerStart":
           lastTick = null;

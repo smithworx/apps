@@ -12,6 +12,10 @@
   --red-500: #ef3340;
   --red-700: #a3121d;
   --green-500: #22c55e;
+  --team0: #ff8a3d;
+  --team0-deep: #b4480c;
+  --team1: #22d3ee;
+  --team1-deep: #0a7d93;
   --ink: #f5f7ff;
   --muted: #a7b3dd;
   --line: rgba(167, 179, 221, 0.18);
@@ -48,6 +52,21 @@ select {
 
 [hidden] {
   display: none !important;
+}
+
+.t0 {
+  --tc: var(--team0);
+  --tc-deep: var(--team0-deep);
+}
+
+.t1 {
+  --tc: var(--team1);
+  --tc-deep: var(--team1-deep);
+}
+
+.tname {
+  color: var(--tc);
+  font-weight: 800;
 }
 
 .stage-bg {

@@ -136,6 +136,13 @@
   });
 
   $("resumeBoard").addEventListener("click", () => F.openBoard());
+  $("endGame").addEventListener("click", () => {
+    const s = F.load();
+    if (!s) return;
+    if (!confirm(`End "${F.getGame(s.gameId).title}"? The scores will be cleared.`)) return;
+    F.clear();
+    renderResume();
+  });
 
   const lastPick = localStorage.getItem("feud:pick");
   if (lastPick && F.getGame(lastPick)) selected = lastPick;

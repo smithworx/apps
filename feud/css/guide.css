@@ -39,6 +39,13 @@
   color: var(--blue);
 }
 
+.guide .lead {
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .guide ul,
 .guide ol {
   margin: 0;

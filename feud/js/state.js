@@ -273,6 +273,35 @@
         break;
       }
 
+      case "fmPass": {
+        const e = s.fm.entries[action.player][action.q];
+        e.text = "";
+        e.points = 0;
+        e.set = true;
+        break;
+      }
+
+      case "fmRevealPlayer": {
+        const p = action.player;
+        const before = fmTotals(s.fm).shown;
+        const qs = [];
+        s.fm.entries[p].forEach((e, q) => {
+          if (!e.set) Object.assign(e, { text: "", points: 0, set: true });
+          if (!e.shownPoints) {
+            e.shownText = true;
+            e.shownPoints = true;
+            qs.push(q);
+          }
+        });
+        if (!qs.length) return null;
+        if (p === 1) s.fm.hideP1 = false;
+        s.fm.timer = null;
+        const after = fmTotals(s.fm).shown;
+        events.push({ kind: "fmRevealPlayer", player: p, qs, before });
+        if (before < FAST_MONEY_TARGET && after >= FAST_MONEY_TARGET) events.push({ kind: "fmWin" });
+        break;
+      }
+
       case "fmClear": {
         s.fm.entries[action.player][action.q] = { text: "", points: 0, set: false, shownText: false, shownPoints: false };
         break;
