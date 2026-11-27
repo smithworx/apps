@@ -14,8 +14,8 @@ window.FEUD_GAMES = [
         { a: "Take a nap", p: 41 }, { a: "Watch football", p: 22 }, { a: "Eat dessert", p: 11 }, { a: "Do the dishes", p: 8 },
         { a: "Go for a walk", p: 6 }, { a: "Play games", p: 5 }, { a: "Loosen their belt", p: 3 } ] },
       { q: "Name something people say they're thankful for", mult: 1, answers: [
-        { a: "Family", p: 45 }, { a: "Health", p: 17 }, { a: "Friends", p: 11 }, { a: "Food", p: 8 },
-        { a: "Their home", p: 6 }, { a: "Their job", p: 5 } ] },
+        { a: "Family", p: 42 }, { a: "God", p: 18 }, { a: "Health", p: 14 }, { a: "Friends", p: 9 },
+        { a: "Food", p: 6 }, { a: "Their home", p: 5 } ] },
       { q: "Name something you pass around the dinner table", mult: 2, answers: [
         { a: "Rolls", p: 33 }, { a: "Gravy", p: 24 }, { a: "Salt and pepper", p: 18 }, { a: "Butter", p: 12 }, { a: "Mashed potatoes", p: 8 } ] },
       { q: "Name a reason Thanksgiving dinner might be late", mult: 3, answers: [
