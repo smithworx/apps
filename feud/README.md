@@ -35,7 +35,7 @@ The board and host stay in sync with `BroadcastChannel` and `localStorage`, so b
 | `1`–`8` | Reveal an answer |
 | `X` | Strike |
 | `Space` | Next step (show question, next round) |
-| `←` / `→` | Give control to the left or right team |
+| `←` / `→` | Give control to the team on the host's left or right (host panel faces the room, so this is mirrored from the TV) |
 | `U` | Undo |
 | `F` | Fullscreen (board) |
 | `M` | Mute (board) |

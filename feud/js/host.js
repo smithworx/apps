@@ -81,13 +81,13 @@
     const r = s.round;
     const inRound = s.screen === "round";
     const m = F.multFor(game, s.roundIndex);
-    const team = (t) => {
+    const team = (t, end) => {
       let tag = "";
       if (inRound && r.stage === "play" && r.control === t) tag = "Playing";
       if (inRound && r.stage === "steal" && other(r.control) === t) tag = "Can steal";
       if (inRound && r.stage === "done" && r.awardedTo === t) tag = `+${r.bank}`;
       return `
-        <div class="sb-team t${t} ${tag ? "on" : ""}">
+        <div class="sb-team t${t} ${end ? "end" : ""} ${tag ? "on" : ""}">
           <span class="sb-side">${t === 0 ? "Left" : "Right"} side of TV</span>
           <span class="sb-name">${esc(s.teams[t].name)}</span>
           <span class="sb-score">${s.teams[t].score}</span>
@@ -96,13 +96,13 @@
     };
     return `
       <div class="scoreboard">
-        ${team(0)}
+        ${team(1)}
         <div class="sb-bank ${inRound ? "" : "dim"}">
           <span>Round bank</span>
           <strong>${inRound ? r.bank : "–"}</strong>
           <em>${inRound && m > 1 ? `×${m} points` : "&nbsp;"}</em>
         </div>
-        ${team(1)}
+        ${team(0, true)}
       </div>`;
   }
 
@@ -176,8 +176,8 @@
           "faceoff",
           "Face-off",
           "One player from each team buzzes in. If they name an answer on the list below, click it. Then pick the team that plays.",
-          `<button class="btn team-btn t0 lg" type="button" data-act="control" data-team="0"><span class="kbd">←</span> ${esc(s.teams[0].name)} play</button>
-           <button class="btn team-btn t1 lg" type="button" data-act="control" data-team="1">${esc(s.teams[1].name)} play <span class="kbd">→</span></button>`,
+          `<button class="btn team-btn t1 lg" type="button" data-act="control" data-team="1"><span class="kbd">←</span> ${esc(s.teams[1].name)} play</button>
+           <button class="btn team-btn t0 lg" type="button" data-act="control" data-team="0">${esc(s.teams[0].name)} play <span class="kbd">→</span></button>`,
           `<button class="link" type="button" data-act="strike">Wrong answer: show an X <span class="kbd">X</span></button>`
         );
         break;
@@ -374,9 +374,10 @@
   }
 
   function sideView(s) {
-    const teams = s.teams
+    const teams = [1, 0]
+      .map((i) => [s.teams[i], i])
       .map(
-        (t, i) => `
+        ([t, i]) => `
         <div class="side-team t${i}">
           <span class="side-label">${i === 0 ? "Left" : "Right"} side of TV</span>
           <input class="team-input" data-key="name-${i}" data-rename="${i}" value="${esc(t.name)}" maxlength="20" aria-label="${i === 0 ? "Left" : "Right"} team name" />
@@ -410,7 +411,7 @@
           <dt><span class="kbd">1</span>–<span class="kbd">8</span></dt><dd>Reveal answer</dd>
           <dt><span class="kbd">X</span></dt><dd>Strike</dd>
           <dt><span class="kbd">Space</span></dt><dd>Next step</dd>
-          <dt><span class="kbd">←</span> <span class="kbd">→</span></dt><dd>Left / right team plays</dd>
+          <dt><span class="kbd">←</span> <span class="kbd">→</span></dt><dd>Team on your left / right plays</dd>
           <dt><span class="kbd">U</span></dt><dd>Undo</dd>
         </dl>
       </div>`;
@@ -502,7 +503,7 @@
       ev.target.blur();
       return;
     }
-    F.handleKey(ev);
+    F.handleKey(ev, { mirror: true });
   });
 
   setInterval(updateTimer, 200);

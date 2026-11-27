@@ -144,18 +144,18 @@ body.host {
   transition: box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.sb-team.t1 {
+.sb-team.end {
   grid-template-columns: auto 1fr;
   text-align: right;
 }
 
-.sb-team.t1 .sb-score {
+.sb-team.end .sb-score {
   grid-column: 1;
   grid-row: 1 / 3;
 }
 
-.sb-team.t1 .sb-side,
-.sb-team.t1 .sb-name {
+.sb-team.end .sb-side,
+.sb-team.end .sb-name {
   grid-column: 2;
 }
 
@@ -878,11 +878,13 @@ body.host {
   .fm-totals {
     margin-left: 0;
   }
-}
 
-@media (max-width: 760px) {
   .host-bar {
     flex-wrap: wrap;
+  }
+
+  .bar-actions {
+    margin-left: auto;
   }
 
   .round-tabs {
@@ -891,6 +893,9 @@ body.host {
     width: 100%;
     justify-content: space-between;
   }
+}
+
+@media (max-width: 760px) {
 
   .scoreboard {
     grid-template-columns: 1fr 1fr;

@@ -436,7 +436,8 @@
   }
 
   // Shared shortcuts for host and board. Returns true if the key was handled.
-  function handleKey(ev) {
+  // mirror: the host faces the room, so their left is the TV's right.
+  function handleKey(ev, { mirror = false } = {}) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || isTyping(ev)) return false;
     const s = load();
     if (!s) return false;
@@ -450,9 +451,9 @@
     } else if (k === "u") {
       dispatch({ type: "undo" });
     } else if (k === "arrowleft") {
-      dispatch({ type: "control", team: 0 });
+      dispatch({ type: "control", team: mirror ? 1 : 0 });
     } else if (k === "arrowright") {
-      dispatch({ type: "control", team: 1 });
+      dispatch({ type: "control", team: mirror ? 0 : 1 });
     } else {
       return false;
     }
