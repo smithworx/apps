@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sharkboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Chakra Petch"', 'sans-serif'],
+            sans: ['Sora', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ink: { 950: '#061018', 900: '#0A1A24', 800: '#122836', 700: '#1C3A4D' },
+            fin: '#2DD4BF',
+            bite: '#F43F5E',
+            reef: '#38BDF8',
+            flare: '#FDE047',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg0: #061018;
+      --bg1: #0A1A24;
+    }
+    body.command-skin {
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(45, 212, 191, 0.14), transparent 50%),
+        radial-gradient(ellipse 70% 45% at 100% 0%, rgba(244, 63, 94, 0.1), transparent 48%),
+        linear-gradient(165deg, #061018 0%, #0A1A24 55%, #0D2430 100%);
+      min-height: 100vh;
+    }
+    .display-screen {
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(ellipse at 85% 100%, rgba(244, 63, 94, 0.18), transparent 45%),
+        #061018;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #1C3A4D; border-radius: 999px; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(253, 224, 71, 0); }
+    }
+    .timer-urgent { animation: pulseGlow 1.1s infinite; }
+
+    @keyframes dispTimerPulse {
+      0%, 100% { color: #FDE047; transform: scale(1); }
+      50% { color: #F43F5E; transform: scale(1.05); }
+    }
+    .disp-timer-urgent { animation: dispTimerPulse 0.8s ease-in-out infinite; }
+
+    @keyframes countdownBoom {
+      0% { opacity: 0; transform: scale(0.5); }
+      40% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .countdown-boom { animation: countdownBoom 0.5s cubic-bezier(0.2, 0.85, 0.25, 1) both; }
+
+    @keyframes displayPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .display-pop { animation: displayPop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+    #displayRoot:fullscreen,
+    #displayRoot:-webkit-full-screen {
+      width: 100%; height: 100%; overflow: auto;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(ellipse at 85% 100%, rgba(244, 63, 94, 0.18), transparent 45%),
+        #061018;
+    }
+
+    .score-hit { animation: displayPop 0.28s ease-out; }
+    .game-chip.active {
+      border-color: rgba(45, 212, 191, 0.7);
+      background: rgba(45, 212, 191, 0.12);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+    }
+  </style>
+</head>
+<body class="command-skin text-slate-100 font-sans selection:bg-fin selection:text-ink-950">
+
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-ink-900/95 border border-fin/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+      <span class="w-2.5 h-2.5 rounded-full bg-fin"></span>
+      <span id="toastText" class="text-sm font-semibold">Ready</span>
+    </div>
+  </div>
+
+  <!-- ========== PLAYER DISPLAY ========== -->
+  <div id="displayRoot" class="hidden display-screen fixed inset-0 z-[60] overflow-auto">
+    <div class="min-h-full flex flex-col px-6 sm:px-12 py-8 max-w-[1500px] mx-auto w-full">
+      <div class="flex items-center justify-between gap-4 mb-8">
+        <div class="font-display text-lg sm:text-xl font-bold uppercase tracking-[0.18em] text-fin">Sharkboard</div>
+        <div class="flex items-center gap-2">
+          <div id="dispModeBadge" class="px-3 py-1 rounded-lg border border-ink-700 bg-ink-900/80 text-[11px] font-bold uppercase tracking-wider text-flare">Scoreboard</div>
+          <button type="button" id="dispFullscreenBtn" onclick="toggleDisplayFullscreen()" class="min-h-[40px] px-3 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-sm font-bold uppercase tracking-wide">Fullscreen</button>
+        </div>
+      </div>
+
+      <div id="dispScoreboardView" class="flex-1 flex flex-col justify-center gap-10 display-pop">
+        <div class="text-center space-y-3">
+          <div id="dispTag" class="inline-flex px-4 py-1.5 rounded-lg text-sm font-bold uppercase tracking-wider border bg-fin/15 text-fin border-fin/40">NOW PLAYING</div>
+          <h1 id="dispTitle" class="font-display text-4xl sm:text-6xl md:text-7xl font-bold uppercase tracking-tight text-white leading-[1.05]">Free Play</h1>
+          <p id="dispPlayers" class="text-base sm:text-xl text-slate-300">10 Blue vs 10 Red</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch">
+          <div class="rounded-[2rem] border-2 border-reef/50 bg-reef/10 px-6 py-10 text-center">
+            <div class="text-sm font-bold uppercase tracking-[0.25em] text-reef mb-3">Blue</div>
+            <div id="dispBlueScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none">0</div>
+          </div>
+          <div class="rounded-[2rem] border border-ink-700 bg-ink-950/70 px-6 py-10 text-center flex flex-col justify-center">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Clock</div>
+            <div id="dispTimer" class="font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none">10:00</div>
+            <div id="dispTimerStatus" class="mt-3 text-sm font-bold uppercase tracking-wider text-slate-400">Ready</div>
+          </div>
+          <div class="rounded-[2rem] border-2 border-bite/50 bg-bite/10 px-6 py-10 text-center">
+            <div class="text-sm font-bold uppercase tracking-[0.25em] text-bite mb-3">Red</div>
+            <div id="dispRedScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none">0</div>
+          </div>
+        </div>
+        <p id="dispSummary" class="text-center text-slate-400 text-lg max-w-3xl mx-auto"></p>
+      </div>
+
+      <div id="dispRulesView" class="hidden flex-1 flex flex-col justify-center gap-6 display-pop">
+        <div class="text-center space-y-2">
+          <div class="text-sm font-bold uppercase tracking-[0.25em] text-flare">Rules</div>
+          <h2 id="dispRulesTitle" class="font-display text-4xl sm:text-6xl font-bold uppercase text-white">Rules</h2>
+        </div>
+        <ul id="dispRulesList" class="space-y-4 max-w-4xl mx-auto w-full"></ul>
+        <div class="max-w-4xl mx-auto w-full rounded-2xl border border-fin/40 bg-fin/10 px-6 py-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-fin mb-2">Win Condition</div>
+          <p id="dispWinCondition" class="text-xl sm:text-2xl text-white font-semibold leading-snug"></p>
+        </div>
+      </div>
+
+      <div id="dispCountdownView" class="hidden flex-1 flex flex-col justify-center items-center gap-4 display-pop">
+        <div class="text-sm font-bold uppercase tracking-[0.3em] text-slate-400">Get Ready</div>
+        <div id="dispCountdownLabel" class="font-display font-bold uppercase text-flare leading-none countdown-boom" style="font-size: clamp(7rem, 28vw, 16rem);">3</div>
+        <div id="dispCountdownGame" class="text-2xl sm:text-3xl font-display font-bold uppercase text-white text-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== COMMAND / REF ========== -->
+  <div id="commandRoot" class="min-h-screen">
+    <header class="border-b border-white/5 bg-ink-950/40 backdrop-blur-md sticky top-0 z-40">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-fin/20 border border-fin/40 flex items-center justify-center font-display text-fin text-lg font-bold">S</div>
+          <div>
+            <div class="font-display text-xl font-bold uppercase tracking-wide text-white leading-none">Sharkboard</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Scoreboard · Games · Display</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openPlayerDisplay()" class="min-h-[42px] px-4 py-2 rounded-xl bg-fin text-ink-950 font-bold text-xs uppercase tracking-wide hover:bg-teal-300 active:scale-95 transition">Open Display</button>
+          <button type="button" onclick="flashDisplayRules()" class="min-h-[42px] px-3 py-2 rounded-xl bg-flare/15 border border-flare/40 text-flare font-bold text-xs uppercase tracking-wide hover:bg-flare/25 active:scale-95 transition">Flash Rules</button>
+          <button type="button" onclick="showDisplayScoreboard()" class="min-h-[42px] px-3 py-2 rounded-xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Show Board</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <!-- NOW PLAYING -->
+      <section class="space-y-2">
+        <label for="gameNameInput" class="text-[11px] font-bold uppercase tracking-[0.2em] text-fin">Now Playing</label>
+        <input id="gameNameInput" type="text" maxlength="80" placeholder="Game name…" autocomplete="off" oninput="onGameNameInput()"
+          class="w-full bg-ink-950/80 border border-ink-700 focus:border-fin rounded-2xl px-4 py-4 text-xl sm:text-2xl font-display font-bold uppercase tracking-tight text-white placeholder:text-slate-600 focus:outline-none" />
+      </section>
+
+      <!-- SCOREBOARD -->
+      <section class="rounded-[2rem] border border-white/10 bg-ink-950/50 backdrop-blur-sm p-4 sm:p-6 shadow-2xl shadow-black/30">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+          <!-- Blue -->
+          <div class="rounded-3xl border-2 border-reef/40 bg-gradient-to-b from-reef/15 to-transparent p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-sm font-bold uppercase tracking-[0.2em] text-reef">Blue</div>
+              <button type="button" onclick="resetTeamScore('blue')" class="text-[10px] uppercase tracking-wider text-slate-500 hover:text-reef">Zero</button>
+            </div>
+            <div id="blueScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none text-center my-2">0</div>
+            <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
+              <button type="button" onclick="updateScore('blue', -1)" class="min-h-[56px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-2xl font-bold text-slate-200 active:scale-95 transition">−</button>
+              <button type="button" onclick="updateScore('blue', 1)" class="min-h-[56px] rounded-2xl bg-reef/25 hover:bg-reef/35 border border-reef/50 text-2xl font-bold text-reef active:scale-95 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Clock -->
+          <div id="timerBox" class="rounded-3xl border border-ink-700 bg-ink-900/80 p-4 sm:p-5 flex flex-col items-center justify-between text-center order-first lg:order-none">
+            <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500" id="activeTimerLabel">Free Play</div>
+            <div class="my-3">
+              <div id="timerDisplay" class="font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none">10:00</div>
+              <div id="timerStatusTag" class="mt-2 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400">Ready</div>
+            </div>
+            <div class="w-full space-y-2">
+              <div class="grid grid-cols-3 gap-2">
+                <button id="startPauseBtn" onclick="toggleTimer()" class="min-h-[48px] rounded-2xl bg-fin hover:bg-teal-300 text-ink-950 font-bold text-xs uppercase tracking-wide active:scale-95 transition">Start</button>
+                <button type="button" onclick="startGameCountdown()" class="min-h-[48px] rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs uppercase tracking-wide hover:bg-emerald-500/30 active:scale-95 transition">3-2-1</button>
+                <button type="button" onclick="resetTimer()" class="min-h-[48px] rounded-2xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Reset</button>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 pt-1">
+                <input id="freePlayMin" type="number" min="0" max="99" value="10" inputmode="numeric" class="w-12 bg-ink-950 border border-ink-700 rounded-lg px-1 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin" />
+                <span class="text-slate-500 font-mono">:</span>
+                <input id="freePlaySec" type="number" min="0" max="59" value="0" inputmode="numeric" class="w-12 bg-ink-950 border border-ink-700 rounded-lg px-1 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin" />
+                <button type="button" onclick="applyCustomClock()" class="min-h-[36px] px-3 rounded-lg bg-flare/15 border border-flare/40 text-flare font-bold text-[11px] uppercase tracking-wide">Set Clock</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Red -->
+          <div class="rounded-3xl border-2 border-bite/40 bg-gradient-to-b from-bite/15 to-transparent p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-sm font-bold uppercase tracking-[0.2em] text-bite">Red</div>
+              <button type="button" onclick="resetTeamScore('red')" class="text-[10px] uppercase tracking-wider text-slate-500 hover:text-bite">Zero</button>
+            </div>
+            <div id="redScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none text-center my-2">0</div>
+            <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
+              <button type="button" onclick="updateScore('red', -1)" class="min-h-[56px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-2xl font-bold text-slate-200 active:scale-95 transition">−</button>
+              <button type="button" onclick="updateScore('red', 1)" class="min-h-[56px] rounded-2xl bg-bite/25 hover:bg-bite/35 border border-bite/50 text-2xl font-bold text-bite active:scale-95 transition">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-1">Signals</span>
+            <button type="button" onclick="playSignal('short')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-flare font-bold text-xs uppercase">Short</button>
+            <button type="button" onclick="playSignal('long')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-flare/30 text-flare font-bold text-xs uppercase">Long</button>
+            <button type="button" onclick="playSignal('double')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Double</button>
+            <button type="button" onclick="playSignal('triple')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Triple</button>
+            <button type="button" onclick="playSignal('horn')" class="min-h-[40px] px-3 rounded-xl bg-bite/20 border border-bite/40 text-bite font-bold text-xs uppercase">Horn</button>
+          </div>
+          <button type="button" onclick="resetScores()" class="min-h-[40px] px-3 rounded-xl text-slate-500 hover:text-white hover:bg-ink-800 text-xs font-bold uppercase tracking-wide transition">Reset scores</button>
+        </div>
+      </section>
+
+      <!-- GAME PICKER -->
+      <section>
+        <div class="flex items-end justify-between gap-3 mb-3">
+          <div>
+            <h2 class="font-display text-lg font-bold uppercase tracking-wide text-white">Games</h2>
+            <p class="text-sm text-slate-400">Tap a game to set the name and timer.</p>
+          </div>
+        </div>
+        <div id="gamePicker" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const GAME_BLOCKS = [
+      {
+        id: 'freeplay',
+        timeRange: 'Custom',
+        durationMin: 10,
+        defaultTimerSec: 600,
+        sweepSec: 0,
+        title: 'Free Play',
+        tag: 'OPEN PLAY',
+        tagColor: 'bg-fin/15 text-fin border-fin/40',
+        players: '10 Blue vs 10 Red',
+        summary: 'Open play — set your own clock and go.',
+        rules: [
+          '5-Foot Mercy Rule: Never shoot point-blank—yell "FREEZE!" within 5 feet.',
+          'Body Shots Only: Headshots do not count. Darts bouncing off table sheets do not count.',
+          'Ammo: One communal crate for reloads—otherwise pick up darts where they land.',
+          'Play fair, call your hits, and have fun until the clock (or the ref) says stop.'
+        ],
+        winCondition: 'No fixed win condition — free play until time expires or the ref ends the round.'
+      },
+      {
+        id: 'block1',
+        timeRange: '0:00 – 0:08',
+        durationMin: 8,
+        defaultTimerSec: 480,
+        sweepSec: 0,
+        title: 'Safety Briefing & Squad Split',
+        tag: 'BRIEFING',
+        tagColor: 'bg-flare/15 text-flare border-flare/40',
+        players: 'All 20 → 10 Blue vs 10 Red',
+        summary: 'Gear check, name-tape on personal blasters, and 3 golden rules.',
+        rules: [
+          '5-Foot Mercy Rule: Never shoot point-blank—yell "FREEZE!" within 5 feet.',
+          'Body Shots Only: Headshots do not count. Darts bouncing off table sheets do not count.',
+          'Ammo: One communal crate for reloads—otherwise pick up darts where they land. No hoarding.'
+        ],
+        winCondition: 'All 20 players geared up, banded into Blue vs Red, and lined up at Home Bases.'
+      },
+      {
+        id: 'block2',
+        timeRange: '0:08 – 0:20',
+        durationMin: 12,
+        defaultTimerSec: 300,
+        sweepSec: 120,
+        title: 'Medic / Freeze Tag',
+        tag: 'WARMUP · 5 MIN',
+        tagColor: 'bg-reef/15 text-reef border-reef/40',
+        players: '10v10 · 1 Medic per team',
+        summary: 'Fast opener that teaches flanks and honest hit calls.',
+        rules: [
+          'When tagged by a dart, freeze with one hand raised.',
+          'Each team has 1 Medic who unfreezes teammates with a 3-second shoulder tap.',
+          'If a team\'s Medic gets tagged, that half ends.',
+          'Play halves, then a dart sweep.'
+        ],
+        winCondition: 'Freeze the enemy Medic or have the most unfrozen players when the horn blows.'
+      },
+      {
+        id: 'block3',
+        timeRange: '0:20 – 0:35',
+        durationMin: 15,
+        defaultTimerSec: 360,
+        sweepSec: 180,
+        title: 'Capture the Core',
+        tag: 'OBJECTIVE · 6 MIN',
+        tagColor: 'bg-orange-500/15 text-orange-300 border-orange-400/40',
+        players: '10v10 · Unlimited respawns',
+        summary: 'Capture the flag with crate-flank stealth runs.',
+        rules: [
+          'Each team places a Core behind their back-corner crate stack.',
+          'If hit while carrying, drop the Core and walk back to touch home wall to respawn.',
+          'No throwing or passing the Core.',
+          'Dart sweep & water break after the round.'
+        ],
+        winCondition: 'Bring the enemy Core home while your own Core is safe.'
+      },
+      {
+        id: 'block4',
+        timeRange: '0:35 – 0:48',
+        durationMin: 13,
+        defaultTimerSec: 600,
+        sweepSec: 180,
+        title: 'King of the Center Bunker',
+        tag: 'INTENSITY · 10 MIN',
+        tagColor: 'bg-flare/15 text-flare border-flare/40',
+        players: '10v10 · 5-sec respawn',
+        summary: 'Tug-of-war over the center table bunker.',
+        rules: [
+          'Control the center bunker and flip the marker to your color.',
+          'Tagged players return to home wall, count to 5, re-enter.',
+          'Ref tracks hold time or awards points for control.'
+        ],
+        winCondition: 'Most cumulative control of the center bunker.'
+      },
+      {
+        id: 'block5',
+        timeRange: '0:48 – 1:02',
+        durationMin: 14,
+        defaultTimerSec: 360,
+        sweepSec: 120,
+        title: 'Zombies vs Humans',
+        tag: 'CHAOS · 6 MIN',
+        tagColor: 'bg-violet-500/15 text-violet-300 border-violet-400/40',
+        players: '3 Zombies vs 17 Humans',
+        summary: 'Infection survival with limited starting ammo.',
+        rules: [
+          '3 Zombies (taggers) vs 17 Humans (6 darts to start).',
+          'Tagged humans drop blasters in the Safe Zone and join the horde.',
+          'Shot zombies freeze and count to 10.',
+          'Run two rounds if you want.'
+        ],
+        winCondition: 'Humans win with any survivors; Zombies win by infecting everyone.'
+      },
+      {
+        id: 'block6',
+        timeRange: '1:02 – 1:20',
+        durationMin: 18,
+        defaultTimerSec: 360,
+        sweepSec: 180,
+        title: 'U-Fortress Attack & Defend',
+        tag: 'FINALE · 6 MIN',
+        tagColor: 'bg-bite/15 text-bite border-bite/40',
+        players: '8 Defenders vs 12 Attackers',
+        summary: 'Siege the NE fortress, then swap sides.',
+        rules: [
+          'Build a U-fortress at the NE end with all 3 tables.',
+          'Defenders hold; attackers have unlimited respawns.',
+          'Breach and hit the target inside before time runs out.',
+          'Swap roles for half 2.'
+        ],
+        winCondition: 'Fastest breach as attackers — or hold the full clock as defenders.'
+      }
+    ];
+
+    let activeBlockId = 'freeplay';
+    let timerSeconds = 600;
+    let initialTimerSeconds = 600;
+    let timerInterval = null;
+    let isRunning = false;
+    let scores = { blue: 0, red: 0 };
+    let displayScreen = 'scoreboard';
+    let countdownLabel = '';
+    let countdownTimers = [];
+    let customGameTitle = 'Free Play';
+    let displayChannel = null;
+    let lastDisplayScreen = null;
+    let lastDisplayBlockId = null;
+    let lastCountdownLabel = null;
+    let signalAudioCtx = null;
+
+    const DISPLAY_STORAGE_KEY = 'sharkboard-display-state';
+    const IS_DISPLAY_WINDOW = new URLSearchParams(window.location.search).get('display') === '1';
+
+    function getActiveBlock() {
+      return GAME_BLOCKS.find(b => b.id === activeBlockId) || GAME_BLOCKS[0];
+    }
+
+    function getDisplayTitle() {
+      const typed = customGameTitle.trim();
+      return typed || getActiveBlock().title;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // --- Audio ---
+    function getSignalAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!signalAudioCtx) signalAudioCtx = new AudioCtx();
+      if (signalAudioCtx.state === 'suspended') signalAudioCtx.resume();
+      return signalAudioCtx;
+    }
+
+    function scheduleWhistleBlast(ctx, at, dur, peakGain = 0.28) {
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const masterGain = ctx.createGain();
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(2850, at);
+      osc2.frequency.setValueAtTime(3100, at);
+      lfo.frequency.setValueAtTime(38, at);
+      lfoGain.gain.setValueAtTime(140, at);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc1.frequency);
+      lfoGain.connect(osc2.frequency);
+      const attack = Math.min(0.03, dur * 0.15);
+      const release = Math.min(0.12, dur * 0.35);
+      masterGain.gain.setValueAtTime(0.001, at);
+      masterGain.gain.exponentialRampToValueAtTime(peakGain, at + attack);
+      masterGain.gain.setValueAtTime(peakGain, at + dur - release);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, at + dur);
+      osc1.connect(masterGain);
+      osc2.connect(masterGain);
+      masterGain.connect(ctx.destination);
+      osc1.start(at); osc2.start(at); lfo.start(at);
+      osc1.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02); lfo.stop(at + dur + 0.02);
+    }
+
+    function scheduleHorn(ctx, at, dur = 0.9) {
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc2.type = 'square';
+      osc.frequency.setValueAtTime(180, at);
+      osc2.frequency.setValueAtTime(90, at);
+      gain.gain.setValueAtTime(0.001, at);
+      gain.gain.exponentialRampToValueAtTime(0.22, at + 0.05);
+      gain.gain.setValueAtTime(0.22, at + dur - 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + dur);
+      osc.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+      osc.start(at); osc2.start(at);
+      osc.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02);
+    }
+
+    function playSignal(kind) {
+      try {
+        const ctx = getSignalAudioCtx();
+        const now = ctx.currentTime;
+        if (kind === 'short') scheduleWhistleBlast(ctx, now, 0.22, 0.3);
+        else if (kind === 'long') scheduleWhistleBlast(ctx, now, 0.75, 0.28);
+        else if (kind === 'double') {
+          scheduleWhistleBlast(ctx, now, 0.18, 0.3);
+          scheduleWhistleBlast(ctx, now + 0.28, 0.18, 0.3);
+        } else if (kind === 'triple') {
+          scheduleWhistleBlast(ctx, now, 0.14, 0.28);
+          scheduleWhistleBlast(ctx, now + 0.22, 0.14, 0.28);
+          scheduleWhistleBlast(ctx, now + 0.44, 0.14, 0.28);
+        } else if (kind === 'horn') scheduleHorn(ctx, now, 0.95);
+      } catch (e) { /* ignore */ }
+    }
+
+    function playWhistleBuzzer() { playSignal('long'); }
+
+    // --- Timer ---
+    function updateTimerUI() {
+      if (IS_DISPLAY_WINDOW) return;
+      const display = document.getElementById('timerDisplay');
+      const statusTag = document.getElementById('timerStatusTag');
+      const startBtn = document.getElementById('startPauseBtn');
+      const timerBox = document.getElementById('timerBox');
+      display.textContent = formatTime(timerSeconds);
+
+      if (timerSeconds <= 10 && timerSeconds > 0 && isRunning) {
+        display.classList.add('text-flare');
+        timerBox.classList.add('timer-urgent');
+      } else {
+        display.classList.remove('text-flare');
+        timerBox.classList.remove('timer-urgent');
+      }
+
+      if (timerSeconds === 0) {
+        statusTag.textContent = 'Time Up';
+        statusTag.className = 'mt-2 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-bite text-white';
+        startBtn.textContent = 'Start';
+      } else if (isRunning) {
+        statusTag.textContent = 'Live';
+        statusTag.className = 'mt-2 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        startBtn.textContent = 'Pause';
+      } else {
+        statusTag.textContent = timerSeconds < initialTimerSeconds ? 'Paused' : 'Ready';
+        statusTag.className = 'mt-2 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400';
+        startBtn.textContent = 'Start';
+      }
+      publishDisplayState();
+    }
+
+    function beginRoundClock() {
+      if (isRunning) return;
+      if (timerSeconds === 0) timerSeconds = initialTimerSeconds;
+      isRunning = true;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+          if (timerSeconds === 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            playWhistleBuzzer();
+            showToast('Time expired!');
+            updateTimerUI();
+          }
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        updateTimerUI();
+      } else {
+        clearGameCountdown();
+        beginRoundClock();
+      }
+    }
+
+    function resetTimer() {
+      clearGameCountdown();
+      clearInterval(timerInterval);
+      isRunning = false;
+      timerSeconds = initialTimerSeconds;
+      updateTimerUI();
+    }
+
+    function loadCustomTimer(seconds, label) {
+      clearGameCountdown();
+      clearInterval(timerInterval);
+      isRunning = false;
+      initialTimerSeconds = seconds;
+      timerSeconds = seconds;
+      document.getElementById('activeTimerLabel').textContent = label;
+      syncClockInputs(seconds);
+      updateTimerUI();
+    }
+
+    function syncClockInputs(totalSec) {
+      const mins = Math.floor(Math.max(0, totalSec) / 60);
+      const secs = Math.max(0, totalSec) % 60;
+      const minEl = document.getElementById('freePlayMin');
+      const secEl = document.getElementById('freePlaySec');
+      if (minEl) minEl.value = String(mins);
+      if (secEl) secEl.value = String(secs);
+    }
+
+    function parseClockInputs() {
+      let mins = parseInt(document.getElementById('freePlayMin').value, 10);
+      let secs = parseInt(document.getElementById('freePlaySec').value, 10);
+      if (Number.isNaN(mins) || mins < 0) mins = 0;
+      if (Number.isNaN(secs) || secs < 0) secs = 0;
+      if (secs > 59) secs = 59;
+      return mins * 60 + secs;
+    }
+
+    function applyCustomClock() {
+      const seconds = parseClockInputs();
+      if (seconds <= 0) {
+        showToast('Set a time greater than 0:00');
+        return;
+      }
+      loadCustomTimer(seconds, getDisplayTitle());
+      showToast(`Clock set to ${formatTime(seconds)}`);
+    }
+
+    function clearGameCountdown() {
+      countdownTimers.forEach(clearTimeout);
+      countdownTimers = [];
+      if (displayScreen === 'countdown') {
+        displayScreen = 'scoreboard';
+        countdownLabel = '';
+      }
+    }
+
+    function publishCountdownStep(label) {
+      displayScreen = 'countdown';
+      countdownLabel = label;
+      publishDisplayState();
+    }
+
+    function startGameCountdown() {
+      clearGameCountdown();
+      clearInterval(timerInterval);
+      isRunning = false;
+      if (timerSeconds === 0) timerSeconds = initialTimerSeconds;
+      updateTimerUI();
+
+      [
+        { label: '3', delay: 0, sound: 'short' },
+        { label: '2', delay: 1000, sound: 'short' },
+        { label: '1', delay: 2000, sound: 'short' },
+        { label: 'GO!', delay: 3000, sound: 'horn' }
+      ].forEach((step) => {
+        const id = setTimeout(() => {
+          publishCountdownStep(step.label);
+          playSignal(step.sound);
+          showToast(step.label);
+          if (step.label === 'GO!') {
+            const doneId = setTimeout(() => {
+              displayScreen = 'scoreboard';
+              countdownLabel = '';
+              beginRoundClock();
+            }, 900);
+            countdownTimers.push(doneId);
+          }
+        }, step.delay);
+        countdownTimers.push(id);
+      });
+    }
+
+    // --- Scores ---
+    function bumpScoreEl(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('score-hit');
+      void el.offsetWidth;
+      el.classList.add('score-hit');
+    }
+
+    function updateScore(team, delta) {
+      scores[team] = Math.max(0, scores[team] + delta);
+      document.getElementById('blueScore').textContent = scores.blue;
+      document.getElementById('redScore').textContent = scores.red;
+      bumpScoreEl(team === 'blue' ? 'blueScore' : 'redScore');
+      publishDisplayState();
+    }
+
+    function resetTeamScore(team) {
+      scores[team] = 0;
+      document.getElementById(team === 'blue' ? 'blueScore' : 'redScore').textContent = '0';
+      publishDisplayState();
+    }
+
+    function resetScores() {
+      scores = { blue: 0, red: 0 };
+      document.getElementById('blueScore').textContent = '0';
+      document.getElementById('redScore').textContent = '0';
+      showToast('Scores reset');
+      publishDisplayState();
+    }
+
+    // --- Game name / selection ---
+    function setGameNameInput(value, { silent = false } = {}) {
+      customGameTitle = value || '';
+      const input = document.getElementById('gameNameInput');
+      if (input && input.value !== customGameTitle) input.value = customGameTitle;
+      if (!silent) {
+        document.getElementById('activeTimerLabel').textContent = getDisplayTitle();
+        publishDisplayState();
+      }
+    }
+
+    function onGameNameInput() {
+      const input = document.getElementById('gameNameInput');
+      customGameTitle = input ? input.value : '';
+      document.getElementById('activeTimerLabel').textContent = getDisplayTitle();
+      displayScreen = 'scoreboard';
+      publishDisplayState();
+    }
+
+    function selectGame(blockId) {
+      const block = GAME_BLOCKS.find(b => b.id === blockId);
+      if (!block) return;
+      activeBlockId = blockId;
+      displayScreen = 'scoreboard';
+      setGameNameInput(block.title, { silent: true });
+      loadCustomTimer(block.defaultTimerSec, block.title);
+      renderGamePicker();
+      showToast(`Loaded ${block.title}`);
+    }
+
+    function renderGamePicker() {
+      const root = document.getElementById('gamePicker');
+      if (!root) return;
+      root.innerHTML = GAME_BLOCKS.map((block) => {
+        const active = block.id === activeBlockId;
+        return `
+          <button type="button" onclick="selectGame('${block.id}')" class="game-chip text-left rounded-2xl border border-ink-700 bg-ink-950/60 hover:border-fin/40 hover:bg-ink-900/80 p-4 transition active:scale-[0.99] ${active ? 'active' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${block.tagColor}">${block.tag}</span>
+              <span class="font-mono text-xs text-slate-400">${formatTime(block.defaultTimerSec)}</span>
+            </div>
+            <div class="font-display text-base font-bold uppercase tracking-tight text-white leading-snug">${block.title}</div>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${block.summary}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- Display sync ---
+    function buildDisplayState() {
+      const block = getActiveBlock();
+      let timerStatus = 'Ready';
+      if (timerSeconds === 0) timerStatus = 'Time Up';
+      else if (isRunning) timerStatus = 'Live';
+      else if (timerSeconds < initialTimerSeconds) timerStatus = 'Paused';
+
+      return {
+        blockId: block.id,
+        title: getDisplayTitle(),
+        tag: customGameTitle.trim() ? 'NOW PLAYING' : block.tag,
+        tagColor: customGameTitle.trim() ? 'bg-fin/15 text-fin border-fin/40' : block.tagColor,
+        players: block.players,
+        summary: block.summary,
+        rules: block.rules,
+        winCondition: block.winCondition,
+        scores: { ...scores },
+        timerSeconds,
+        timerStatus,
+        screen: displayScreen,
+        countdownLabel,
+        updatedAt: Date.now()
+      };
+    }
+
+    function publishDisplayState() {
+      if (IS_DISPLAY_WINDOW) return;
+      const state = buildDisplayState();
+      try { localStorage.setItem(DISPLAY_STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+      if (displayChannel) displayChannel.postMessage({ type: 'state', state });
+    }
+
+    function openPlayerDisplay() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('display', '1');
+      window.open(url.toString(), 'sharkboardDisplay', 'noopener,noreferrer');
+      publishDisplayState();
+      showToast('Display opened — drag to the TV');
+    }
+
+    function flashDisplayRules() {
+      displayScreen = 'rules';
+      publishDisplayState();
+      showToast('Rules flashed to display');
+    }
+
+    function showDisplayScoreboard() {
+      displayScreen = 'scoreboard';
+      publishDisplayState();
+      showToast('Display → scoreboard');
+    }
+
+    function applyDisplayState(state) {
+      if (!state) return;
+      const badge = document.getElementById('dispModeBadge');
+      const scoreView = document.getElementById('dispScoreboardView');
+      const rulesView = document.getElementById('dispRulesView');
+      const countdownView = document.getElementById('dispCountdownView');
+      const countdownEl = document.getElementById('dispCountdownLabel');
+      const timerEl = document.getElementById('dispTimer');
+
+      document.getElementById('dispTitle').textContent = state.title || '';
+      document.getElementById('dispPlayers').textContent = state.players || '';
+      document.getElementById('dispSummary').textContent = state.summary || '';
+      document.getElementById('dispBlueScore').textContent = state.scores?.blue ?? 0;
+      document.getElementById('dispRedScore').textContent = state.scores?.red ?? 0;
+      timerEl.textContent = formatTime(state.timerSeconds ?? 0);
+      document.getElementById('dispTimerStatus').textContent = state.timerStatus || 'Ready';
+      document.getElementById('dispCountdownGame').textContent = state.title || '';
+
+      const secs = state.timerSeconds ?? 0;
+      const urgent = secs > 0 && secs <= 10 && state.timerStatus === 'Live';
+      timerEl.classList.toggle('disp-timer-urgent', urgent);
+
+      const tagEl = document.getElementById('dispTag');
+      tagEl.textContent = state.tag || '';
+      tagEl.className = `inline-flex px-4 py-1.5 rounded-lg text-sm font-bold uppercase tracking-wider border ${state.tagColor || 'bg-ink-800 text-slate-300 border-ink-700'}`;
+
+      document.getElementById('dispRulesTitle').textContent = state.title || 'Rules';
+      document.getElementById('dispWinCondition').textContent = state.winCondition || '';
+      document.getElementById('dispRulesList').innerHTML = (state.rules || []).map((rule, i) => `
+        <li class="flex gap-4 items-start rounded-2xl border border-ink-700 bg-ink-950/60 px-5 py-4">
+          <span class="font-mono text-flare text-xl font-bold shrink-0">${i + 1}</span>
+          <span class="text-lg sm:text-2xl text-slate-100 leading-snug">${rule}</span>
+        </li>
+      `).join('');
+
+      const showingRules = state.screen === 'rules';
+      const showingCountdown = state.screen === 'countdown';
+      scoreView.classList.toggle('hidden', showingRules || showingCountdown);
+      rulesView.classList.toggle('hidden', !showingRules);
+      countdownView.classList.toggle('hidden', !showingCountdown);
+
+      if (showingCountdown) {
+        badge.textContent = 'Countdown';
+        badge.className = 'px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-[11px] font-bold uppercase tracking-wider text-emerald-300';
+        const label = state.countdownLabel || '';
+        countdownEl.textContent = label;
+        countdownEl.classList.toggle('text-flare', label !== 'GO!');
+        countdownEl.classList.toggle('text-fin', label === 'GO!');
+        if (label !== lastCountdownLabel) {
+          countdownEl.classList.remove('countdown-boom');
+          void countdownEl.offsetWidth;
+          countdownEl.classList.add('countdown-boom');
+          lastCountdownLabel = label;
+        }
+      } else if (showingRules) {
+        badge.textContent = 'Rules';
+        badge.className = 'px-3 py-1 rounded-lg border border-flare/40 bg-flare/15 text-[11px] font-bold uppercase tracking-wider text-flare';
+        lastCountdownLabel = null;
+      } else {
+        badge.textContent = 'Scoreboard';
+        badge.className = 'px-3 py-1 rounded-lg border border-ink-700 bg-ink-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-300';
+        lastCountdownLabel = null;
+      }
+
+      const screenChanged = state.screen !== lastDisplayScreen;
+      const blockChanged = state.blockId !== lastDisplayBlockId;
+      if ((screenChanged || blockChanged) && !showingCountdown) {
+        const active = showingRules ? rulesView : scoreView;
+        active.classList.remove('display-pop');
+        void active.offsetWidth;
+        active.classList.add('display-pop');
+      }
+      if (screenChanged || blockChanged) {
+        lastDisplayScreen = state.screen;
+        lastDisplayBlockId = state.blockId;
+      }
+    }
+
+    function initDisplayChannel() {
+      try {
+        displayChannel = new BroadcastChannel('sharkboard-display');
+        displayChannel.onmessage = (event) => {
+          if (event.data?.type === 'state') applyDisplayState(event.data.state);
+          if (event.data?.type === 'request-state' && !IS_DISPLAY_WINDOW) publishDisplayState();
+        };
+      } catch (e) {
+        displayChannel = null;
+      }
+      window.addEventListener('storage', (event) => {
+        if (event.key === DISPLAY_STORAGE_KEY && event.newValue && IS_DISPLAY_WINDOW) {
+          try { applyDisplayState(JSON.parse(event.newValue)); } catch (err) { /* ignore */ }
+        }
+      });
+    }
+
+    function isDisplayFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function updateFullscreenButton() {
+      const btn = document.getElementById('dispFullscreenBtn');
+      if (btn) btn.textContent = isDisplayFullscreen() ? 'Exit Fullscreen' : 'Fullscreen';
+    }
+
+    async function toggleDisplayFullscreen() {
+      const root = document.getElementById('displayRoot');
+      try {
+        if (isDisplayFullscreen()) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else if (root.requestFullscreen) await root.requestFullscreen();
+        else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+      } catch (e) { /* ignore */ }
+      updateFullscreenButton();
+    }
+
+    function bootDisplayWindow() {
+      document.title = 'Sharkboard — Display';
+      document.getElementById('commandRoot').classList.add('hidden');
+      document.getElementById('displayRoot').classList.remove('hidden');
+      document.body.classList.remove('command-skin');
+      document.body.classList.add('display-screen', 'overflow-hidden');
+      initDisplayChannel();
+      try {
+        const cached = localStorage.getItem(DISPLAY_STORAGE_KEY);
+        if (cached) applyDisplayState(JSON.parse(cached));
+      } catch (e) { /* ignore */ }
+      if (displayChannel) displayChannel.postMessage({ type: 'request-state' });
+      document.addEventListener('fullscreenchange', updateFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+      document.addEventListener('keydown', (event) => {
+        if ((event.key === 'f' || event.key === 'F') && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) {
+          event.preventDefault();
+          toggleDisplayFullscreen();
+        }
+      });
+      updateFullscreenButton();
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('translate-x-full', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add('translate-x-full', 'opacity-0'), 2200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (IS_DISPLAY_WINDOW) {
+        bootDisplayWindow();
+        return;
+      }
+      initDisplayChannel();
+      setGameNameInput('Free Play', { silent: true });
+      renderGamePicker();
+      updateTimerUI();
+      publishDisplayState();
+    });
+  </script>
+</body>
+</html>
