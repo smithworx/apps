@@ -207,13 +207,9 @@
 
         <div id="commandTeams" class="grid gap-3 sm:gap-4"></div>
 
-        <div class="flex flex-wrap items-center gap-1.5 pt-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-1">Signals</span>
-          <button type="button" onclick="playSignal('short')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-flare font-bold text-xs uppercase">Short</button>
-          <button type="button" onclick="playSignal('long')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-flare/30 text-flare font-bold text-xs uppercase">Long</button>
-          <button type="button" onclick="playSignal('double')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Double</button>
-          <button type="button" onclick="playSignal('triple')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Triple</button>
-          <button type="button" onclick="playSignal('horn')" class="min-h-[40px] px-3 rounded-xl bg-bite/20 border border-bite/40 text-bite font-bold text-xs uppercase">Horn</button>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Signals</div>
+          <div id="signalsPad" class="flex flex-wrap gap-2"></div>
         </div>
       </section>
 
@@ -483,7 +479,26 @@
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    // --- Audio ---
+    // --- Audio / Signals ---
+    const SIGNALS = [
+      { id: 'short', label: 'Short', icon: '⏱️', tone: 'ref' },
+      { id: 'long', label: 'Long', icon: '📣', tone: 'ref' },
+      { id: 'double', label: 'Double', icon: '✌️', tone: 'ref' },
+      { id: 'triple', label: 'Triple', icon: '3️⃣', tone: 'ref' },
+      { id: 'horn', label: 'Horn', icon: '📯', tone: 'ref' },
+      { id: 'siren', label: 'Siren', icon: '🚨', tone: 'ref' },
+      { id: 'bell', label: 'Bell', icon: '🔔', tone: 'ref' },
+      { id: 'buzzer', label: 'Wrong', icon: '❌', tone: 'ref' },
+      { id: 'cheer', label: 'Cheer', icon: '🎉', tone: 'fun' },
+      { id: 'chomp', label: 'Chomp', icon: '🦈', tone: 'fun' },
+      { id: 'boing', label: 'Boing', icon: '🦘', tone: 'fun' },
+      { id: 'rimshot', label: 'Rimshot', icon: '🥁', tone: 'fun' },
+      { id: 'wah', label: 'Sad Trombone', icon: '🎺', tone: 'fun' },
+      { id: 'cluck', label: 'Chicken', icon: '🐔', tone: 'fun' },
+      { id: 'fart', label: 'Oops', icon: '💨', tone: 'fun' },
+      { id: 'crickets', label: 'Crickets', icon: '🦗', tone: 'fun' }
+    ];
+
     function getSignalAudioCtx() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!signalAudioCtx) signalAudioCtx = new AudioCtx();
@@ -491,12 +506,22 @@
       return signalAudioCtx;
     }
 
+    function envGain(ctx, at, dur, peak = 0.25, attack = 0.02, release = 0.08) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, at);
+      g.gain.exponentialRampToValueAtTime(peak, at + attack);
+      g.gain.setValueAtTime(peak, at + Math.max(attack, dur - release));
+      g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+      g.connect(ctx.destination);
+      return g;
+    }
+
     function scheduleWhistleBlast(ctx, at, dur, peakGain = 0.28) {
       const osc1 = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
-      const masterGain = ctx.createGain();
+      const masterGain = envGain(ctx, at, dur, peakGain, Math.min(0.03, dur * 0.15), Math.min(0.12, dur * 0.35));
       osc1.type = 'sine';
       osc2.type = 'triangle';
       osc1.frequency.setValueAtTime(2850, at);
@@ -506,34 +531,172 @@
       lfo.connect(lfoGain);
       lfoGain.connect(osc1.frequency);
       lfoGain.connect(osc2.frequency);
-      const attack = Math.min(0.03, dur * 0.15);
-      const release = Math.min(0.12, dur * 0.35);
-      masterGain.gain.setValueAtTime(0.001, at);
-      masterGain.gain.exponentialRampToValueAtTime(peakGain, at + attack);
-      masterGain.gain.setValueAtTime(peakGain, at + dur - release);
-      masterGain.gain.exponentialRampToValueAtTime(0.001, at + dur);
       osc1.connect(masterGain);
       osc2.connect(masterGain);
-      masterGain.connect(ctx.destination);
       osc1.start(at); osc2.start(at); lfo.start(at);
       osc1.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02); lfo.stop(at + dur + 0.02);
     }
 
     function scheduleHorn(ctx, at, dur = 0.9) {
+      const gain = envGain(ctx, at, dur, 0.22, 0.05, 0.15);
       const osc = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
       osc.type = 'sawtooth';
       osc2.type = 'square';
       osc.frequency.setValueAtTime(180, at);
       osc2.frequency.setValueAtTime(90, at);
-      gain.gain.setValueAtTime(0.001, at);
-      gain.gain.exponentialRampToValueAtTime(0.22, at + 0.05);
-      gain.gain.setValueAtTime(0.22, at + dur - 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.001, at + dur);
-      osc.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+      osc.connect(gain); osc2.connect(gain);
       osc.start(at); osc2.start(at);
       osc.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02);
+    }
+
+    function scheduleSiren(ctx, at) {
+      const dur = 1.4;
+      const gain = envGain(ctx, at, dur, 0.2, 0.04, 0.12);
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(600, at);
+      osc.frequency.linearRampToValueAtTime(1200, at + 0.35);
+      osc.frequency.linearRampToValueAtTime(600, at + 0.7);
+      osc.frequency.linearRampToValueAtTime(1200, at + 1.05);
+      osc.frequency.linearRampToValueAtTime(600, at + dur);
+      osc.connect(gain);
+      osc.start(at); osc.stop(at + dur + 0.02);
+    }
+
+    function scheduleBell(ctx, at) {
+      const gain = envGain(ctx, at, 1.1, 0.22, 0.01, 0.6);
+      [880, 1760, 1320].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, at);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, at);
+        g.gain.exponentialRampToValueAtTime(0.18 / (i + 1), at + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 1.0 - i * 0.1);
+        osc.connect(g); g.connect(gain);
+        osc.start(at); osc.stop(at + 1.12);
+      });
+    }
+
+    function scheduleBuzzer(ctx, at) {
+      const dur = 0.55;
+      const gain = envGain(ctx, at, dur, 0.24, 0.01, 0.08);
+      const osc = ctx.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(140, at);
+      osc.connect(gain);
+      osc.start(at); osc.stop(at + dur + 0.02);
+    }
+
+    function scheduleCheer(ctx, at) {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const t = at + i * 0.09;
+        const gain = envGain(ctx, t, 0.35, 0.16, 0.01, 0.12);
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        osc.connect(gain);
+        osc.start(t); osc.stop(t + 0.38);
+      });
+    }
+
+    function scheduleChomp(ctx, at) {
+      for (let i = 0; i < 3; i++) {
+        const t = at + i * 0.16;
+        const gain = envGain(ctx, t, 0.12, 0.28, 0.005, 0.06);
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, t);
+        osc.frequency.exponentialRampToValueAtTime(40, t + 0.1);
+        osc.connect(gain);
+        osc.start(t); osc.stop(t + 0.14);
+      }
+    }
+
+    function scheduleBoing(ctx, at) {
+      const gain = envGain(ctx, at, 0.55, 0.22, 0.01, 0.2);
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, at);
+      osc.frequency.exponentialRampToValueAtTime(520, at + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(160, at + 0.45);
+      osc.connect(gain);
+      osc.start(at); osc.stop(at + 0.58);
+    }
+
+    function scheduleRimshot(ctx, at) {
+      // ba
+      let g = envGain(ctx, at, 0.08, 0.2, 0.005, 0.04);
+      let o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(180, at);
+      o.connect(g); o.start(at); o.stop(at + 0.1);
+      // dum
+      g = envGain(ctx, at + 0.12, 0.1, 0.22, 0.005, 0.05);
+      o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(140, at + 0.12);
+      o.connect(g); o.start(at + 0.12); o.stop(at + 0.24);
+      // tss — noise-ish via high square detune
+      g = envGain(ctx, at + 0.28, 0.25, 0.12, 0.005, 0.15);
+      o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.setValueAtTime(2400, at + 0.28);
+      o.connect(g); o.start(at + 0.28); o.stop(at + 0.55);
+    }
+
+    function scheduleWah(ctx, at) {
+      const notes = [400, 350, 300, 220];
+      notes.forEach((f, i) => {
+        const t = at + i * 0.22;
+        const gain = envGain(ctx, t, 0.28, 0.18, 0.02, 0.12);
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.linearRampToValueAtTime(f - 30, t + 0.25);
+        osc.connect(gain);
+        osc.start(t); osc.stop(t + 0.3);
+      });
+    }
+
+    function scheduleCluck(ctx, at) {
+      [0, 0.14, 0.28, 0.5].forEach((off, i) => {
+        const t = at + off;
+        const gain = envGain(ctx, t, 0.1, 0.2, 0.005, 0.05);
+        const osc = ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(i === 3 ? 520 : 700 + i * 40, t);
+        osc.frequency.exponentialRampToValueAtTime(280, t + 0.08);
+        osc.connect(gain);
+        osc.start(t); osc.stop(t + 0.12);
+      });
+    }
+
+    function scheduleFart(ctx, at) {
+      const gain = envGain(ctx, at, 0.55, 0.2, 0.02, 0.2);
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(180, at);
+      filter.frequency.linearRampToValueAtTime(60, at + 0.5);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(90, at);
+      osc.frequency.linearRampToValueAtTime(45, at + 0.5);
+      osc.connect(filter); filter.connect(gain);
+      osc.start(at); osc.stop(at + 0.58);
+    }
+
+    function scheduleCrickets(ctx, at) {
+      for (let i = 0; i < 8; i++) {
+        const t = at + i * 0.16 + (i % 2) * 0.04;
+        const gain = envGain(ctx, t, 0.05, 0.08, 0.002, 0.03);
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(4200 + (i % 3) * 200, t);
+        osc.connect(gain);
+        osc.start(t); osc.stop(t + 0.07);
+      }
     }
 
     function playSignal(kind) {
@@ -550,10 +713,40 @@
           scheduleWhistleBlast(ctx, now + 0.22, 0.14, 0.28);
           scheduleWhistleBlast(ctx, now + 0.44, 0.14, 0.28);
         } else if (kind === 'horn') scheduleHorn(ctx, now, 0.95);
+        else if (kind === 'siren') scheduleSiren(ctx, now);
+        else if (kind === 'bell') scheduleBell(ctx, now);
+        else if (kind === 'buzzer') scheduleBuzzer(ctx, now);
+        else if (kind === 'cheer') scheduleCheer(ctx, now);
+        else if (kind === 'chomp') scheduleChomp(ctx, now);
+        else if (kind === 'boing') scheduleBoing(ctx, now);
+        else if (kind === 'rimshot') scheduleRimshot(ctx, now);
+        else if (kind === 'wah') scheduleWah(ctx, now);
+        else if (kind === 'cluck') scheduleCluck(ctx, now);
+        else if (kind === 'fart') scheduleFart(ctx, now);
+        else if (kind === 'crickets') scheduleCrickets(ctx, now);
       } catch (e) { /* ignore */ }
     }
 
     function playWhistleBuzzer() { playSignal('long'); }
+
+    function renderSignalsPad() {
+      const root = document.getElementById('signalsPad');
+      if (!root) return;
+      root.innerHTML = SIGNALS.map((s) => {
+        const fun = s.tone === 'fun';
+        return `
+          <button type="button" onclick="playSignal('${s.id}')" title="${s.label}"
+            class="min-h-[52px] min-w-[72px] px-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 active:scale-95 transition ${
+              fun
+                ? 'bg-ink-900/80 border-ink-700 hover:border-fin/40 hover:bg-ink-800'
+                : 'bg-ink-800 border-ink-700 hover:border-flare/40'
+            }">
+            <span class="text-xl leading-none" aria-hidden="true">${s.icon}</span>
+            <span class="text-[10px] font-bold uppercase tracking-wide ${fun ? 'text-slate-300' : 'text-flare'}">${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
 
     // --- Timer ---
     function updateTimerUI() {
@@ -1015,6 +1208,7 @@
       setGameNameInput('Free Play', { silent: true });
       renderTeamCountPicker();
       renderCommandTeams();
+      renderSignalsPad();
       renderGamePicker();
       updateTimerUI();
       publishDisplayState();
