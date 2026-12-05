@@ -219,15 +219,29 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="startPauseBtn" onclick="toggleTimer()" class="px-3 py-2 rounded-lg bg-blaze hover:bg-orange-500 active:scale-95 text-white font-bold text-xs uppercase tracking-wider transition shadow-md shadow-blaze/20">
-                Start
-              </button>
-              <button onclick="resetTimer()" title="Reset Current Timer" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-                </svg>
-              </button>
+            <div class="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+              <div class="flex items-center gap-1.5 justify-end">
+                <button id="startPauseBtn" onclick="toggleTimer()" class="px-3 py-2 rounded-lg bg-blaze hover:bg-orange-500 active:scale-95 text-white font-bold text-xs uppercase tracking-wider transition shadow-md shadow-blaze/20">
+                  Start
+                </button>
+                <button onclick="resetTimer()" title="Reset Current Timer" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 justify-end">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-0.5">Free Play</span>
+                <input id="freePlayMin" type="number" min="0" max="99" value="10" inputmode="numeric" aria-label="Free Play minutes" class="w-12 bg-slate-950 border border-slate-600 rounded-lg px-1.5 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-hivis" />
+                <span class="text-slate-500 font-mono text-sm">:</span>
+                <input id="freePlaySec" type="number" min="0" max="59" value="0" inputmode="numeric" aria-label="Free Play seconds" class="w-12 bg-slate-950 border border-slate-600 rounded-lg px-1.5 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-hivis" />
+                <button type="button" onclick="loadFreePlay()" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-hivis/20 hover:bg-hivis/30 border border-hivis/50 text-hivis font-bold text-[11px] uppercase tracking-wide transition active:scale-95">
+                  Load
+                </button>
+                <button type="button" onclick="loadFreePlay(5 * 60)" class="min-h-[36px] px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px] transition active:scale-95">5m</button>
+                <button type="button" onclick="loadFreePlay(10 * 60)" class="min-h-[36px] px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px] transition active:scale-95">10m</button>
+                <button type="button" onclick="loadFreePlay(15 * 60)" class="min-h-[36px] px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px] transition active:scale-95">15m</button>
+              </div>
             </div>
           </div>
 
@@ -871,8 +885,63 @@
     // =========================================================================
     // 5b. PLAYER DISPLAY SYNC (command window ↔ display window)
     // =========================================================================
+    const FREE_PLAY_BLOCK = {
+      id: 'freeplay',
+      title: 'Free Play',
+      tag: 'FREE PLAY',
+      tagColor: 'bg-hivis/20 text-hivis border-hivis/40',
+      players: '10 Blue (SW) vs 10 Red (NE)',
+      summary: 'Open play — set your own clock and go.',
+      rules: [
+        '5-Foot Mercy Rule: Never shoot point-blank—yell "FREEZE!" within 5 feet.',
+        'Body Shots Only: Headshots do not count. Darts bouncing off table sheets do not count.',
+        'Ammo: One communal crate for reloads—otherwise pick up darts where they land.',
+        'Play fair, call your hits, and have fun until the clock (or the ref) says stop.'
+      ],
+      winCondition: 'No fixed win condition — free play until time expires or the ref ends the round.',
+      layoutPreset: 'threeLane'
+    };
+
     function getActiveBlock() {
+      if (activeBlockId === 'freeplay') return FREE_PLAY_BLOCK;
       return GAME_BLOCKS.find(b => b.id === activeBlockId) || GAME_BLOCKS[0];
+    }
+
+    function parseFreePlaySeconds() {
+      const minEl = document.getElementById('freePlayMin');
+      const secEl = document.getElementById('freePlaySec');
+      let mins = parseInt(minEl.value, 10);
+      let secs = parseInt(secEl.value, 10);
+      if (Number.isNaN(mins) || mins < 0) mins = 0;
+      if (Number.isNaN(secs) || secs < 0) secs = 0;
+      if (secs > 59) secs = 59;
+      minEl.value = String(mins);
+      secEl.value = String(secs).padStart(1, '0');
+      return mins * 60 + secs;
+    }
+
+    function syncFreePlayInputsFromSeconds(totalSec) {
+      const mins = Math.floor(Math.max(0, totalSec) / 60);
+      const secs = Math.max(0, totalSec) % 60;
+      const minEl = document.getElementById('freePlayMin');
+      const secEl = document.getElementById('freePlaySec');
+      if (minEl) minEl.value = String(mins);
+      if (secEl) secEl.value = String(secs);
+    }
+
+    function loadFreePlay(presetSeconds) {
+      const seconds = typeof presetSeconds === 'number' ? presetSeconds : parseFreePlaySeconds();
+      if (seconds <= 0) {
+        showToast('Set a Free Play time greater than 0:00');
+        return;
+      }
+      syncFreePlayInputsFromSeconds(seconds);
+      activeBlockId = 'freeplay';
+      displayScreen = 'scoreboard';
+      renderTimelineAndCards();
+      renderArenaMap(FREE_PLAY_BLOCK.layoutPreset);
+      loadCustomTimer(seconds, 'Free Play');
+      showToast(`Free Play loaded — ${formatTime(seconds)}`);
     }
 
     function buildDisplayState() {
