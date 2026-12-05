@@ -12,7 +12,7 @@ Scoreboard-first ref console for kids arena games (Nerf parties and beyond), wit
 1. Open the command page on the ref device.
 2. Click **Open Display** and drag that window to the TV (Fullscreen or `F`).
 3. Tap a **Game** to set the name and timer — or type in **Now Playing**.
-4. Drive the round: big Blue/Red +/−, **Start** / **3-2-1**, signals, **Flash Rules**.
+4. Pick **1–6 teams**, rename them, and drive scores with big +/−. Use **Start** / **3-2-1**, signals, and **Flash Rules**.
 
 ## Local
 

@@ -118,21 +118,12 @@
           <p id="dispPlayers" class="text-base sm:text-xl text-slate-300">10 Blue vs 10 Red</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch">
-          <div class="rounded-[2rem] border-2 border-reef/50 bg-reef/10 px-6 py-10 text-center">
-            <div class="text-sm font-bold uppercase tracking-[0.25em] text-reef mb-3">Blue</div>
-            <div id="dispBlueScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none">0</div>
-          </div>
-          <div class="rounded-[2rem] border border-ink-700 bg-ink-950/70 px-6 py-10 text-center flex flex-col justify-center">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Clock</div>
-            <div id="dispTimer" class="font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none">10:00</div>
-            <div id="dispTimerStatus" class="mt-3 text-sm font-bold uppercase tracking-wider text-slate-400">Ready</div>
-          </div>
-          <div class="rounded-[2rem] border-2 border-bite/50 bg-bite/10 px-6 py-10 text-center">
-            <div class="text-sm font-bold uppercase tracking-[0.25em] text-bite mb-3">Red</div>
-            <div id="dispRedScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none">0</div>
-          </div>
+        <div class="rounded-[2rem] border border-ink-700 bg-ink-950/70 px-6 py-6 text-center max-w-md mx-auto w-full">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Clock</div>
+          <div id="dispTimer" class="font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none">10:00</div>
+          <div id="dispTimerStatus" class="mt-3 text-sm font-bold uppercase tracking-wider text-slate-400">Ready</div>
         </div>
+        <div id="dispTeams" class="grid gap-4 sm:gap-5 items-stretch"></div>
         <p id="dispSummary" class="text-center text-slate-400 text-lg max-w-3xl mx-auto"></p>
       </div>
 
@@ -184,67 +175,45 @@
       </section>
 
       <!-- SCOREBOARD -->
-      <section class="rounded-[2rem] border border-white/10 bg-ink-950/50 backdrop-blur-sm p-4 sm:p-6 shadow-2xl shadow-black/30">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 items-stretch">
-          <!-- Blue -->
-          <div class="rounded-3xl border-2 border-reef/40 bg-gradient-to-b from-reef/15 to-transparent p-4 sm:p-5 flex flex-col">
-            <div class="flex items-center justify-between mb-3">
-              <div class="text-sm font-bold uppercase tracking-[0.2em] text-reef">Blue</div>
-              <button type="button" onclick="resetTeamScore('blue')" class="text-[10px] uppercase tracking-wider text-slate-500 hover:text-reef">Zero</button>
-            </div>
-            <div id="blueScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none text-center my-2">0</div>
-            <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
-              <button type="button" onclick="updateScore('blue', -1)" class="min-h-[56px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-2xl font-bold text-slate-200 active:scale-95 transition">−</button>
-              <button type="button" onclick="updateScore('blue', 1)" class="min-h-[56px] rounded-2xl bg-reef/25 hover:bg-reef/35 border border-reef/50 text-2xl font-bold text-reef active:scale-95 transition">+</button>
-            </div>
+      <section class="rounded-[2rem] border border-white/10 bg-ink-950/50 backdrop-blur-sm p-4 sm:p-6 shadow-2xl shadow-black/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-fin mb-1.5">Teams</div>
+            <div id="teamCountPicker" class="flex flex-wrap gap-1.5"></div>
           </div>
+          <button type="button" onclick="resetScores()" class="min-h-[40px] px-3 rounded-xl text-slate-500 hover:text-white hover:bg-ink-800 text-xs font-bold uppercase tracking-wide transition">Reset scores</button>
+        </div>
 
-          <!-- Clock -->
-          <div id="timerBox" class="rounded-3xl border border-ink-700 bg-ink-900/80 p-4 sm:p-5 flex flex-col items-center justify-between text-center order-first lg:order-none">
+        <div id="timerBox" class="rounded-3xl border border-ink-700 bg-ink-900/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left">
             <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500" id="activeTimerLabel">Free Play</div>
-            <div class="my-3">
-              <div id="timerDisplay" class="font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none">10:00</div>
-              <div id="timerStatusTag" class="mt-2 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400">Ready</div>
-            </div>
-            <div class="w-full space-y-2">
-              <div class="grid grid-cols-3 gap-2">
-                <button id="startPauseBtn" onclick="toggleTimer()" class="min-h-[48px] rounded-2xl bg-fin hover:bg-teal-300 text-ink-950 font-bold text-xs uppercase tracking-wide active:scale-95 transition">Start</button>
-                <button type="button" onclick="startGameCountdown()" class="min-h-[48px] rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs uppercase tracking-wide hover:bg-emerald-500/30 active:scale-95 transition">3-2-1</button>
-                <button type="button" onclick="resetTimer()" class="min-h-[48px] rounded-2xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Reset</button>
-              </div>
-              <div class="flex items-center justify-center gap-1.5 pt-1">
-                <input id="freePlayMin" type="number" min="0" max="99" value="10" inputmode="numeric" class="w-12 bg-ink-950 border border-ink-700 rounded-lg px-1 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin" />
-                <span class="text-slate-500 font-mono">:</span>
-                <input id="freePlaySec" type="number" min="0" max="59" value="0" inputmode="numeric" class="w-12 bg-ink-950 border border-ink-700 rounded-lg px-1 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin" />
-                <button type="button" onclick="applyCustomClock()" class="min-h-[36px] px-3 rounded-lg bg-flare/15 border border-flare/40 text-flare font-bold text-[11px] uppercase tracking-wide">Set Clock</button>
-              </div>
-            </div>
+            <div id="timerDisplay" class="font-mono text-5xl sm:text-6xl font-bold text-white tabular-nums leading-none mt-1">10:00</div>
+            <div id="timerStatusTag" class="mt-2 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400">Ready</div>
           </div>
-
-          <!-- Red -->
-          <div class="rounded-3xl border-2 border-bite/40 bg-gradient-to-b from-bite/15 to-transparent p-4 sm:p-5 flex flex-col">
-            <div class="flex items-center justify-between mb-3">
-              <div class="text-sm font-bold uppercase tracking-[0.2em] text-bite">Red</div>
-              <button type="button" onclick="resetTeamScore('red')" class="text-[10px] uppercase tracking-wider text-slate-500 hover:text-bite">Zero</button>
+          <div class="w-full sm:w-auto space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <button id="startPauseBtn" onclick="toggleTimer()" class="min-h-[48px] rounded-2xl bg-fin hover:bg-teal-300 text-ink-950 font-bold text-xs uppercase tracking-wide active:scale-95 transition">Start</button>
+              <button type="button" onclick="startGameCountdown()" class="min-h-[48px] rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs uppercase tracking-wide hover:bg-emerald-500/30 active:scale-95 transition">3-2-1</button>
+              <button type="button" onclick="resetTimer()" class="min-h-[48px] rounded-2xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Reset</button>
             </div>
-            <div id="redScore" class="font-mono text-7xl sm:text-8xl font-bold text-white tabular-nums leading-none text-center my-2">0</div>
-            <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
-              <button type="button" onclick="updateScore('red', -1)" class="min-h-[56px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-2xl font-bold text-slate-200 active:scale-95 transition">−</button>
-              <button type="button" onclick="updateScore('red', 1)" class="min-h-[56px] rounded-2xl bg-bite/25 hover:bg-bite/35 border border-bite/50 text-2xl font-bold text-bite active:scale-95 transition">+</button>
+            <div class="flex items-center justify-center sm:justify-end gap-1.5">
+              <input id="freePlayMin" type="number" min="0" max="99" value="10" inputmode="numeric" class="w-12 bg-ink-950 border border-ink-700 rounded-lg px-1 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin" />
+              <span class="text-slate-500 font-mono">:</span>
+              <input id="freePlaySec" type="number" min="0" max="59" value="0" inputmode="numeric" class="w-12 bg-ink-950 border border-ink-700 rounded-lg px-1 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin" />
+              <button type="button" onclick="applyCustomClock()" class="min-h-[36px] px-3 rounded-lg bg-flare/15 border border-flare/40 text-flare font-bold text-[11px] uppercase tracking-wide">Set Clock</button>
             </div>
           </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-1">Signals</span>
-            <button type="button" onclick="playSignal('short')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-flare font-bold text-xs uppercase">Short</button>
-            <button type="button" onclick="playSignal('long')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-flare/30 text-flare font-bold text-xs uppercase">Long</button>
-            <button type="button" onclick="playSignal('double')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Double</button>
-            <button type="button" onclick="playSignal('triple')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Triple</button>
-            <button type="button" onclick="playSignal('horn')" class="min-h-[40px] px-3 rounded-xl bg-bite/20 border border-bite/40 text-bite font-bold text-xs uppercase">Horn</button>
-          </div>
-          <button type="button" onclick="resetScores()" class="min-h-[40px] px-3 rounded-xl text-slate-500 hover:text-white hover:bg-ink-800 text-xs font-bold uppercase tracking-wide transition">Reset scores</button>
+        <div id="commandTeams" class="grid gap-3 sm:gap-4"></div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-1">Signals</span>
+          <button type="button" onclick="playSignal('short')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-flare font-bold text-xs uppercase">Short</button>
+          <button type="button" onclick="playSignal('long')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-flare/30 text-flare font-bold text-xs uppercase">Long</button>
+          <button type="button" onclick="playSignal('double')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Double</button>
+          <button type="button" onclick="playSignal('triple')" class="min-h-[40px] px-3 rounded-xl bg-ink-800 border border-ink-700 text-reef font-bold text-xs uppercase">Triple</button>
+          <button type="button" onclick="playSignal('horn')" class="min-h-[40px] px-3 rounded-xl bg-bite/20 border border-bite/40 text-bite font-bold text-xs uppercase">Horn</button>
         </div>
       </section>
 
@@ -396,12 +365,24 @@
       }
     ];
 
+    const TEAM_PALETTE = [
+      { border: 'border-reef/40', from: 'from-reef/15', text: 'text-reef', btn: 'bg-reef/25 hover:bg-reef/35 border-reef/50 text-reef', soft: 'bg-reef/10', hex: '#38BDF8', defaultName: 'Blue' },
+      { border: 'border-bite/40', from: 'from-bite/15', text: 'text-bite', btn: 'bg-bite/25 hover:bg-bite/35 border-bite/50 text-bite', soft: 'bg-bite/10', hex: '#F43F5E', defaultName: 'Red' },
+      { border: 'border-fin/40', from: 'from-fin/15', text: 'text-fin', btn: 'bg-fin/25 hover:bg-fin/35 border-fin/50 text-fin', soft: 'bg-fin/10', hex: '#2DD4BF', defaultName: 'Teal' },
+      { border: 'border-flare/40', from: 'from-flare/15', text: 'text-flare', btn: 'bg-flare/20 hover:bg-flare/30 border-flare/50 text-flare', soft: 'bg-flare/10', hex: '#FDE047', defaultName: 'Yellow' },
+      { border: 'border-orange-400/40', from: 'from-orange-400/15', text: 'text-orange-300', btn: 'bg-orange-500/25 hover:bg-orange-500/35 border-orange-400/50 text-orange-300', soft: 'bg-orange-500/10', hex: '#FB923C', defaultName: 'Orange' },
+      { border: 'border-violet-400/40', from: 'from-violet-400/15', text: 'text-violet-300', btn: 'bg-violet-500/25 hover:bg-violet-500/35 border-violet-400/50 text-violet-300', soft: 'bg-violet-500/10', hex: '#A78BFA', defaultName: 'Purple' }
+    ];
+
     let activeBlockId = 'freeplay';
     let timerSeconds = 600;
     let initialTimerSeconds = 600;
     let timerInterval = null;
     let isRunning = false;
-    let scores = { blue: 0, red: 0 };
+    let teams = [
+      { id: 't0', name: 'Blue', score: 0 },
+      { id: 't1', name: 'Red', score: 0 }
+    ];
     let displayScreen = 'scoreboard';
     let countdownLabel = '';
     let countdownTimers = [];
@@ -414,6 +395,78 @@
 
     const DISPLAY_STORAGE_KEY = 'sharkboard-display-state';
     const IS_DISPLAY_WINDOW = new URLSearchParams(window.location.search).get('display') === '1';
+
+    function teamPalette(i) {
+      return TEAM_PALETTE[i % TEAM_PALETTE.length];
+    }
+
+    function teamsGridClass(count) {
+      if (count <= 1) return 'grid-cols-1 max-w-md mx-auto';
+      if (count === 2) return 'grid-cols-1 sm:grid-cols-2';
+      if (count === 3) return 'grid-cols-1 sm:grid-cols-3';
+      if (count === 4) return 'grid-cols-2 lg:grid-cols-4';
+      return 'grid-cols-2 sm:grid-cols-3';
+    }
+
+    function setTeamCount(count) {
+      count = Math.max(1, Math.min(6, count | 0));
+      const next = [];
+      for (let i = 0; i < count; i++) {
+        const prev = teams[i];
+        next.push({
+          id: prev?.id || `t${i}`,
+          name: prev?.name || TEAM_PALETTE[i].defaultName,
+          score: prev?.score ?? 0
+        });
+      }
+      teams = next;
+      renderTeamCountPicker();
+      renderCommandTeams();
+      publishDisplayState();
+      showToast(`${count} team${count === 1 ? '' : 's'}`);
+    }
+
+    function renderTeamCountPicker() {
+      const root = document.getElementById('teamCountPicker');
+      if (!root) return;
+      root.innerHTML = [1, 2, 3, 4, 5, 6].map((n) => {
+        const active = teams.length === n;
+        return `<button type="button" onclick="setTeamCount(${n})" class="min-w-[40px] min-h-[40px] rounded-xl font-bold text-sm transition active:scale-95 ${
+          active ? 'bg-fin text-ink-950' : 'bg-ink-800 border border-ink-700 text-slate-300 hover:bg-ink-700'
+        }">${n}</button>`;
+      }).join('');
+    }
+
+    function renderCommandTeams() {
+      const root = document.getElementById('commandTeams');
+      if (!root) return;
+      root.className = `grid gap-3 sm:gap-4 ${teamsGridClass(teams.length)}`;
+      root.innerHTML = teams.map((team, i) => {
+        const p = teamPalette(i);
+        return `
+          <div class="rounded-3xl border-2 ${p.border} bg-gradient-to-b ${p.from} to-transparent p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <input type="text" value="${team.name.replace(/"/g, '&quot;')}" maxlength="24"
+                oninput="renameTeam(${i}, this.value)"
+                class="w-full bg-transparent border-b border-transparent focus:border-white/30 ${p.text} text-sm font-bold uppercase tracking-[0.12em] focus:outline-none placeholder:text-slate-600"
+                placeholder="Team name" />
+              <button type="button" onclick="resetTeamScore(${i})" class="text-[10px] uppercase tracking-wider text-slate-500 hover:text-white shrink-0">Zero</button>
+            </div>
+            <div id="cmdScore-${i}" class="font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none text-center my-2">${team.score}</div>
+            <div class="mt-auto grid grid-cols-2 gap-2 pt-3">
+              <button type="button" onclick="updateScore(${i}, -1)" class="min-h-[56px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-2xl font-bold text-slate-200 active:scale-95 transition">−</button>
+              <button type="button" onclick="updateScore(${i}, 1)" class="min-h-[56px] rounded-2xl ${p.btn} border text-2xl font-bold active:scale-95 transition">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renameTeam(index, name) {
+      if (!teams[index]) return;
+      teams[index].name = name;
+      publishDisplayState();
+    }
 
     function getActiveBlock() {
       return GAME_BLOCKS.find(b => b.id === activeBlockId) || GAME_BLOCKS[0];
@@ -661,29 +714,32 @@
     // --- Scores ---
     function bumpScoreEl(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.remove('score-hit');
       void el.offsetWidth;
       el.classList.add('score-hit');
     }
 
-    function updateScore(team, delta) {
-      scores[team] = Math.max(0, scores[team] + delta);
-      document.getElementById('blueScore').textContent = scores.blue;
-      document.getElementById('redScore').textContent = scores.red;
-      bumpScoreEl(team === 'blue' ? 'blueScore' : 'redScore');
+    function updateScore(index, delta) {
+      if (!teams[index]) return;
+      teams[index].score = Math.max(0, teams[index].score + delta);
+      const el = document.getElementById(`cmdScore-${index}`);
+      if (el) el.textContent = teams[index].score;
+      bumpScoreEl(`cmdScore-${index}`);
       publishDisplayState();
     }
 
-    function resetTeamScore(team) {
-      scores[team] = 0;
-      document.getElementById(team === 'blue' ? 'blueScore' : 'redScore').textContent = '0';
+    function resetTeamScore(index) {
+      if (!teams[index]) return;
+      teams[index].score = 0;
+      const el = document.getElementById(`cmdScore-${index}`);
+      if (el) el.textContent = '0';
       publishDisplayState();
     }
 
     function resetScores() {
-      scores = { blue: 0, red: 0 };
-      document.getElementById('blueScore').textContent = '0';
-      document.getElementById('redScore').textContent = '0';
+      teams.forEach((t) => { t.score = 0; });
+      renderCommandTeams();
       showToast('Scores reset');
       publishDisplayState();
     }
@@ -744,16 +800,18 @@
       else if (isRunning) timerStatus = 'Live';
       else if (timerSeconds < initialTimerSeconds) timerStatus = 'Paused';
 
+      const roster = teams.map((t) => t.name.trim() || 'Team').join(' · ');
+
       return {
         blockId: block.id,
         title: getDisplayTitle(),
         tag: customGameTitle.trim() ? 'NOW PLAYING' : block.tag,
         tagColor: customGameTitle.trim() ? 'bg-fin/15 text-fin border-fin/40' : block.tagColor,
-        players: block.players,
+        players: roster || block.players,
         summary: block.summary,
         rules: block.rules,
         winCondition: block.winCondition,
-        scores: { ...scores },
+        teams: teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
         timerSeconds,
         timerStatus,
         screen: displayScreen,
@@ -801,11 +859,22 @@
       document.getElementById('dispTitle').textContent = state.title || '';
       document.getElementById('dispPlayers').textContent = state.players || '';
       document.getElementById('dispSummary').textContent = state.summary || '';
-      document.getElementById('dispBlueScore').textContent = state.scores?.blue ?? 0;
-      document.getElementById('dispRedScore').textContent = state.scores?.red ?? 0;
       timerEl.textContent = formatTime(state.timerSeconds ?? 0);
       document.getElementById('dispTimerStatus').textContent = state.timerStatus || 'Ready';
       document.getElementById('dispCountdownGame').textContent = state.title || '';
+
+      const dispTeams = document.getElementById('dispTeams');
+      const list = Array.isArray(state.teams) ? state.teams : [];
+      dispTeams.className = `grid gap-4 sm:gap-5 items-stretch ${teamsGridClass(list.length || 1)}`;
+      dispTeams.innerHTML = list.map((team, i) => {
+        const p = teamPalette(i);
+        return `
+          <div class="rounded-[2rem] border-2 ${p.border} ${p.soft} px-5 py-8 text-center">
+            <div class="text-sm sm:text-base font-bold uppercase tracking-[0.2em] ${p.text} mb-3 truncate">${(team.name || 'Team').replace(/</g, '')}</div>
+            <div class="font-mono text-6xl sm:text-7xl md:text-8xl font-bold text-white tabular-nums leading-none">${team.score ?? 0}</div>
+          </div>
+        `;
+      }).join('');
 
       const secs = state.timerSeconds ?? 0;
       const urgent = secs > 0 && secs <= 10 && state.timerStatus === 'Live';
@@ -944,6 +1013,8 @@
       }
       initDisplayChannel();
       setGameNameInput('Free Play', { silent: true });
+      renderTeamCountPicker();
+      renderCommandTeams();
       renderGamePicker();
       updateTimerUI();
       publishDisplayState();
