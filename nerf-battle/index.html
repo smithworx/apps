@@ -73,6 +73,14 @@
     .disp-timer-urgent {
       animation: dispTimerPulse 0.8s ease-in-out infinite;
     }
+    @keyframes countdownBoom {
+      0% { opacity: 0; transform: scale(0.55); }
+      35% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .countdown-boom {
+      animation: countdownBoom 0.55s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+    }
 
     /* Player display board (TV / projector) */
     .display-screen {
@@ -167,6 +175,13 @@
           <p id="dispWinCondition" class="text-lg sm:text-2xl text-white font-semibold leading-snug"></p>
         </div>
       </div>
+
+      <!-- Start countdown view (3 · 2 · 1 · GO) -->
+      <div id="dispCountdownView" class="hidden flex-1 flex flex-col justify-center items-center gap-4 display-pop">
+        <div class="text-sm sm:text-base font-bold uppercase tracking-[0.3em] text-slate-400">Get Ready</div>
+        <div id="dispCountdownLabel" class="font-display font-bold uppercase text-hivis leading-none countdown-boom" style="font-size: clamp(7rem, 28vw, 16rem);">3</div>
+        <div id="dispCountdownGame" class="text-xl sm:text-3xl font-display font-bold uppercase text-white tracking-tight text-center max-w-4xl"></div>
+      </div>
     </div>
   </div>
 
@@ -223,6 +238,9 @@
               <div class="flex items-center gap-1.5 justify-end">
                 <button id="startPauseBtn" onclick="toggleTimer()" class="px-3 py-2 rounded-lg bg-blaze hover:bg-orange-500 active:scale-95 text-white font-bold text-xs uppercase tracking-wider transition shadow-md shadow-blaze/20">
                   Start
+                </button>
+                <button type="button" onclick="startGameCountdown()" class="px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-300 font-bold text-xs uppercase tracking-wider transition border border-emerald-500/40" title="3-2-1 then start the clock">
+                  3-2-1 Go
                 </button>
                 <button onclick="resetTimer()" title="Reset Current Timer" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -675,7 +693,9 @@
     let scores = { blue: 0, red: 0 };
     let mapLayers = { sightlines: true, zones: true };
     let checkedItems = {};
-    let displayScreen = 'scoreboard'; // 'scoreboard' | 'rules'
+    let displayScreen = 'scoreboard'; // 'scoreboard' | 'rules' | 'countdown'
+    let countdownLabel = '';
+    let countdownTimers = [];
     let displayChannel = null;
     const DISPLAY_STORAGE_KEY = 'nerf-battle-display-state';
     const IS_DISPLAY_WINDOW = new URLSearchParams(window.location.search).get('display') === '1';
@@ -851,13 +871,80 @@
     }
 
     function resetTimer() {
+      clearGameCountdown();
       clearInterval(timerInterval);
       isRunning = false;
       timerSeconds = initialTimerSeconds;
       updateTimerUI();
     }
 
+    function clearGameCountdown() {
+      countdownTimers.forEach(clearTimeout);
+      countdownTimers = [];
+      if (displayScreen === 'countdown') {
+        displayScreen = 'scoreboard';
+        countdownLabel = '';
+      }
+    }
+
+    function publishCountdownStep(label) {
+      displayScreen = 'countdown';
+      countdownLabel = label;
+      publishDisplayState();
+    }
+
+    /** 3-2-1-GO on the player display, then auto-start the round clock */
+    function startGameCountdown() {
+      clearGameCountdown();
+      clearInterval(timerInterval);
+      isRunning = false;
+      if (timerSeconds === 0) timerSeconds = initialTimerSeconds;
+      updateTimerUI();
+
+      const steps = [
+        { label: '3', delay: 0, sound: 'short' },
+        { label: '2', delay: 1000, sound: 'short' },
+        { label: '1', delay: 2000, sound: 'short' },
+        { label: 'GO!', delay: 3000, sound: 'horn' }
+      ];
+
+      steps.forEach((step) => {
+        const id = setTimeout(() => {
+          publishCountdownStep(step.label);
+          playSignal(step.sound);
+          showToast(step.label === 'GO!' ? 'GO! — clock starting' : step.label);
+
+          if (step.label === 'GO!') {
+            const doneId = setTimeout(() => {
+              displayScreen = 'scoreboard';
+              countdownLabel = '';
+              if (!isRunning && timerSeconds > 0) {
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                  if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerUI();
+                    if (timerSeconds === 0) {
+                      clearInterval(timerInterval);
+                      isRunning = false;
+                      playWhistleBuzzer();
+                      showToast('TIME EXPIRED! Blow Whistle & Call Dart Sweep!');
+                      updateTimerUI();
+                    }
+                  }
+                }, 1000);
+              }
+              updateTimerUI();
+            }, 900);
+            countdownTimers.push(doneId);
+          }
+        }, step.delay);
+        countdownTimers.push(id);
+      });
+    }
+
     function loadCustomTimer(seconds, label) {
+      clearGameCountdown();
       clearInterval(timerInterval);
       isRunning = false;
       initialTimerSeconds = seconds;
@@ -964,6 +1051,7 @@
         timerSeconds,
         timerStatus,
         screen: displayScreen,
+        countdownLabel,
         updatedAt: Date.now()
       };
     }
@@ -1001,6 +1089,7 @@
 
     let lastDisplayScreen = null;
     let lastDisplayBlockId = null;
+    let lastCountdownLabel = null;
 
     function applyDisplayState(state) {
       if (!state) return;
@@ -1008,6 +1097,8 @@
       const badge = document.getElementById('dispModeBadge');
       const scoreView = document.getElementById('dispScoreboardView');
       const rulesView = document.getElementById('dispRulesView');
+      const countdownView = document.getElementById('dispCountdownView');
+      const countdownEl = document.getElementById('dispCountdownLabel');
       const timerEl = document.getElementById('dispTimer');
 
       document.getElementById('dispTitle').textContent = state.title || '';
@@ -1017,6 +1108,7 @@
       document.getElementById('dispRedScore').textContent = state.scores?.red ?? 0;
       timerEl.textContent = formatTime(state.timerSeconds ?? 0);
       document.getElementById('dispTimerStatus').textContent = state.timerStatus || 'Ready';
+      document.getElementById('dispCountdownGame').textContent = state.title || '';
 
       // Pulse only the clock in the final 10 seconds — not the whole board
       const secs = state.timerSeconds ?? 0;
@@ -1038,21 +1130,44 @@
       `).join('');
 
       const showingRules = state.screen === 'rules';
-      scoreView.classList.toggle('hidden', showingRules);
+      const showingCountdown = state.screen === 'countdown';
+      scoreView.classList.toggle('hidden', showingRules || showingCountdown);
       rulesView.classList.toggle('hidden', !showingRules);
-      badge.textContent = showingRules ? 'Rules Flash' : 'Scoreboard';
-      badge.className = showingRules
-        ? 'px-3 py-1 rounded-lg border border-hivis/40 bg-hivis/15 text-[11px] font-bold uppercase tracking-wider text-hivis'
-        : 'px-3 py-1 rounded-lg border border-slate-700 bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-300';
+      countdownView.classList.toggle('hidden', !showingCountdown);
+
+      if (showingCountdown) {
+        badge.textContent = 'Countdown';
+        badge.className = 'px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-[11px] font-bold uppercase tracking-wider text-emerald-300';
+        const label = state.countdownLabel || '';
+        countdownEl.textContent = label;
+        countdownEl.classList.toggle('text-hivis', label !== 'GO!');
+        countdownEl.classList.toggle('text-emerald-400', label === 'GO!');
+        if (label !== lastCountdownLabel) {
+          countdownEl.classList.remove('countdown-boom');
+          void countdownEl.offsetWidth;
+          countdownEl.classList.add('countdown-boom');
+          lastCountdownLabel = label;
+        }
+      } else if (showingRules) {
+        badge.textContent = 'Rules Flash';
+        badge.className = 'px-3 py-1 rounded-lg border border-hivis/40 bg-hivis/15 text-[11px] font-bold uppercase tracking-wider text-hivis';
+        lastCountdownLabel = null;
+      } else {
+        badge.textContent = 'Scoreboard';
+        badge.className = 'px-3 py-1 rounded-lg border border-slate-700 bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-300';
+        lastCountdownLabel = null;
+      }
 
       // Pop animation only when switching views or loading a new game — not every clock tick
       const screenChanged = state.screen !== lastDisplayScreen;
       const blockChanged = state.blockId !== lastDisplayBlockId;
-      if (screenChanged || blockChanged) {
+      if ((screenChanged || blockChanged) && !showingCountdown) {
         const active = showingRules ? rulesView : scoreView;
         active.classList.remove('display-pop');
         void active.offsetWidth;
         active.classList.add('display-pop');
+      }
+      if (screenChanged || blockChanged) {
         lastDisplayScreen = state.screen;
         lastDisplayBlockId = state.blockId;
       }

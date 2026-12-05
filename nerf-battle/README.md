@@ -13,7 +13,8 @@ Referee console for an 80-minute kids Nerf party, plus a synced player display b
 2. Click **Open Display** (or open the `?display=1` URL on the TV browser).
 3. On the display window, click **Fullscreen** (or press `F`). Esc exits.
 4. Drive the session from the command window:
-   - Pick a game block to load the timer and update the display title
+   - Pick a game block (or **Free Play**) to load the timer and update the display title
+   - **3-2-1 Go** for a start countdown on the display, then the clock starts
    - **Flash Rules** / **Show Board** to switch the player screen
    - Scoreboard, signals (whistle / horn), and arena map stay on the ref side
 
