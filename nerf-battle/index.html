@@ -66,6 +66,13 @@
     .timer-urgent {
       animation: pulseGlow 1.2s infinite;
     }
+    @keyframes dispTimerPulse {
+      0%, 100% { color: #FACC15; transform: scale(1); }
+      50% { color: #FF6B00; transform: scale(1.04); }
+    }
+    .disp-timer-urgent {
+      animation: dispTimerPulse 0.8s ease-in-out infinite;
+    }
 
     /* Player display board (TV / projector) */
     .display-screen {
@@ -923,20 +930,30 @@
       showToast('Player display → scoreboard');
     }
 
+    let lastDisplayScreen = null;
+    let lastDisplayBlockId = null;
+
     function applyDisplayState(state) {
       if (!state) return;
 
       const badge = document.getElementById('dispModeBadge');
       const scoreView = document.getElementById('dispScoreboardView');
       const rulesView = document.getElementById('dispRulesView');
+      const timerEl = document.getElementById('dispTimer');
 
       document.getElementById('dispTitle').textContent = state.title || '';
       document.getElementById('dispPlayers').textContent = state.players || '';
       document.getElementById('dispSummary').textContent = state.summary || '';
       document.getElementById('dispBlueScore').textContent = state.scores?.blue ?? 0;
       document.getElementById('dispRedScore').textContent = state.scores?.red ?? 0;
-      document.getElementById('dispTimer').textContent = formatTime(state.timerSeconds ?? 0);
+      timerEl.textContent = formatTime(state.timerSeconds ?? 0);
       document.getElementById('dispTimerStatus').textContent = state.timerStatus || 'Ready';
+
+      // Pulse only the clock in the final 10 seconds — not the whole board
+      const secs = state.timerSeconds ?? 0;
+      const urgent = secs > 0 && secs <= 10 && state.timerStatus === 'Live';
+      timerEl.classList.toggle('disp-timer-urgent', urgent);
+      timerEl.classList.toggle('text-hivis', urgent);
 
       const tagEl = document.getElementById('dispTag');
       tagEl.textContent = state.tag || '';
@@ -959,11 +976,17 @@
         ? 'px-3 py-1 rounded-lg border border-hivis/40 bg-hivis/15 text-[11px] font-bold uppercase tracking-wider text-hivis'
         : 'px-3 py-1 rounded-lg border border-slate-700 bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-300';
 
-      // Re-trigger pop animation on screen switch
-      const active = showingRules ? rulesView : scoreView;
-      active.classList.remove('display-pop');
-      void active.offsetWidth;
-      active.classList.add('display-pop');
+      // Pop animation only when switching views or loading a new game — not every clock tick
+      const screenChanged = state.screen !== lastDisplayScreen;
+      const blockChanged = state.blockId !== lastDisplayBlockId;
+      if (screenChanged || blockChanged) {
+        const active = showingRules ? rulesView : scoreView;
+        active.classList.remove('display-pop');
+        void active.offsetWidth;
+        active.classList.add('display-pop');
+        lastDisplayScreen = state.screen;
+        lastDisplayBlockId = state.blockId;
+      }
     }
 
     function initDisplayChannel() {
