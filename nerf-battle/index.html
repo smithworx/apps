@@ -298,6 +298,23 @@
             </button>
           </div>
 
+          <!-- Now Playing — type any game name for the player display -->
+          <div class="sm:col-span-12 flex flex-wrap items-center gap-2">
+            <label for="gameNameInput" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0">Now Playing</label>
+            <input
+              id="gameNameInput"
+              type="text"
+              maxlength="80"
+              placeholder="Type the game name…"
+              autocomplete="off"
+              oninput="onGameNameInput()"
+              class="flex-1 min-w-[12rem] bg-slate-950 border border-slate-600 focus:border-hivis rounded-xl px-3 py-2.5 text-sm sm:text-base font-semibold text-white placeholder:text-slate-500 focus:outline-none"
+            />
+            <button type="button" onclick="clearGameName()" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold text-xs uppercase tracking-wide transition active:scale-95">
+              Clear
+            </button>
+          </div>
+
           <!-- Referee signal pad — big tap targets -->
           <div class="sm:col-span-12 flex flex-wrap items-center gap-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-0.5">Signals</span>
@@ -696,6 +713,7 @@
     let displayScreen = 'scoreboard'; // 'scoreboard' | 'rules' | 'countdown'
     let countdownLabel = '';
     let countdownTimers = [];
+    let customGameTitle = '';
     let displayChannel = null;
     const DISPLAY_STORAGE_KEY = 'nerf-battle-display-state';
     const IS_DISPLAY_WINDOW = new URLSearchParams(window.location.search).get('display') === '1';
@@ -1026,10 +1044,40 @@
       syncFreePlayInputsFromSeconds(seconds);
       activeBlockId = 'freeplay';
       displayScreen = 'scoreboard';
+      setGameNameInput('Free Play', { silent: true });
       renderTimelineAndCards();
       renderArenaMap(FREE_PLAY_BLOCK.layoutPreset);
-      loadCustomTimer(seconds, 'Free Play');
+      loadCustomTimer(seconds, getDisplayTitle());
       showToast(`Free Play loaded — ${formatTime(seconds)}`);
+    }
+
+    function getDisplayTitle() {
+      const typed = customGameTitle.trim();
+      if (typed) return typed;
+      return getActiveBlock().title;
+    }
+
+    function setGameNameInput(value, { silent = false } = {}) {
+      customGameTitle = value || '';
+      const input = document.getElementById('gameNameInput');
+      if (input && input.value !== customGameTitle) input.value = customGameTitle;
+      if (!silent) {
+        document.getElementById('activeTimerLabel').textContent = getDisplayTitle();
+        publishDisplayState();
+      }
+    }
+
+    function onGameNameInput() {
+      const input = document.getElementById('gameNameInput');
+      customGameTitle = input ? input.value : '';
+      document.getElementById('activeTimerLabel').textContent = getDisplayTitle();
+      displayScreen = 'scoreboard';
+      publishDisplayState();
+    }
+
+    function clearGameName() {
+      setGameNameInput('');
+      showToast('Game name cleared — using schedule title');
     }
 
     function buildDisplayState() {
@@ -1039,13 +1087,16 @@
       else if (isRunning) timerStatus = 'Live';
       else if (timerSeconds < initialTimerSeconds) timerStatus = 'Paused';
 
+      const title = getDisplayTitle();
+      const usingCustom = customGameTitle.trim().length > 0;
+
       return {
         blockId: block.id,
-        title: block.title,
-        tag: block.tag,
-        tagColor: block.tagColor,
+        title,
+        tag: usingCustom ? 'NOW PLAYING' : block.tag,
+        tagColor: usingCustom ? 'bg-hivis/20 text-hivis border-hivis/40' : block.tagColor,
         players: block.players,
-        summary: block.summary,
+        summary: usingCustom ? 'Custom game — follow the ref.' : block.summary,
         rules: block.rules,
         winCondition: block.winCondition,
         scores: { ...scores },
@@ -1533,12 +1584,14 @@
       if (!block) return;
 
       displayScreen = 'scoreboard';
+      setGameNameInput(block.title, { silent: true });
       renderTimelineAndCards();
       renderArenaMap(block.layoutPreset);
 
       if (loadClock) {
-        loadCustomTimer(block.defaultTimerSec, block.title);
+        loadCustomTimer(block.defaultTimerSec, getDisplayTitle());
       } else {
+        document.getElementById('activeTimerLabel').textContent = getDisplayTitle();
         publishDisplayState();
       }
     }
