@@ -11,6 +11,7 @@ This repository contains lightweight apps, each in its own folder.
 
 - `countdown`
 - `feud`: family survey game (TV board, host panel, printable answers)
+- `nerf-battle`: 80-minute Nerf party command center + player display board
 
 ## Deployment
 
