@@ -785,7 +785,7 @@
 
       display.textContent = formatTime(timerSeconds);
 
-      if (timerSeconds <= 15 && timerSeconds > 0 && isRunning) {
+      if (timerSeconds <= 10 && timerSeconds > 0 && isRunning) {
         display.classList.add('text-hivis');
         timerBox.classList.add('timer-urgent');
       } else {
