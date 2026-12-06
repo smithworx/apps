@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browser instrument tuner for guitar, banjo, and ukulele. Listen with your mic and tune by ear with live pitch feedback."
+    />
+    <title>Tuner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/tuner.css" />
+  </head>
+  <body data-tune="idle">
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="all-tuned-wash" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="all-tuned-banner" class="all-tuned-banner" aria-live="polite" hidden>All strings in tune</div>
+
+    <main class="app">
+      <header class="top">
+        <h1 class="brand">
+          Tuner
+          <span>Mic pitch · A440</span>
+        </h1>
+        <label class="mic-toggle" title="Microphone">
+          <span class="mic-toggle-label" id="mic-label">Off</span>
+          <input id="mic-toggle" type="checkbox" role="switch" aria-label="Microphone" />
+          <span class="mic-toggle-track" aria-hidden="true">
+            <span class="mic-toggle-thumb"></span>
+          </span>
+        </label>
+      </header>
+
+      <section class="stage" aria-live="polite">
+        <div id="dial" class="dial" data-state="idle">
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="tick-labels" aria-hidden="true">
+            <span class="flat">Flat</span>
+            <span class="center">0</span>
+            <span class="sharp">Sharp</span>
+          </div>
+          <div id="needle" class="needle" style="--cents: 0"></div>
+          <div id="celebrate" class="celebrate" aria-hidden="true">
+            <div class="celebrate-ring"></div>
+            <div class="celebrate-ring celebrate-ring--delay"></div>
+            <div class="celebrate-sparks"></div>
+            <div class="celebrate-banner">In tune</div>
+          </div>
+          <div class="readout">
+            <div class="note-line">
+              <div id="note" class="note">—</div>
+              <div id="octave" class="octave"></div>
+            </div>
+            <p id="direction" class="direction">Waiting for sound</p>
+            <div class="meta">
+              <span id="cents">0</span>
+              <span>¢</span>
+              <span id="hz">— Hz</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wave-wrap" aria-hidden="true">
+          <canvas id="wave" width="640" height="96"></canvas>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div id="instrument-tabs" class="instrument-tabs" role="tablist" aria-label="Instrument"></div>
+
+        <p id="string-hint" class="string-hint">Auto-tune on · guesses your string · tap to lock &amp; hear</p>
+        <div id="string-row" class="string-row" aria-label="Strings"></div>
+      </section>
+
+      <p class="foot">Works best with one open string at a time. Needs mic permission over HTTPS.</p>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
