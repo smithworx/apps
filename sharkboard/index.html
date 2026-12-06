@@ -104,6 +104,25 @@
       .cmd-score-sm { font-size: clamp(2.75rem, 18cqw, 5.5rem); }
       .cmd-score-xs { font-size: clamp(2.25rem, 14cqw, 4.25rem); }
     }
+    .disp-score {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      line-height: 0.9;
+    }
+    .disp-score-lg { font-size: clamp(5rem, 22vmin, 14rem); }
+    .disp-score-md { font-size: clamp(4rem, 16vmin, 10rem); }
+    .disp-score-sm { font-size: clamp(3rem, 11vmin, 7rem); }
+    .disp-score-xs { font-size: clamp(2.25rem, 8vmin, 5rem); }
+    @container disp-team-card (min-width: 200px) {
+      .disp-score-lg { font-size: clamp(5.5rem, 42cqw, 16rem); }
+      .disp-score-md { font-size: clamp(4.25rem, 32cqw, 11rem); }
+      .disp-score-sm { font-size: clamp(3.25rem, 24cqw, 7.5rem); }
+      .disp-score-xs { font-size: clamp(2.5rem, 18cqw, 5.5rem); }
+    }
 
     #displayRoot:fullscreen,
     #displayRoot:-webkit-full-screen {
@@ -530,17 +549,20 @@
     }
 
     function displayTeamCardClass(count) {
-      if (count <= 2) return 'rounded-[2rem] border-2 px-5 py-8 sm:py-10';
-      if (count <= 4) return 'rounded-3xl border-2 px-4 py-5 sm:py-6';
-      if (count <= 6) return 'rounded-2xl border-2 px-3 py-4 sm:py-5';
-      return 'rounded-xl border-2 px-2.5 py-3 sm:py-4';
+      const base = 'flex flex-col justify-center min-h-0 h-full';
+      if (count <= 2) return `${base} rounded-[2rem] border-2 px-5 py-6 sm:py-8`;
+      if (count <= 4) return `${base} rounded-3xl border-2 px-4 py-5 sm:py-6`;
+      if (count <= 6) return `${base} rounded-2xl border-2 px-3 py-4 sm:py-5`;
+      return `${base} rounded-xl border-2 px-2.5 py-3 sm:py-4`;
     }
 
     function displayScoreClass(count) {
-      if (count <= 2) return 'font-mono text-6xl sm:text-7xl md:text-8xl font-bold text-white tabular-nums leading-none';
-      if (count <= 4) return 'font-mono text-5xl sm:text-6xl md:text-7xl font-bold text-white tabular-nums leading-none';
-      if (count <= 6) return 'font-mono text-4xl sm:text-5xl md:text-6xl font-bold text-white tabular-nums leading-none';
-      return 'font-mono text-3xl sm:text-4xl md:text-5xl font-bold text-white tabular-nums leading-none';
+      const size =
+        count <= 2 ? 'disp-score-lg' :
+        count <= 4 ? 'disp-score-md' :
+        count <= 6 ? 'disp-score-sm' :
+        'disp-score-xs';
+      return `disp-score font-mono font-bold text-white tabular-nums ${size}`;
     }
 
     function setTeamCount(count) {
@@ -1620,8 +1642,8 @@
       dispTeams.innerHTML = list.map((team, i) => {
         const p = teamPalette(i);
         return `
-          <div class="${displayTeamCardClass(count)} ${p.border} ${p.soft} text-center flex flex-col justify-center min-h-0">
-            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] ${p.text} mb-2 sm:mb-3 truncate">${(team.name || 'Team').replace(/</g, '')}</div>
+          <div class="${displayTeamCardClass(count)} ${p.border} ${p.soft} text-center" style="container-type: size; container-name: disp-team-card;">
+            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] ${p.text} mb-2 sm:mb-3 truncate shrink-0">${(team.name || 'Team').replace(/</g, '')}</div>
             <div class="${displayScoreClass(count)}">${team.score ?? 0}</div>
           </div>
         `;
