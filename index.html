@@ -56,6 +56,18 @@
         z-index: 1;
       }
 
+      .hero {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.25rem;
+        margin-bottom: 2.3rem;
+      }
+
+      .hero-copy {
+        min-width: 0;
+      }
+
       .title {
         margin: 0;
         font-family: "Roboto", sans-serif;
@@ -68,12 +80,77 @@
       }
 
       .subtitle {
-        margin: 1rem 0 2.3rem;
+        margin: 1rem 0 0;
         font-size: clamp(1rem, 2.4vw, 1.2rem);
         color: var(--muted);
         max-width: 55ch;
         animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
         animation-delay: 120ms;
+      }
+
+      .hero-links {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      .avatar,
+      .github {
+        flex-shrink: 0;
+        width: clamp(4.25rem, 14vw, 5.75rem);
+        height: clamp(4.25rem, 14vw, 5.75rem);
+        border-radius: 50%;
+        border: 2px solid rgba(248, 250, 252, 0.55);
+        box-shadow:
+          0 12px 28px rgba(2, 6, 23, 0.45),
+          0 0 0 4px rgba(5, 150, 105, 0.28);
+        transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+        animation: rise 850ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: 160ms;
+      }
+
+      .avatar {
+        overflow: hidden;
+      }
+
+      .avatar img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .github {
+        display: grid;
+        place-items: center;
+        color: #f8fafc;
+        background: #0f172a;
+        text-decoration: none;
+        animation-delay: 220ms;
+      }
+
+      .github svg {
+        width: 52%;
+        height: 52%;
+        fill: currentColor;
+      }
+
+      .avatar:hover,
+      .avatar:focus-visible,
+      .github:hover,
+      .github:focus-visible {
+        transform: translateY(-3px) scale(1.04);
+        border-color: #f8fafc;
+        box-shadow:
+          0 16px 34px rgba(2, 6, 23, 0.55),
+          0 0 0 4px rgba(5, 150, 105, 0.45);
+        outline: none;
+      }
+
+      .github:hover,
+      .github:focus-visible {
+        background: #111827;
       }
 
       .grid {
@@ -155,8 +232,36 @@
   <body>
     <div class="noise" aria-hidden="true"></div>
     <main>
-      <h1 class="title">Apps</h1>
-      <p class="subtitle">A small collection of focused apps.</p>
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 class="title">Apps</h1>
+          <p class="subtitle">A small collection of focused apps.</p>
+        </div>
+        <div class="hero-links">
+          <a
+            class="avatar"
+            href="https://m.smithworx.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Matt Smith — m.smithworx.com"
+          >
+            <img src="./assets/matt.jpg" alt="Matt Smith" width="330" height="330" />
+          </a>
+          <a
+            class="github"
+            href="https://github.com/smithworx"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub — smithworx"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
 
       <section class="grid" aria-label="App list">
         <a class="card" href="./countdown/">
