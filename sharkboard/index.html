@@ -74,6 +74,37 @@
     }
     .display-pop { animation: displayPop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
+    @keyframes signalHit {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.94); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+    }
+    .signal-btn.signal-hit {
+      animation: signalHit 0.28s ease-out;
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.45);
+    }
+    .signal-btn.signal-hit.ref {
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.5);
+    }
+    .cmd-score {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      line-height: 0.9;
+    }
+    .cmd-score-lg { font-size: clamp(3.75rem, 14vmin, 9.5rem); }
+    .cmd-score-md { font-size: clamp(3rem, 10vmin, 7rem); }
+    .cmd-score-sm { font-size: clamp(2.5rem, 7.5vmin, 5.25rem); }
+    .cmd-score-xs { font-size: clamp(2rem, 5.5vmin, 4rem); }
+    @container team-card (min-width: 220px) {
+      .cmd-score-lg { font-size: clamp(4.5rem, 28cqw, 10rem); }
+      .cmd-score-md { font-size: clamp(3.5rem, 24cqw, 7.5rem); }
+      .cmd-score-sm { font-size: clamp(2.75rem, 18cqw, 5.5rem); }
+      .cmd-score-xs { font-size: clamp(2.25rem, 14cqw, 4.25rem); }
+    }
+
     #displayRoot:fullscreen,
     #displayRoot:-webkit-full-screen {
       width: 100%; height: 100%; overflow: hidden;
@@ -155,13 +186,17 @@
   <div id="commandRoot" class="min-h-screen">
     <header class="border-b border-white/5 bg-ink-950/50 backdrop-blur-md sticky top-0 z-40">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-fin/20 border border-fin/40 flex items-center justify-center font-display text-fin text-lg font-bold">S</div>
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-fin/20 border border-fin/40 flex items-center justify-center font-display text-fin text-lg font-bold shrink-0">S</div>
           <div class="font-display text-xl font-bold uppercase tracking-wide text-white leading-none">Sharkboard</div>
+          <div id="displayLinkStatus" class="hidden sm:inline-flex items-center gap-1.5 ml-1 px-2.5 py-1 rounded-full border border-ink-700 bg-ink-900/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span id="displayLinkDot" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+            <span id="displayLinkLabel">No display</span>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="showDisplayScoreboard()" class="min-h-[44px] px-4 rounded-xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Scoreboard</button>
           <button type="button" onclick="openPlayerDisplay()" class="min-h-[44px] px-4 rounded-xl bg-fin text-ink-950 font-bold text-xs uppercase tracking-wide hover:bg-teal-300 active:scale-95 transition">Open Display</button>
-          <button type="button" onclick="showDisplayScoreboard()" class="min-h-[44px] px-4 rounded-xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Show Board</button>
         </div>
       </div>
     </header>
@@ -208,59 +243,95 @@
       </aside>
     </div>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-5">
-      <!-- LIVE CONSOLE — fills most of a laptop viewport -->
-      <section class="rounded-3xl border border-white/10 bg-ink-950/60 backdrop-blur-sm p-4 sm:p-6 shadow-2xl shadow-black/30 flex flex-col gap-4 sm:gap-5 min-h-[calc(100dvh-5.5rem)]">
-        <!-- Game title + rules -->
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+      <!-- LIVE CONSOLE: scores, clock, ref signals first -->
+      <section class="rounded-3xl border border-white/10 bg-ink-950/60 backdrop-blur-sm p-4 sm:p-5 shadow-2xl shadow-black/30 flex flex-col gap-4 min-h-[calc(100dvh-5.5rem)]">
+        <!-- Now playing (compact) -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 shrink-0">Now</div>
           <input id="gameNameInput" type="text" maxlength="80" placeholder="Game name…" autocomplete="off" oninput="onGameNameInput()" aria-label="Now playing"
-            class="min-w-0 flex-1 bg-ink-900 border border-ink-700 focus:border-fin rounded-2xl px-4 py-3.5 text-xl sm:text-2xl font-display font-bold uppercase tracking-tight text-white placeholder:text-slate-600 focus:outline-none" />
-          <button type="button" onclick="openSettings()" class="min-h-[52px] px-4 rounded-2xl text-xs font-bold uppercase tracking-wide text-flare border border-flare/40 hover:bg-flare/10 shrink-0">Edit Rules</button>
-          <button type="button" onclick="flashDisplayRules()" class="min-h-[52px] px-4 rounded-2xl text-xs font-bold uppercase tracking-wide text-flare bg-flare/15 border border-flare/40 hover:bg-flare/25 shrink-0">Flash Rules</button>
+            class="min-w-0 flex-1 bg-transparent border-b border-ink-700 focus:border-fin px-1 py-1.5 text-lg sm:text-xl font-display font-bold uppercase tracking-tight text-white placeholder:text-slate-600 focus:outline-none" />
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openSettings()" class="min-h-[40px] px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300 border border-ink-700 hover:border-flare/40 hover:text-flare transition">Edit rules</button>
+            <button type="button" id="flashRulesBtn" onclick="flashDisplayRules()" aria-pressed="false" class="min-h-[40px] px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300 border border-ink-700 hover:border-flare/40 hover:text-flare transition">Show Rules</button>
+          </div>
+          <div id="displayLinkStatusMobile" class="sm:hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full border border-ink-700 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span class="display-link-dot w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+            <span class="display-link-label">No display</span>
+          </div>
         </div>
 
         <!-- Clock -->
-        <div id="timerBox" class="rounded-3xl border border-ink-700 bg-ink-900/80 px-5 sm:px-8 py-6 sm:py-8 text-center shrink-0">
-          <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500" id="activeTimerLabel">Free Play</div>
-          <div id="timerDisplay" class="font-mono text-7xl sm:text-8xl lg:text-9xl font-bold text-white tabular-nums leading-none mt-2 tracking-tight">10:00</div>
-          <div id="timerStatusTag" class="mt-3 inline-flex px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400">Ready</div>
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <button id="startPauseBtn" onclick="toggleTimer()" class="min-h-[52px] px-6 rounded-2xl bg-fin hover:bg-teal-300 text-ink-950 font-bold text-sm uppercase tracking-wide active:scale-95 transition">Start</button>
-            <button type="button" onclick="startGameCountdown()" class="min-h-[52px] px-5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-sm uppercase tracking-wide hover:bg-emerald-500/30 active:scale-95 transition">3-2-1</button>
-            <button type="button" onclick="resetTimer()" class="min-h-[52px] px-5 rounded-2xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-sm uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Reset</button>
+        <div id="timerBox" class="rounded-2xl border border-ink-700 bg-ink-900/80 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 shrink-0">
+          <div class="min-w-0 flex items-end gap-3">
+            <div id="timerDisplay" class="font-mono text-5xl sm:text-6xl font-bold text-white tabular-nums leading-none tracking-tight">10:00</div>
+            <div id="timerStatusTag" class="mb-1 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400">Ready</div>
           </div>
-          <div class="mt-3 flex items-center justify-center gap-2">
-            <input id="freePlayMin" type="number" min="0" max="99" value="10" inputmode="numeric" aria-label="Minutes" class="w-16 shrink-0 bg-ink-950 border border-ink-700 rounded-xl px-2 py-2 text-center font-mono text-base text-white focus:outline-none focus:border-fin [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-            <span class="text-slate-500 font-mono text-lg">:</span>
-            <input id="freePlaySec" type="number" min="0" max="59" value="0" inputmode="numeric" aria-label="Seconds" class="w-16 shrink-0 bg-ink-950 border border-ink-700 rounded-xl px-2 py-2 text-center font-mono text-base text-white focus:outline-none focus:border-fin [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-            <button type="button" onclick="applyCustomClock()" class="min-h-[44px] px-4 rounded-xl bg-flare/15 border border-flare/40 text-flare font-bold text-xs uppercase tracking-wide shrink-0">Set Clock</button>
+          <div class="sm:ml-auto space-y-2 w-full sm:w-auto">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="startPauseBtn" onclick="toggleTimer()" class="min-h-[48px] px-5 rounded-xl bg-fin hover:bg-teal-300 text-ink-950 font-bold text-xs uppercase tracking-wide active:scale-95 transition">Start</button>
+              <button type="button" onclick="startGameCountdown()" class="min-h-[48px] px-4 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs uppercase tracking-wide hover:bg-emerald-500/30 active:scale-95 transition">3-2-1</button>
+              <button type="button" onclick="resetTimer()" class="min-h-[48px] px-4 rounded-xl bg-ink-800 border border-ink-700 text-slate-200 font-bold text-xs uppercase tracking-wide hover:bg-ink-700 active:scale-95 transition">Reset</button>
+              <button type="button" onclick="nudgeClock(30)" class="min-h-[40px] px-3 rounded-xl bg-ink-950 border border-ink-700 text-slate-300 font-bold text-[11px] uppercase tracking-wide hover:border-fin/40">+30s</button>
+              <button type="button" onclick="nudgeClock(60)" class="min-h-[40px] px-3 rounded-xl bg-ink-950 border border-ink-700 text-slate-300 font-bold text-[11px] uppercase tracking-wide hover:border-fin/40">+1m</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="freePlayMin" type="number" min="0" max="99" value="10" inputmode="numeric" aria-label="Minutes" onkeydown="clockInputKeydown(event)" class="w-14 shrink-0 bg-ink-950 border border-ink-700 rounded-lg px-1.5 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+              <span class="text-slate-500 font-mono">:</span>
+              <input id="freePlaySec" type="number" min="0" max="59" value="00" inputmode="numeric" aria-label="Seconds" onkeydown="clockInputKeydown(event)" class="w-14 shrink-0 bg-ink-950 border border-ink-700 rounded-lg px-1.5 py-1.5 text-center font-mono text-sm text-white focus:outline-none focus:border-fin [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+              <button type="button" onclick="applyCustomClock()" class="min-h-[36px] px-3 rounded-lg bg-flare/15 border border-flare/40 text-flare font-bold text-[11px] uppercase tracking-wide shrink-0">Set</button>
+            </div>
           </div>
         </div>
 
-        <!-- Teams toolbar + scores (grow to fill) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div class="flex items-center gap-3">
-            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Teams</span>
-            <div id="teamCountPicker" class="flex flex-wrap gap-1.5"></div>
-          </div>
-          <button type="button" onclick="resetScores()" class="min-h-[40px] px-3 rounded-xl text-slate-500 hover:text-white hover:bg-ink-800 text-xs font-bold uppercase tracking-wide transition">Zero all</button>
+        <!-- Scores (primary) -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Scores</div>
+          <button type="button" onclick="resetScores()" class="min-h-[36px] px-3 rounded-xl text-slate-500 hover:text-white hover:bg-ink-800 text-[11px] font-bold uppercase tracking-wide transition">Zero all</button>
         </div>
-        <div id="commandTeams" class="grid gap-3 sm:gap-4 flex-1 content-stretch min-h-[14rem]"></div>
+        <div id="commandTeams" class="grid gap-3 sm:gap-4 flex-1 content-stretch min-h-[12rem]"></div>
 
-        <!-- Signals -->
-        <div class="shrink-0 pt-1 border-t border-ink-800">
-          <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-2.5">Signals</div>
-          <div id="signalsPad" class="flex flex-wrap gap-2"></div>
+        <!-- Ref signals -->
+        <div class="shrink-0 pt-2 border-t border-ink-800 space-y-2">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-flare">Ref signals</div>
+              <div id="signalLastPlayed" class="text-xs text-slate-500 mt-0.5">Scores asdf… / zxcv… · signals 1–4 · Q W E R</div>
+            </div>
+          </div>
+          <div id="signalsPadRef" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- Fun signals (collapsed) -->
+        <div class="shrink-0">
+          <button type="button" id="funSignalsToggle" onclick="toggleFunSignals()" aria-expanded="false"
+            class="w-full min-h-[40px] px-3 rounded-xl border border-ink-700 bg-ink-900/50 text-left flex items-center justify-between gap-2 hover:border-fin/40 transition">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-fin">Fun signals</span>
+            <span id="funSignalsChevron" class="text-slate-500 text-xs font-bold">Show ▾</span>
+          </button>
+          <div id="funSignalsPanel" class="hidden mt-2">
+            <div id="signalsPadFun" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+          </div>
         </div>
       </section>
 
-      <!-- GAME PRESETS (ok below the fold) -->
-      <section class="space-y-3 pb-8">
-        <div class="flex items-baseline justify-between gap-3">
-          <h2 class="font-display text-base font-bold uppercase tracking-wide text-white">Presets</h2>
-          <p class="text-xs text-slate-500">Sets name, clock &amp; rules</p>
+      <!-- SETUP (secondary) -->
+      <section class="rounded-2xl border border-ink-800 bg-ink-950/40 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Setup</h2>
+          <span id="activeTimerLabel" class="text-xs text-slate-500 truncate max-w-[14rem]"></span>
         </div>
-        <div id="gamePicker" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Teams</span>
+          <div id="teamCountPicker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <div class="flex items-baseline justify-between gap-3 mb-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Presets</h3>
+            <p class="text-[10px] text-slate-600">Sets name, clock &amp; rules</p>
+          </div>
+          <div id="gamePicker" class="flex flex-wrap gap-2"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -435,9 +506,12 @@
     let lastCountdownLabel = null;
     let signalAudioCtx = null;
     let settingsDraftRules = [];
+    let displayLastSeen = 0;
+    let displayLinkTimer = null;
 
     const DISPLAY_STORAGE_KEY = 'sharkboard-display-state';
     const IS_DISPLAY_WINDOW = new URLSearchParams(window.location.search).get('display') === '1';
+    const DISPLAY_ALIVE_MS = 6000;
 
     function teamPalette(i) {
       return TEAM_PALETTE[i % TEAM_PALETTE.length];
@@ -488,10 +562,12 @@
     }
 
     function commandScoreClass(count) {
-      if (count <= 2) return 'font-mono text-6xl sm:text-7xl font-bold text-white tabular-nums leading-none text-center';
-      if (count <= 4) return 'font-mono text-5xl sm:text-6xl font-bold text-white tabular-nums leading-none text-center';
-      if (count <= 6) return 'font-mono text-4xl sm:text-5xl font-bold text-white tabular-nums leading-none text-center';
-      return 'font-mono text-3xl sm:text-4xl font-bold text-white tabular-nums leading-none text-center';
+      const size =
+        count <= 2 ? 'cmd-score-lg' :
+        count <= 4 ? 'cmd-score-md' :
+        count <= 6 ? 'cmd-score-sm' :
+        'cmd-score-xs';
+      return `cmd-score font-mono font-bold text-white tabular-nums ${size}`;
     }
 
     function renderTeamCountPicker() {
@@ -509,26 +585,61 @@
       const root = document.getElementById('commandTeams');
       if (!root) return;
       const count = teams.length;
-      root.className = `grid gap-3 sm:gap-4 flex-1 content-stretch min-h-[14rem] ${teamsGridClass(count)}`;
+      root.className = `grid gap-3 sm:gap-4 flex-1 content-stretch min-h-[12rem] ${teamsGridClass(count)}`;
       root.innerHTML = teams.map((team, i) => {
         const p = teamPalette(i);
+        const safeName = team.name.replace(/"/g, '&quot;');
         return `
-          <div class="rounded-2xl border-2 ${p.border} bg-gradient-to-b ${p.from} to-transparent p-3 sm:p-4 flex flex-col min-h-[9rem] h-full">
-            <div class="flex items-center gap-2 mb-2">
-              <input type="text" value="${team.name.replace(/"/g, '&quot;')}" maxlength="24"
-                oninput="renameTeam(${i}, this.value)"
-                class="w-full min-w-0 bg-transparent border-b border-transparent focus:border-white/30 ${p.text} text-sm font-bold uppercase tracking-[0.12em] focus:outline-none placeholder:text-slate-600"
+          <div class="rounded-2xl border-2 ${p.border} bg-gradient-to-b ${p.from} to-transparent p-3 sm:p-4 flex flex-col min-h-[10rem] h-full" style="container-type: inline-size; container-name: team-card;">
+            <div class="flex items-center gap-2 mb-2 shrink-0">
+              <button type="button" onclick="startRenameTeam(${i})" class="min-w-0 flex-1 text-left ${p.text} text-sm font-bold uppercase tracking-[0.12em] truncate hover:underline underline-offset-2" title="Rename team">${safeName || 'Team'}</button>
+              <input id="teamNameInput-${i}" type="text" value="${safeName}" maxlength="24"
+                oninput="renameTeam(${i}, this.value)" onblur="finishRenameTeam(${i})" onkeydown="teamNameKeydown(event, ${i})"
+                class="hidden w-full min-w-0 bg-ink-950/80 border border-white/20 rounded-lg px-2 py-1 ${p.text} text-sm font-bold uppercase tracking-[0.12em] focus:outline-none focus:border-fin"
                 placeholder="Team name" />
+              <span class="font-mono text-[10px] text-slate-500 shrink-0" title="Keyboard: +${SCORE_INC_KEYS[i]} / −${SCORE_DEC_KEYS[i]}">${SCORE_INC_KEYS[i]} ${SCORE_DEC_KEYS[i]}</span>
               <button type="button" onclick="resetTeamScore(${i})" class="text-[10px] uppercase tracking-wider text-slate-500 hover:text-white shrink-0">Zero</button>
             </div>
-            <div class="flex items-center gap-2 flex-1">
-              <button type="button" onclick="updateScore(${i}, -1)" class="min-h-[64px] min-w-[56px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-3xl font-bold text-slate-200 active:scale-95 transition shrink-0 self-stretch">−</button>
+            <div class="flex items-stretch gap-2 flex-1 min-h-0">
+              <button type="button" onclick="updateScore(${i}, -1)" class="min-h-[72px] min-w-[56px] sm:min-w-[64px] rounded-2xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-3xl font-bold text-slate-200 active:scale-95 transition shrink-0 self-stretch">−</button>
               <div id="cmdScore-${i}" class="flex-1 ${commandScoreClass(count)}">${team.score}</div>
-              <button type="button" onclick="updateScore(${i}, 1)" class="min-h-[64px] min-w-[56px] rounded-2xl ${p.btn} border text-3xl font-bold active:scale-95 transition shrink-0 self-stretch">+</button>
+              <button type="button" onclick="updateScore(${i}, 1)" class="min-h-[72px] min-w-[56px] sm:min-w-[64px] rounded-2xl ${p.btn} border text-3xl font-bold active:scale-95 transition shrink-0 self-stretch">+</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function startRenameTeam(index) {
+      const input = document.getElementById(`teamNameInput-${index}`);
+      const btn = input?.previousElementSibling;
+      if (!input || !btn) return;
+      btn.classList.add('hidden');
+      input.classList.remove('hidden');
+      input.focus();
+      input.select();
+    }
+
+    function finishRenameTeam(index) {
+      const input = document.getElementById(`teamNameInput-${index}`);
+      if (!input) return;
+      const btn = input.previousElementSibling;
+      if (btn) {
+        btn.textContent = (teams[index]?.name || 'Team').trim() || 'Team';
+        btn.classList.remove('hidden');
+      }
+      input.classList.add('hidden');
+    }
+
+    function teamNameKeydown(event, index) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.target.blur();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        if (teams[index]) event.target.value = teams[index].name;
+        event.target.blur();
+      }
     }
 
     function renameTeam(index, name) {
@@ -639,23 +750,41 @@
 
     // --- Audio / Signals ---
     const SIGNALS = [
-      { id: 'short', label: 'Short', icon: '⏱️', tone: 'ref' },
-      { id: 'long', label: 'Long', icon: '📣', tone: 'ref' },
-      { id: 'double', label: 'Double', icon: '✌️', tone: 'ref' },
-      { id: 'triple', label: 'Triple', icon: '3️⃣', tone: 'ref' },
-      { id: 'horn', label: 'Horn', icon: '📯', tone: 'ref' },
-      { id: 'siren', label: 'Siren', icon: '🚨', tone: 'ref' },
-      { id: 'bell', label: 'Bell', icon: '🔔', tone: 'ref' },
-      { id: 'buzzer', label: 'Wrong', icon: '❌', tone: 'ref' },
-      { id: 'cheer', label: 'Cheer', icon: '🎉', tone: 'fun' },
-      { id: 'chomp', label: 'Chomp', icon: '🦈', tone: 'fun' },
-      { id: 'boing', label: 'Boing', icon: '🦘', tone: 'fun' },
-      { id: 'rimshot', label: 'Rimshot', icon: '🥁', tone: 'fun' },
-      { id: 'wah', label: 'Sad Trombone', icon: '🎺', tone: 'fun' },
-      { id: 'cluck', label: 'Chicken', icon: '🐔', tone: 'fun' },
-      { id: 'fart', label: 'Oops', icon: '💨', tone: 'fun' },
-      { id: 'crickets', label: 'Crickets', icon: '🦗', tone: 'fun' }
+      { id: 'short', label: 'Short', icon: '💨', tone: 'ref', key: '1', hint: 'Quick peep' },
+      { id: 'long', label: 'Long', icon: '📣', tone: 'ref', key: '2', hint: 'Hold whistle' },
+      { id: 'double', label: 'Double', icon: '✌️', tone: 'ref', key: '3', hint: 'Two peeps' },
+      { id: 'triple', label: 'Triple', icon: '3️⃣', tone: 'ref', key: '4', hint: 'Three peeps' },
+      { id: 'horn', label: 'Airhorn', icon: '📯', tone: 'ref', key: 'Q', hint: 'End of play' },
+      { id: 'siren', label: 'Siren', icon: '🚨', tone: 'ref', key: 'W', hint: 'Attention' },
+      { id: 'bell', label: 'Bell', icon: '🔔', tone: 'ref', key: 'E', hint: 'Start / ding' },
+      { id: 'buzzer', label: 'Wrong', icon: '❌', tone: 'ref', key: 'R', hint: 'Illegal / no' },
+      { id: 'cheer', label: 'Cheer', icon: '🎉', tone: 'fun', hint: 'Crowd pop' },
+      { id: 'charge', label: 'Charge', icon: '⚡', tone: 'fun', hint: 'Da-da-da-DAH' },
+      { id: 'victory', label: 'Victory', icon: '🏆', tone: 'fun', hint: 'Winner fanfare' },
+      { id: 'tada', label: 'Ta-da', icon: '✨', tone: 'fun', hint: 'Reveal' },
+      { id: 'chomp', label: 'Chomp', icon: '🦈', tone: 'fun', hint: 'Shark bites' },
+      { id: 'boing', label: 'Boing', icon: '🦘', tone: 'fun', hint: 'Spring bounce' },
+      { id: 'rimshot', label: 'Rimshot', icon: '🥁', tone: 'fun', hint: 'Ba-dum tss' },
+      { id: 'wah', label: 'Trombone', icon: '🎺', tone: 'fun', hint: 'Sad fail' },
+      { id: 'cluck', label: 'Chicken', icon: '🐔', tone: 'fun', hint: 'Bok bok' },
+      { id: 'laser', label: 'Laser', icon: '🔫', tone: 'fun', hint: 'Pew pew' },
+      { id: 'fart', label: 'Oops', icon: '💨', tone: 'fun', hint: 'Party foul' },
+      { id: 'crickets', label: 'Crickets', icon: '🦗', tone: 'fun', hint: 'Awkward silence' },
+      { id: 'drumroll', label: 'Drumroll', icon: '🎢', tone: 'fun', hint: 'Suspense build' },
+      { id: 'kaching', label: 'Ka-ching', icon: '💰', tone: 'fun', hint: 'Cash register' },
+      { id: 'bonk', label: 'Bonk', icon: '🔨', tone: 'fun', hint: 'Cartoon hit' },
+      { id: 'quack', label: 'Quack', icon: '🦆', tone: 'fun', hint: 'Duck call' }
     ];
+
+    const SIGNAL_HOTKEYS = Object.fromEntries(
+      SIGNALS.filter((s) => s.key).map((s) => [s.key.toLowerCase(), s.id])
+    );
+
+    // Home row + ;  |  bottom row + /  (10 teams each, left→right)
+    const SCORE_INC_KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';'];
+    const SCORE_DEC_KEYS = ['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/'];
+
+    let noiseBuffer = null;
 
     function getSignalAudioCtx() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -664,246 +793,430 @@
       return signalAudioCtx;
     }
 
+    function getNoiseBuffer(ctx) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+      const len = ctx.sampleRate * 1.5;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      noiseBuffer = buf;
+      return noiseBuffer;
+    }
+
     function envGain(ctx, at, dur, peak = 0.25, attack = 0.02, release = 0.08) {
       const g = ctx.createGain();
-      g.gain.setValueAtTime(0.001, at);
-      g.gain.exponentialRampToValueAtTime(peak, at + attack);
-      g.gain.setValueAtTime(peak, at + Math.max(attack, dur - release));
-      g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + Math.max(0.005, attack));
+      const sustainUntil = at + Math.max(attack + 0.01, dur - release);
+      g.gain.setValueAtTime(Math.max(0.0002, peak), sustainUntil);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
       g.connect(ctx.destination);
       return g;
     }
 
-    function scheduleWhistleBlast(ctx, at, dur, peakGain = 0.28) {
+    function playNoiseBurst(ctx, at, dur, peak, { highpass = 800, lowpass = 8000 } = {}) {
+      const src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer(ctx);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(highpass, at);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(lowpass, at);
+      const g = envGain(ctx, at, dur, peak, 0.005, Math.min(0.12, dur * 0.5));
+      src.connect(hp); hp.connect(lp); lp.connect(g);
+      src.start(at); src.stop(at + dur + 0.02);
+    }
+
+    function scheduleTone(ctx, at, { freq, endFreq, type = 'sine', dur = 0.3, peak = 0.2, attack = 0.01, release = 0.08 } = {}) {
+      const osc = ctx.createOscillator();
+      const g = envGain(ctx, at, dur, peak, attack, release);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, at);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), at + dur);
+      osc.connect(g);
+      osc.start(at); osc.stop(at + dur + 0.02);
+      return osc;
+    }
+
+    function scheduleWhistleBlast(ctx, at, dur, peakGain = 0.32) {
+      const master = envGain(ctx, at, dur, peakGain, Math.min(0.025, dur * 0.12), Math.min(0.14, dur * 0.4));
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2900, at);
+      bp.Q.setValueAtTime(8, at);
+      bp.connect(master);
+
       const osc1 = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
-      const masterGain = envGain(ctx, at, dur, peakGain, Math.min(0.03, dur * 0.15), Math.min(0.12, dur * 0.35));
       osc1.type = 'sine';
       osc2.type = 'triangle';
-      osc1.frequency.setValueAtTime(2850, at);
-      osc2.frequency.setValueAtTime(3100, at);
-      lfo.frequency.setValueAtTime(38, at);
-      lfoGain.gain.setValueAtTime(140, at);
+      osc1.frequency.setValueAtTime(2780, at);
+      osc2.frequency.setValueAtTime(3020, at);
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(42, at);
+      lfoGain.gain.setValueAtTime(160, at);
       lfo.connect(lfoGain);
       lfoGain.connect(osc1.frequency);
       lfoGain.connect(osc2.frequency);
-      osc1.connect(masterGain);
-      osc2.connect(masterGain);
-      osc1.start(at); osc2.start(at); lfo.start(at);
-      osc1.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02); lfo.stop(at + dur + 0.02);
+      osc1.connect(bp);
+      osc2.connect(bp);
+
+      // breathy edge
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuffer(ctx);
+      const nFilter = ctx.createBiquadFilter();
+      nFilter.type = 'bandpass';
+      nFilter.frequency.setValueAtTime(3200, at);
+      nFilter.Q.setValueAtTime(4, at);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.0001, at);
+      nGain.gain.exponentialRampToValueAtTime(0.06, at + 0.02);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      noise.connect(nFilter); nFilter.connect(nGain); nGain.connect(master);
+
+      osc1.start(at); osc2.start(at); lfo.start(at); noise.start(at);
+      osc1.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02); lfo.stop(at + dur + 0.02); noise.stop(at + dur + 0.02);
     }
 
-    function scheduleHorn(ctx, at, dur = 0.9) {
-      const gain = envGain(ctx, at, dur, 0.22, 0.05, 0.15);
+    function scheduleHorn(ctx, at, dur = 1.05) {
+      const master = envGain(ctx, at, dur, 0.34, 0.02, 0.18);
+      [110, 138, 165, 220].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = i % 2 ? 'sawtooth' : 'square';
+        osc.frequency.setValueAtTime(f, at);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.22 / (i + 1), at);
+        osc.connect(g); g.connect(master);
+        osc.start(at); osc.stop(at + dur + 0.02);
+      });
+      playNoiseBurst(ctx, at, 0.12, 0.12, { highpass: 200, lowpass: 1200 });
+    }
+
+    function scheduleSiren(ctx, at) {
+      const dur = 1.6;
+      const master = envGain(ctx, at, dur, 0.26, 0.04, 0.15);
       const osc = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
       osc.type = 'sawtooth';
-      osc2.type = 'square';
-      osc.frequency.setValueAtTime(180, at);
-      osc2.frequency.setValueAtTime(90, at);
-      osc.connect(gain); osc2.connect(gain);
+      osc2.type = 'triangle';
+      osc.frequency.setValueAtTime(520, at);
+      osc2.frequency.setValueAtTime(530, at);
+      for (let i = 0; i < 4; i++) {
+        const t0 = at + i * 0.4;
+        osc.frequency.linearRampToValueAtTime(1100, t0 + 0.2);
+        osc.frequency.linearRampToValueAtTime(520, t0 + 0.4);
+        osc2.frequency.linearRampToValueAtTime(1120, t0 + 0.2);
+        osc2.frequency.linearRampToValueAtTime(540, t0 + 0.4);
+      }
+      osc.connect(master); osc2.connect(master);
       osc.start(at); osc2.start(at);
       osc.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02);
     }
 
-    function scheduleSiren(ctx, at) {
-      const dur = 1.4;
-      const gain = envGain(ctx, at, dur, 0.2, 0.04, 0.12);
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(600, at);
-      osc.frequency.linearRampToValueAtTime(1200, at + 0.35);
-      osc.frequency.linearRampToValueAtTime(600, at + 0.7);
-      osc.frequency.linearRampToValueAtTime(1200, at + 1.05);
-      osc.frequency.linearRampToValueAtTime(600, at + dur);
-      osc.connect(gain);
-      osc.start(at); osc.stop(at + dur + 0.02);
-    }
-
     function scheduleBell(ctx, at) {
-      const gain = envGain(ctx, at, 1.1, 0.22, 0.01, 0.6);
-      [880, 1760, 1320].forEach((f, i) => {
+      [880, 1318, 1760, 2200].forEach((f, i) => {
         const osc = ctx.createOscillator();
+        const g = envGain(ctx, at, 1.35 - i * 0.12, 0.2 / (i + 1), 0.004, 0.7);
         osc.type = 'sine';
         osc.frequency.setValueAtTime(f, at);
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, at);
-        g.gain.exponentialRampToValueAtTime(0.18 / (i + 1), at + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.001, at + 1.0 - i * 0.1);
-        osc.connect(g); g.connect(gain);
-        osc.start(at); osc.stop(at + 1.12);
+        osc.connect(g);
+        osc.start(at); osc.stop(at + 1.4);
       });
     }
 
     function scheduleBuzzer(ctx, at) {
-      const dur = 0.55;
-      const gain = envGain(ctx, at, dur, 0.24, 0.01, 0.08);
+      const dur = 0.65;
+      const master = envGain(ctx, at, dur, 0.28, 0.01, 0.1);
       const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
       osc.type = 'square';
-      osc.frequency.setValueAtTime(140, at);
-      osc.connect(gain);
-      osc.start(at); osc.stop(at + dur + 0.02);
+      osc2.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, at);
+      osc2.frequency.setValueAtTime(116, at);
+      osc.frequency.setValueAtTime(95, at + 0.2);
+      osc2.frequency.setValueAtTime(100, at + 0.2);
+      osc.connect(master); osc2.connect(master);
+      osc.start(at); osc2.start(at);
+      osc.stop(at + dur + 0.02); osc2.stop(at + dur + 0.02);
+      playNoiseBurst(ctx, at, 0.08, 0.1, { highpass: 400, lowpass: 2500 });
     }
 
     function scheduleCheer(ctx, at) {
-      [523, 659, 784, 1046].forEach((f, i) => {
-        const t = at + i * 0.09;
-        const gain = envGain(ctx, t, 0.35, 0.16, 0.01, 0.12);
-        const osc = ctx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, t);
-        osc.connect(gain);
-        osc.start(t); osc.stop(t + 0.38);
+      [523, 659, 784, 1046, 1318].forEach((f, i) => {
+        scheduleTone(ctx, at + i * 0.07, { freq: f, type: 'triangle', dur: 0.32, peak: 0.14, release: 0.14 });
+      });
+      playNoiseBurst(ctx, at, 0.55, 0.08, { highpass: 1500, lowpass: 9000 });
+    }
+
+    function scheduleCharge(ctx, at) {
+      const notes = [392, 523, 659, 784, 1046];
+      notes.forEach((f, i) => {
+        const dur = i === notes.length - 1 ? 0.55 : 0.16;
+        scheduleTone(ctx, at + i * 0.15, { freq: f, type: 'square', dur, peak: 0.16, attack: 0.01, release: 0.08 });
+      });
+    }
+
+    function scheduleVictory(ctx, at) {
+      const phrase = [523, 659, 784, 659, 784, 1046];
+      phrase.forEach((f, i) => {
+        scheduleTone(ctx, at + i * 0.13, { freq: f, type: 'triangle', dur: i === phrase.length - 1 ? 0.55 : 0.2, peak: 0.15 });
+      });
+    }
+
+    function scheduleTada(ctx, at) {
+      scheduleTone(ctx, at, { freq: 392, type: 'triangle', dur: 0.18, peak: 0.16 });
+      scheduleTone(ctx, at + 0.16, { freq: 523, type: 'triangle', dur: 0.18, peak: 0.16 });
+      [659, 784, 1046].forEach((f, i) => {
+        scheduleTone(ctx, at + 0.34, { freq: f, type: 'sine', dur: 0.7, peak: 0.12 / (i + 1), release: 0.4 });
       });
     }
 
     function scheduleChomp(ctx, at) {
-      for (let i = 0; i < 3; i++) {
-        const t = at + i * 0.16;
-        const gain = envGain(ctx, t, 0.12, 0.28, 0.005, 0.06);
-        const osc = ctx.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(120, t);
-        osc.frequency.exponentialRampToValueAtTime(40, t + 0.1);
-        osc.connect(gain);
-        osc.start(t); osc.stop(t + 0.14);
+      for (let i = 0; i < 4; i++) {
+        const t = at + i * 0.13;
+        scheduleTone(ctx, t, { freq: 140, endFreq: 35, type: 'sawtooth', dur: 0.11, peak: 0.26, attack: 0.004, release: 0.05 });
+        playNoiseBurst(ctx, t, 0.05, 0.1, { highpass: 100, lowpass: 800 });
       }
     }
 
     function scheduleBoing(ctx, at) {
-      const gain = envGain(ctx, at, 0.55, 0.22, 0.01, 0.2);
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(180, at);
-      osc.frequency.exponentialRampToValueAtTime(520, at + 0.08);
-      osc.frequency.exponentialRampToValueAtTime(160, at + 0.45);
-      osc.connect(gain);
-      osc.start(at); osc.stop(at + 0.58);
+      scheduleTone(ctx, at, { freq: 160, endFreq: 620, type: 'sine', dur: 0.12, peak: 0.24, attack: 0.005, release: 0.05 });
+      scheduleTone(ctx, at + 0.1, { freq: 620, endFreq: 140, type: 'sine', dur: 0.42, peak: 0.18, attack: 0.01, release: 0.2 });
     }
 
     function scheduleRimshot(ctx, at) {
-      // ba
-      let g = envGain(ctx, at, 0.08, 0.2, 0.005, 0.04);
-      let o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(180, at);
-      o.connect(g); o.start(at); o.stop(at + 0.1);
-      // dum
-      g = envGain(ctx, at + 0.12, 0.1, 0.22, 0.005, 0.05);
-      o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(140, at + 0.12);
-      o.connect(g); o.start(at + 0.12); o.stop(at + 0.24);
-      // tss — noise-ish via high square detune
-      g = envGain(ctx, at + 0.28, 0.25, 0.12, 0.005, 0.15);
-      o = ctx.createOscillator();
-      o.type = 'square';
-      o.frequency.setValueAtTime(2400, at + 0.28);
-      o.connect(g); o.start(at + 0.28); o.stop(at + 0.55);
+      scheduleTone(ctx, at, { freq: 190, type: 'triangle', dur: 0.07, peak: 0.22, attack: 0.003, release: 0.04 });
+      scheduleTone(ctx, at + 0.11, { freq: 145, type: 'triangle', dur: 0.09, peak: 0.24, attack: 0.003, release: 0.05 });
+      playNoiseBurst(ctx, at + 0.26, 0.22, 0.18, { highpass: 2500, lowpass: 12000 });
+      scheduleTone(ctx, at + 0.26, { freq: 3200, endFreq: 1800, type: 'square', dur: 0.18, peak: 0.06, attack: 0.002, release: 0.12 });
     }
 
     function scheduleWah(ctx, at) {
-      const notes = [400, 350, 300, 220];
-      notes.forEach((f, i) => {
-        const t = at + i * 0.22;
-        const gain = envGain(ctx, t, 0.28, 0.18, 0.02, 0.12);
+      [392, 349, 311, 233].forEach((f, i) => {
+        const t = at + i * 0.24;
         const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = envGain(ctx, t, 0.32, 0.18, 0.03, 0.14);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, t);
+        filter.frequency.linearRampToValueAtTime(280, t + 0.28);
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(f, t);
-        osc.frequency.linearRampToValueAtTime(f - 30, t + 0.25);
-        osc.connect(gain);
-        osc.start(t); osc.stop(t + 0.3);
+        osc.frequency.linearRampToValueAtTime(f * 0.92, t + 0.28);
+        osc.connect(filter); filter.connect(g);
+        osc.start(t); osc.stop(t + 0.34);
       });
     }
 
     function scheduleCluck(ctx, at) {
-      [0, 0.14, 0.28, 0.5].forEach((off, i) => {
+      [0, 0.12, 0.24, 0.42, 0.54].forEach((off, i) => {
         const t = at + off;
-        const gain = envGain(ctx, t, 0.1, 0.2, 0.005, 0.05);
-        const osc = ctx.createOscillator();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(i === 3 ? 520 : 700 + i * 40, t);
-        osc.frequency.exponentialRampToValueAtTime(280, t + 0.08);
-        osc.connect(gain);
-        osc.start(t); osc.stop(t + 0.12);
+        const hi = i >= 3;
+        scheduleTone(ctx, t, {
+          freq: hi ? 480 : 760 - i * 30,
+          endFreq: hi ? 220 : 320,
+          type: 'square',
+          dur: hi ? 0.14 : 0.08,
+          peak: 0.18,
+          attack: 0.003,
+          release: 0.04
+        });
       });
     }
 
-    function scheduleFart(ctx, at) {
-      const gain = envGain(ctx, at, 0.55, 0.2, 0.02, 0.2);
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(180, at);
-      filter.frequency.linearRampToValueAtTime(60, at + 0.5);
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(90, at);
-      osc.frequency.linearRampToValueAtTime(45, at + 0.5);
-      osc.connect(filter); filter.connect(gain);
-      osc.start(at); osc.stop(at + 0.58);
-    }
-
-    function scheduleCrickets(ctx, at) {
-      for (let i = 0; i < 8; i++) {
-        const t = at + i * 0.16 + (i % 2) * 0.04;
-        const gain = envGain(ctx, t, 0.05, 0.08, 0.002, 0.03);
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(4200 + (i % 3) * 200, t);
-        osc.connect(gain);
-        osc.start(t); osc.stop(t + 0.07);
+    function scheduleLaser(ctx, at) {
+      for (let i = 0; i < 3; i++) {
+        const t = at + i * 0.14;
+        scheduleTone(ctx, t, { freq: 1400 - i * 80, endFreq: 180, type: 'sawtooth', dur: 0.18, peak: 0.16, attack: 0.002, release: 0.08 });
       }
     }
 
+    function scheduleFart(ctx, at) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = envGain(ctx, at, 0.6, 0.22, 0.03, 0.22);
+      filter.type = 'lowpass';
+      filter.Q.setValueAtTime(6, at);
+      filter.frequency.setValueAtTime(220, at);
+      filter.frequency.linearRampToValueAtTime(55, at + 0.55);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(95, at);
+      osc.frequency.linearRampToValueAtTime(42, at + 0.55);
+      osc.connect(filter); filter.connect(g);
+      osc.start(at); osc.stop(at + 0.62);
+      playNoiseBurst(ctx, at + 0.05, 0.4, 0.06, { highpass: 40, lowpass: 300 });
+    }
+
+    function scheduleCrickets(ctx, at) {
+      for (let i = 0; i < 10; i++) {
+        const t = at + i * 0.14 + (i % 2) * 0.035;
+        scheduleTone(ctx, t, { freq: 4300 + (i % 3) * 180, type: 'sine', dur: 0.045, peak: 0.07, attack: 0.002, release: 0.025 });
+      }
+    }
+
+    function scheduleDrumroll(ctx, at) {
+      for (let i = 0; i < 18; i++) {
+        const t = at + i * (0.09 - Math.min(0.04, i * 0.002));
+        playNoiseBurst(ctx, t, 0.05, 0.1 + i * 0.004, { highpass: 200, lowpass: 1800 });
+        scheduleTone(ctx, t, { freq: 120, endFreq: 70, type: 'triangle', dur: 0.05, peak: 0.1, attack: 0.002, release: 0.03 });
+      }
+      playNoiseBurst(ctx, at + 1.35, 0.25, 0.2, { highpass: 400, lowpass: 5000 });
+      scheduleTone(ctx, at + 1.35, { freq: 180, endFreq: 90, type: 'triangle', dur: 0.35, peak: 0.22, attack: 0.005, release: 0.2 });
+    }
+
+    function scheduleKaching(ctx, at) {
+      [1318, 1760, 2093].forEach((f, i) => {
+        scheduleTone(ctx, at + i * 0.04, { freq: f, type: 'sine', dur: 0.35, peak: 0.14, attack: 0.002, release: 0.22 });
+      });
+      playNoiseBurst(ctx, at, 0.08, 0.08, { highpass: 3000, lowpass: 10000 });
+      scheduleTone(ctx, at + 0.22, { freq: 880, type: 'triangle', dur: 0.45, peak: 0.1, release: 0.3 });
+    }
+
+    function scheduleBonk(ctx, at) {
+      scheduleTone(ctx, at, { freq: 220, endFreq: 90, type: 'sine', dur: 0.18, peak: 0.28, attack: 0.002, release: 0.12 });
+      scheduleTone(ctx, at, { freq: 440, endFreq: 160, type: 'triangle', dur: 0.14, peak: 0.12, attack: 0.002, release: 0.1 });
+      playNoiseBurst(ctx, at, 0.06, 0.12, { highpass: 100, lowpass: 900 });
+    }
+
+    function scheduleQuack(ctx, at) {
+      [0, 0.16, 0.34].forEach((off, i) => {
+        const t = at + off;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = envGain(ctx, t, 0.14, 0.2, 0.01, 0.06);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(420 - i * 30, t);
+        filter.Q.setValueAtTime(6, t);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(280 - i * 20, t);
+        osc.frequency.exponentialRampToValueAtTime(140, t + 0.12);
+        osc.connect(filter); filter.connect(g);
+        osc.start(t); osc.stop(t + 0.16);
+      });
+    }
+
+    function flashSignalButton(id) {
+      const btn = document.querySelector(`[data-signal="${id}"]`);
+      if (!btn) return;
+      btn.classList.remove('signal-hit');
+      void btn.offsetWidth;
+      btn.classList.add('signal-hit');
+    }
+
     function playSignal(kind) {
+      const meta = SIGNALS.find((s) => s.id === kind);
       try {
         const ctx = getSignalAudioCtx();
-        const now = ctx.currentTime;
-        if (kind === 'short') scheduleWhistleBlast(ctx, now, 0.22, 0.3);
-        else if (kind === 'long') scheduleWhistleBlast(ctx, now, 0.75, 0.28);
+        const now = ctx.currentTime + 0.01;
+        if (kind === 'short') scheduleWhistleBlast(ctx, now, 0.2, 0.34);
+        else if (kind === 'long') scheduleWhistleBlast(ctx, now, 0.85, 0.32);
         else if (kind === 'double') {
-          scheduleWhistleBlast(ctx, now, 0.18, 0.3);
-          scheduleWhistleBlast(ctx, now + 0.28, 0.18, 0.3);
+          scheduleWhistleBlast(ctx, now, 0.16, 0.34);
+          scheduleWhistleBlast(ctx, now + 0.26, 0.16, 0.34);
         } else if (kind === 'triple') {
-          scheduleWhistleBlast(ctx, now, 0.14, 0.28);
-          scheduleWhistleBlast(ctx, now + 0.22, 0.14, 0.28);
-          scheduleWhistleBlast(ctx, now + 0.44, 0.14, 0.28);
-        } else if (kind === 'horn') scheduleHorn(ctx, now, 0.95);
+          scheduleWhistleBlast(ctx, now, 0.12, 0.32);
+          scheduleWhistleBlast(ctx, now + 0.2, 0.12, 0.32);
+          scheduleWhistleBlast(ctx, now + 0.4, 0.12, 0.32);
+        } else if (kind === 'horn') scheduleHorn(ctx, now, 1.05);
         else if (kind === 'siren') scheduleSiren(ctx, now);
         else if (kind === 'bell') scheduleBell(ctx, now);
         else if (kind === 'buzzer') scheduleBuzzer(ctx, now);
         else if (kind === 'cheer') scheduleCheer(ctx, now);
+        else if (kind === 'charge') scheduleCharge(ctx, now);
+        else if (kind === 'victory') scheduleVictory(ctx, now);
+        else if (kind === 'tada') scheduleTada(ctx, now);
         else if (kind === 'chomp') scheduleChomp(ctx, now);
         else if (kind === 'boing') scheduleBoing(ctx, now);
         else if (kind === 'rimshot') scheduleRimshot(ctx, now);
         else if (kind === 'wah') scheduleWah(ctx, now);
         else if (kind === 'cluck') scheduleCluck(ctx, now);
+        else if (kind === 'laser') scheduleLaser(ctx, now);
         else if (kind === 'fart') scheduleFart(ctx, now);
         else if (kind === 'crickets') scheduleCrickets(ctx, now);
+        else if (kind === 'drumroll') scheduleDrumroll(ctx, now);
+        else if (kind === 'kaching') scheduleKaching(ctx, now);
+        else if (kind === 'bonk') scheduleBonk(ctx, now);
+        else if (kind === 'quack') scheduleQuack(ctx, now);
       } catch (e) { /* ignore */ }
+
+      flashSignalButton(kind);
+      const last = document.getElementById('signalLastPlayed');
+      if (last && meta) {
+        last.textContent = `${meta.label}${meta.key ? ` · ${meta.key}` : ''} — ${meta.hint || 'played'}`;
+      }
     }
 
     function playWhistleBuzzer() { playSignal('long'); }
 
-    function renderSignalsPad() {
-      const root = document.getElementById('signalsPad');
+    function renderSignalGroup(rootId, tone) {
+      const root = document.getElementById(rootId);
       if (!root) return;
-      root.innerHTML = SIGNALS.map((s) => {
-        const fun = s.tone === 'fun';
+      root.innerHTML = SIGNALS.filter((s) => s.tone === tone).map((s) => {
+        const isRef = s.tone === 'ref';
         return `
-          <button type="button" onclick="playSignal('${s.id}')" title="${s.label}"
-            class="min-h-[52px] px-3 rounded-2xl border inline-flex items-center gap-2 active:scale-95 transition ${
-              fun
-                ? 'bg-ink-900/80 border-ink-700 hover:border-fin/40 hover:bg-ink-800'
-                : 'bg-ink-800 border-ink-700 hover:border-flare/40'
+          <button type="button" data-signal="${s.id}" onclick="playSignal('${s.id}')"
+            title="${s.hint || s.label}${s.key ? ` (${s.key})` : ''}"
+            class="signal-btn ${isRef ? 'ref' : ''} min-h-[72px] rounded-2xl border px-2 py-2 flex flex-col items-center justify-center gap-1 active:scale-95 transition ${
+              isRef
+                ? 'bg-ink-800/90 border-flare/25 hover:border-flare/60 hover:bg-ink-700'
+                : 'bg-ink-900/80 border-ink-700 hover:border-fin/50 hover:bg-ink-800'
             }">
-            <span class="text-xl leading-none" aria-hidden="true">${s.icon}</span>
-            <span class="text-[11px] font-bold uppercase tracking-wide ${fun ? 'text-slate-300' : 'text-flare'}">${s.label}</span>
+            <span class="text-2xl leading-none" aria-hidden="true">${s.icon}</span>
+            <span class="text-[10px] font-bold uppercase tracking-wide leading-tight text-center ${isRef ? 'text-flare' : 'text-slate-200'}">${s.label}</span>
+            ${s.key ? `<span class="font-mono text-[9px] text-slate-500 leading-none">${s.key}</span>` : ''}
           </button>
         `;
       }).join('');
+    }
+
+    function renderSignalsPad() {
+      renderSignalGroup('signalsPadRef', 'ref');
+      renderSignalGroup('signalsPadFun', 'fun');
+    }
+
+    let funSignalsOpen = false;
+    function toggleFunSignals() {
+      funSignalsOpen = !funSignalsOpen;
+      const panel = document.getElementById('funSignalsPanel');
+      const toggle = document.getElementById('funSignalsToggle');
+      const chevron = document.getElementById('funSignalsChevron');
+      if (panel) panel.classList.toggle('hidden', !funSignalsOpen);
+      if (toggle) toggle.setAttribute('aria-expanded', funSignalsOpen ? 'true' : 'false');
+      if (chevron) chevron.textContent = funSignalsOpen ? 'Hide ▴' : 'Show ▾';
+    }
+
+    function handleScoreHotkey(event) {
+      if (IS_DISPLAY_WINDOW) return false;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable) return false;
+      if (event.metaKey || event.ctrlKey || event.altKey) return false;
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const incIdx = SCORE_INC_KEYS.indexOf(key);
+      if (incIdx >= 0 && incIdx < teams.length) {
+        event.preventDefault();
+        updateScore(incIdx, 1);
+        return true;
+      }
+      const decIdx = SCORE_DEC_KEYS.indexOf(key);
+      if (decIdx >= 0 && decIdx < teams.length) {
+        event.preventDefault();
+        updateScore(decIdx, -1);
+        return true;
+      }
+      return false;
+    }
+
+    function handleSignalHotkey(event) {
+      if (IS_DISPLAY_WINDOW) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (handleScoreHotkey(event)) return;
+      const id = SIGNAL_HOTKEYS[event.key.toLowerCase()];
+      if (!id) return;
+      event.preventDefault();
+      playSignal(id);
     }
 
     // --- Timer ---
@@ -925,15 +1238,15 @@
 
       if (timerSeconds === 0) {
         statusTag.textContent = 'Time Up';
-        statusTag.className = 'mt-3 inline-flex px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-bite text-white';
+        statusTag.className = 'mb-1 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-bite text-white';
         startBtn.textContent = 'Start';
       } else if (isRunning) {
         statusTag.textContent = 'Live';
-        statusTag.className = 'mt-3 inline-flex px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        statusTag.className = 'mb-1 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         startBtn.textContent = 'Pause';
       } else {
         statusTag.textContent = timerSeconds < initialTimerSeconds ? 'Paused' : 'Ready';
-        statusTag.className = 'mt-3 inline-flex px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400';
+        statusTag.className = 'mb-1 inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-ink-800 text-slate-400';
         startBtn.textContent = 'Start';
       }
       publishDisplayState();
@@ -995,7 +1308,7 @@
       const minEl = document.getElementById('freePlayMin');
       const secEl = document.getElementById('freePlaySec');
       if (minEl) minEl.value = String(mins);
-      if (secEl) secEl.value = String(secs);
+      if (secEl) secEl.value = String(secs).padStart(2, '0');
     }
 
     function parseClockInputs() {
@@ -1015,6 +1328,26 @@
       }
       loadCustomTimer(seconds, getDisplayTitle());
       showToast(`Clock set to ${formatTime(seconds)}`);
+    }
+
+    function nudgeClock(deltaSec) {
+      const next = Math.max(1, (isRunning ? timerSeconds : (parseClockInputs() || timerSeconds)) + deltaSec);
+      if (!isRunning) {
+        loadCustomTimer(next, getDisplayTitle());
+      } else {
+        timerSeconds = next;
+        if (next > initialTimerSeconds) initialTimerSeconds = next;
+        syncClockInputs(timerSeconds);
+        updateTimerUI();
+      }
+      showToast(`Clock ${deltaSec > 0 ? '+' : ''}${deltaSec}s → ${formatTime(timerSeconds)}`);
+    }
+
+    function clockInputKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyCustomClock();
+      }
     }
 
     function clearGameCountdown() {
@@ -1170,8 +1503,50 @@
       };
     }
 
+    function markDisplayAlive() {
+      displayLastSeen = Date.now();
+      updateDisplayLinkUI();
+    }
+
+    function updateDisplayLinkUI() {
+      if (IS_DISPLAY_WINDOW) return;
+      const live = displayLastSeen > 0 && (Date.now() - displayLastSeen) < DISPLAY_ALIVE_MS;
+      const waiting = displayLastSeen === 0;
+      const label = live ? 'Display live' : waiting ? 'No display' : 'Display offline';
+      const dotClass = live ? 'bg-emerald-400' : waiting ? 'bg-slate-600' : 'bg-bite';
+      const textClass = live ? 'text-emerald-300 border-emerald-500/30' : 'text-slate-500 border-ink-700';
+
+      const desk = document.getElementById('displayLinkStatus');
+      if (desk) {
+        desk.className = `hidden sm:inline-flex items-center gap-1.5 ml-1 px-2.5 py-1 rounded-full border bg-ink-900/80 text-[10px] font-bold uppercase tracking-wider ${textClass}`;
+        const dot = document.getElementById('displayLinkDot');
+        const lab = document.getElementById('displayLinkLabel');
+        if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${dotClass}`;
+        if (lab) lab.textContent = label;
+      }
+
+      const mobile = document.getElementById('displayLinkStatusMobile');
+      if (mobile) {
+        mobile.className = `sm:hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${textClass}`;
+        const mDot = mobile.querySelector('.display-link-dot');
+        const mLab = mobile.querySelector('.display-link-label');
+        if (mDot) mDot.className = `display-link-dot w-1.5 h-1.5 rounded-full ${dotClass}`;
+        if (mLab) mLab.textContent = label;
+      }
+    }
+
+    function startDisplayLinkMonitor() {
+      if (displayLinkTimer) clearInterval(displayLinkTimer);
+      updateDisplayLinkUI();
+      displayLinkTimer = setInterval(() => {
+        if (displayChannel) displayChannel.postMessage({ type: 'ping' });
+        updateDisplayLinkUI();
+      }, 2000);
+    }
+
     function publishDisplayState() {
       if (IS_DISPLAY_WINDOW) return;
+      updateFlashRulesButton();
       const state = buildDisplayState();
       try { localStorage.setItem(DISPLAY_STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
       if (displayChannel) displayChannel.postMessage({ type: 'state', state });
@@ -1185,15 +1560,35 @@
       showToast('Display opened — drag to the TV');
     }
 
+    function updateFlashRulesButton() {
+      const btn = document.getElementById('flashRulesBtn');
+      if (!btn) return;
+      const showing = displayScreen === 'rules';
+      btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+      btn.textContent = showing ? 'Rules Showing' : 'Show Rules';
+      btn.className = showing
+        ? 'min-h-[40px] px-3 rounded-xl bg-flare text-ink-950 font-bold text-[11px] uppercase tracking-[0.14em] hover:bg-yellow-300 active:scale-95 transition border border-flare'
+        : 'min-h-[40px] px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300 border border-ink-700 hover:border-flare/40 hover:text-flare transition';
+    }
+
     function flashDisplayRules() {
+      if (displayScreen === 'rules') {
+        displayScreen = 'scoreboard';
+        publishDisplayState();
+        updateFlashRulesButton();
+        showToast('Display → scoreboard');
+        return;
+      }
       displayScreen = 'rules';
       publishDisplayState();
-      showToast('Rules flashed to display');
+      updateFlashRulesButton();
+      showToast('Rules showing on display');
     }
 
     function showDisplayScoreboard() {
       displayScreen = 'scoreboard';
       publishDisplayState();
+      updateFlashRulesButton();
       showToast('Display → scoreboard');
     }
 
@@ -1296,8 +1691,16 @@
       try {
         displayChannel = new BroadcastChannel('sharkboard-display');
         displayChannel.onmessage = (event) => {
-          if (event.data?.type === 'state') applyDisplayState(event.data.state);
-          if (event.data?.type === 'request-state' && !IS_DISPLAY_WINDOW) publishDisplayState();
+          const type = event.data?.type;
+          if (type === 'state' && IS_DISPLAY_WINDOW) {
+            applyDisplayState(event.data.state);
+            if (displayChannel) displayChannel.postMessage({ type: 'display-alive' });
+          }
+          if (type === 'request-state' && !IS_DISPLAY_WINDOW) publishDisplayState();
+          if (type === 'display-alive' && !IS_DISPLAY_WINDOW) markDisplayAlive();
+          if (type === 'ping' && IS_DISPLAY_WINDOW && displayChannel) {
+            displayChannel.postMessage({ type: 'display-alive' });
+          }
         };
       } catch (e) {
         displayChannel = null;
@@ -1305,6 +1708,9 @@
       window.addEventListener('storage', (event) => {
         if (event.key === DISPLAY_STORAGE_KEY && event.newValue && IS_DISPLAY_WINDOW) {
           try { applyDisplayState(JSON.parse(event.newValue)); } catch (err) { /* ignore */ }
+          try {
+            if (displayChannel) displayChannel.postMessage({ type: 'display-alive' });
+          } catch (err) { /* ignore */ }
         }
       });
     }
@@ -1341,7 +1747,13 @@
         const cached = localStorage.getItem(DISPLAY_STORAGE_KEY);
         if (cached) applyDisplayState(JSON.parse(cached));
       } catch (e) { /* ignore */ }
-      if (displayChannel) displayChannel.postMessage({ type: 'request-state' });
+      if (displayChannel) {
+        displayChannel.postMessage({ type: 'request-state' });
+        displayChannel.postMessage({ type: 'display-alive' });
+      }
+      setInterval(() => {
+        if (displayChannel) displayChannel.postMessage({ type: 'display-alive' });
+      }, 2500);
       document.addEventListener('fullscreenchange', updateFullscreenButton);
       document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
       document.addEventListener('keydown', (event) => {
@@ -1368,18 +1780,22 @@
         return;
       }
       initDisplayChannel();
+      startDisplayLinkMonitor();
       loadRulesFromBlock(getActiveBlock());
       setGameNameInput('Free Play', { silent: true });
       renderTeamCountPicker();
       renderCommandTeams();
       renderSignalsPad();
       renderGamePicker();
+      syncClockInputs(timerSeconds);
       updateTimerUI();
       publishDisplayState();
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && document.getElementById('settingsOverlay')?.classList.contains('open')) {
           closeSettings();
+          return;
         }
+        handleSignalHotkey(event);
       });
     });
   </script>
