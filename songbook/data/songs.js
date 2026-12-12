@@ -506,31 +506,31 @@ And [F]with His [C]blood man[F]kind [G]hath [C]bought.
           body: `
 # Chorus
 [G]Go, tell it on the [C]moun[G]tain,
-[D]Over the hills and [G]everywhere;
+[D7]Over the hills and [G]everywhere;
 [G]Go, tell it on the [C]moun[G]tain
-That [D7]Jesus Christ is [G]born.
+That [A7]Jesus Christ is [D7]born.
 
 # Verse 1
-While [G]shepherds kept their [C]watch[G]ing
-O'er silent flocks by [D7]night,
-Be[G]hold throughout the [C]heav[G]ens
-There [D7]shone a holy [G]light.
+While [G]shepherds [C]kept their [G]watching
+[D7]O'er silent flocks by [G]night,
+Be[G]hold through[C]out the [G]heavens
+There [A7]shone a holy [D7]light.
 
 @Chorus
 
 # Verse 2
-The [G]shepherds feared and [C]trem[G]bled
-When lo! above the [D7]earth
-Rang [G]out the angel [C]cho[G]rus
-That [D7]hailed our Savior's [G]birth.
+The [G]shepherds [C]feared and [G]trembled
+[D7]When lo! above the [G]earth
+Rang [G]out the [C]angel [G]chorus
+That [A7]hailed our Savior's [D7]birth.
 
 @Chorus
 
 # Verse 3
-Down [G]in a lowly [C]man[G]ger
-The humble Christ was [D7]born,
-And [G]God sent us sal[C]va[G]tion
-That [D7]blessed Christmas [G]morn.
+Down [G]in a [C]lowly [G]manger
+The [D7]humble Christ was [G]born,
+And [G]God sent [C]us sal[G]vation
+That [A7]blessed Christmas [D7]morn.
 
 @Chorus
 `,
