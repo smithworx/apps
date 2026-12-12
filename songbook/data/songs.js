@@ -506,7 +506,7 @@ And [F]with His [C]blood man[F]kind [G]hath [C]bought.
           body: `
 # Chorus
 [G]Go, tell it on the [C]moun[G]tain,
-Over the hills and [D7]everywhere;
+[D]Over the hills and [G]everywhere;
 [G]Go, tell it on the [C]moun[G]tain
 That [D7]Jesus Christ is [G]born.
 
