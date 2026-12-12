@@ -2,7 +2,7 @@
 
 Lyrics and chords for 15 Christmas songs, made for a family singalong with guitar, ukulele, banjo, or mandolin.
 
-Live: <https://smithworx.github.io/apps/songbook>
+Live: <https://apps.smithworx.com/songbook>
 
 ## Run it
 

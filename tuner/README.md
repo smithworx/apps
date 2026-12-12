@@ -2,7 +2,7 @@
 
 Browser instrument tuner for guitar, banjo, ukulele, and chromatic notes. Uses the microphone and YIN-style pitch detection to show whether you are flat, sharp, or in tune.
 
-Live: `https://smithworx.github.io/apps/tuner`
+Live: `https://apps.smithworx.com/tuner`
 
 ## Run locally
 

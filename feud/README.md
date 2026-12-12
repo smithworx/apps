@@ -2,7 +2,7 @@
 
 A family survey game for game night, in the style of Family Feud. The board goes on the TV, the host runs a separate control panel, and every game has a printable answer sheet.
 
-Live: <https://smithworx.github.io/apps/feud>
+Live: <https://apps.smithworx.com/feud>
 
 ## Run it
 

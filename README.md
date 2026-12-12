@@ -17,13 +17,11 @@ This repository contains lightweight apps, each in its own folder.
 
 ## Deployment
 
-Deployed apps are available at:
+Live at `https://apps.smithworx.com/{app_name}` (Cloudflare-proxied custom domain for the GitHub Pages site).
 
-- `https://smithworx.github.io/apps/{app_name}`
+Example: `https://apps.smithworx.com/countdown`
 
-Example:
-
-- `https://smithworx.github.io/apps/countdown`
+The previous `https://smithworx.github.io/apps/{app_name}` URLs still work.
 
 ## Adding a new app
 

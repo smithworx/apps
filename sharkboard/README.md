@@ -4,8 +4,8 @@ Scoreboard-first ref console for kids arena games (Nerf parties and beyond), wit
 
 ## Live
 
-- Command: https://smithworx.github.io/apps/sharkboard/
-- Display: https://smithworx.github.io/apps/sharkboard/?display=1
+- Command: https://apps.smithworx.com/sharkboard/
+- Display: https://apps.smithworx.com/sharkboard/?display=1
 
 ## How to use
 
