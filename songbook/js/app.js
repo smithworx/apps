@@ -9,9 +9,11 @@
   SONGBOOK.sections.forEach((section) => section.songs.forEach((song) => songs.push({ ...song, section })));
   const byId = Object.fromEntries(songs.map((s) => [s.id, s]));
 
-  const settings = Object.assign(
-    { instrument: "guitar", fontScale: 1, theme: "auto", diagrams: true, scrollSpeed: 2, perSong: {} },
-    load(SETTINGS_KEY),
+  const settings = migrateSettings(
+    Object.assign(
+      { chords: true, charts: "guitar", fontScale: 1, theme: "auto", scrollSpeed: 2, perSong: {} },
+      load(SETTINGS_KEY),
+    ),
   );
   let lyrics = load(LYRICS_KEY) || {};
   let query = "";
@@ -27,6 +29,23 @@
     } catch {
       return null;
     }
+  }
+  // Older builds used instrument (guitar|uke|banjo|off) + diagrams. Charts are the only instrument-specific bit now.
+  function migrateSettings(raw) {
+    if (raw.instrument != null) {
+      if (raw.instrument === "off") {
+        raw.chords = false;
+        raw.charts = raw.charts || "guitar";
+      } else {
+        raw.chords = raw.chords !== false;
+        raw.charts = raw.diagrams === false ? "hide" : raw.instrument;
+      }
+      delete raw.instrument;
+      delete raw.diagrams;
+    }
+    if (!["guitar", "uke", "banjo", "hide"].includes(raw.charts)) raw.charts = "guitar";
+    if (typeof raw.chords !== "boolean") raw.chords = true;
+    return raw;
   }
   function saveSettings() {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -59,25 +78,66 @@
     const sections = Sheet.parse(body);
     const written = Sheet.chordsIn(sections);
     const key = Chords.transposeKey(song.key, st.transpose);
-    const chordsOn = settings.instrument !== "off";
-    const usesCapo = settings.instrument === "guitar" || settings.instrument === "banjo";
-    const suggested = usesCapo
+    const chordsOn = settings.chords;
+    // Capo reshapes the letter chords for fretted players; charts instrument only changes the diagrams.
+    const suggested = chordsOn
       ? Chords.suggestCapo(
           written.map((c) => Chords.transposeChord(c, st.transpose, key.flats)),
           key.pc,
           key.minor,
-          settings.instrument,
+          settings.charts === "banjo" ? "banjo" : "guitar",
         )
       : 0;
-    const capo = usesCapo ? (st.capo === "auto" ? suggested : st.capo) : 0;
+    const capo = chordsOn ? (st.capo === "auto" ? suggested : st.capo) : 0;
     const shapeKey = Chords.transposeKey(song.key, st.transpose - capo);
     const display = (name) => Chords.transposeChord(name, st.transpose - capo, shapeKey.flats);
     const shown = [...new Set(written.map(display))];
-    return { st, sections, key, capo, suggested, shapeKey, display, shown, userLyrics, usesCapo, chordsOn };
+    const showDiagrams = chordsOn && settings.charts !== "hide";
+    return { st, sections, key, capo, suggested, shapeKey, display, shown, userLyrics, chordsOn, showDiagrams };
   }
 
-  function instrumentName() {
-    return { guitar: "guitar", uke: "ukulele", banjo: "banjo" }[settings.instrument];
+  function chartLabel() {
+    return { guitar: "guitar", uke: "ukulele", banjo: "banjo", hide: null }[settings.charts];
+  }
+
+  function seg(aria, options, action, current) {
+    return `<div class="seg" role="group" aria-label="${aria}">${options
+      .map(
+        ([id, label, title]) =>
+          `<button type="button" data-action="${action}" data-value="${id}" aria-pressed="${current === id}"${
+            title ? ` title="${title}"` : ""
+          }>${label}</button>`,
+      )
+      .join("")}</div>`;
+  }
+
+  function viewToggle() {
+    return seg(
+      "Song view",
+      [
+        ["on", "Chords", "Show chord names above the lyrics"],
+        ["off", "Lyrics only", "Hide chord names and finger charts"],
+      ],
+      "chords",
+      settings.chords ? "on" : "off",
+    );
+  }
+
+  function chartsToggle() {
+    return `<div class="tool charts-tool">
+      <span class="tool-label">Finger charts</span>
+      ${seg(
+        "Finger chart instrument",
+        [
+          ["guitar", "Guitar"],
+          ["uke", "Ukulele"],
+          ["banjo", "Banjo"],
+          ["hide", "Hide", "Keep chord names, hide finger charts"],
+        ],
+        "charts",
+        settings.charts,
+      )}
+    </div>`;
   }
 
   // ---------- Rendering helpers ----------
@@ -152,7 +212,8 @@
   }
 
   function renderDiagrams(names) {
-    const inst = settings.instrument;
+    const inst = settings.charts;
+    if (inst === "hide") return "";
     const figures = names
       .map((name) => {
         const v = Chords.voicing(name, inst);
@@ -161,24 +222,31 @@
       })
       .join("");
     const note =
-      inst === "banjo" ? `<p class="diagram-note">Open G tuning (gDGBD). Diagrams show strings 4 to 1; the 5th string rings open.</p>` : "";
-    return `<div class="diagrams" aria-label="Chord diagrams">${figures}${note}</div>`;
-  }
-
-  function instrumentToggle() {
-    const opt = (id, label, title) =>
-      `<button type="button" data-action="instrument" data-value="${id}" aria-pressed="${
-        settings.instrument === id
-      }"${title ? ` title="${title}"` : ""}>${label}</button>`;
-    return `<div class="seg" role="group" aria-label="Instrument">${opt("guitar", "Guitar")}${opt("uke", "Ukulele")}${opt(
-      "banjo",
-      "Banjo",
-    )}${opt("off", "Off", "Lyrics only, no chords")}</div>`;
+      inst === "banjo"
+        ? `<p class="diagram-note">Open G tuning (gDGBD). Charts show strings 4 to 1; the 5th string rings open.</p>`
+        : "";
+    return `<div class="diagrams" aria-label="${esc(chartLabel())} finger charts">${figures}${note}</div>`;
   }
 
   function themeButton() {
     const label = { auto: "Auto", light: "Light", dark: "Dark" }[settings.theme];
     return `<button type="button" class="btn ghost small" data-action="theme" title="Change theme">◐ ${label}</button>`;
+  }
+
+  function readingTools() {
+    return `
+      <div class="tool">
+        <span class="tool-label">Text</span>
+        <button type="button" class="btn small" data-action="font" data-value="-1" aria-label="Smaller text">A−</button>
+        <button type="button" class="btn small" data-action="font" data-value="1" aria-label="Larger text">A+</button>
+      </div>
+      <div class="tool">
+        <button type="button" class="btn small" data-action="scroll" aria-pressed="false" id="scroll-btn">▶ Scroll</button>
+        <button type="button" class="btn ghost small" data-action="scroll-speed" data-value="-1" aria-label="Slower scroll">−</button>
+        <span class="tool-value" id="scroll-speed">${settings.scrollSpeed + 1}</span>
+        <button type="button" class="btn ghost small" data-action="scroll-speed" data-value="1" aria-label="Faster scroll">+</button>
+      </div>
+      ${themeButton()}`;
   }
 
   // ---------- Home ----------
@@ -222,9 +290,8 @@
         </div>
         <p class="eyebrow">Lyrics & chords</p>
         <h1 class="title">${esc(SONGBOOK.title)}</h1>
-        <p class="subtitle">Sing along with guitar, ukulele, or banjo, or turn chords off for just the words. Every song can change key, and guitar and banjo players get capo tips when a song has hard chords.</p>
+        <p class="subtitle">A family singalong book. Change key, add a capo, and optionally show finger charts for guitar, ukulele, or banjo.</p>
         <div class="hero-controls">
-          ${instrumentToggle()}
           <label class="search">
             <span class="sr-only">Find a song</span>
             <input id="search" type="search" placeholder="Find a song…" value="${esc(query)}" autocomplete="off" />
@@ -260,10 +327,10 @@
     const next = songs[idx + 1];
 
     let capoLine = "";
-    if (ctx.usesCapo && capo > 0) {
-      capoLine = `<p class="capo-line"><strong>Capo ${capo}</strong>, play ${esc(shapeKey.name)} shapes. It sounds in ${esc(key.name)}, so instruments without a capo play the ${esc(key.name)} chords.</p>`;
-    } else if (ctx.usesCapo && suggested > 0 && st.capo === 0) {
-      capoLine = `<p class="capo-line muted">Tip: capo ${suggested} makes the chords easier.</p>`;
+    if (ctx.chordsOn && capo > 0) {
+      capoLine = `<p class="capo-line"><strong>Capo ${capo}</strong> — play the ${esc(shapeKey.name)} shapes shown below. Concert pitch is ${esc(key.name)}.</p>`;
+    } else if (ctx.chordsOn && suggested > 0 && st.capo === 0) {
+      capoLine = `<p class="capo-line muted">Tip: capo ${suggested} makes these chords easier on guitar or banjo.</p>`;
     }
 
     const capoOptions = [`<option value="auto"${st.capo === "auto" ? " selected" : ""}>Auto${suggested ? ` (${suggested})` : " (none)"}</option>`]
@@ -317,31 +384,32 @@
       </header>
 
       <div class="toolbar" role="toolbar" aria-label="Song controls">
-        ${instrumentToggle()}
-        ${ctx.chordsOn ? `<div class="tool">
+        <div class="tool-row">
+          <span class="tool-label">View</span>
+          ${viewToggle()}
+        </div>
+        ${
+          ctx.chordsOn
+            ? `<div class="tool-row">
           <span class="tool-label">Key</span>
-          <button type="button" class="btn small" data-action="transpose" data-value="-1" aria-label="Down a half step">−</button>
-          <span class="tool-value">${esc(key.name)}</span>
-          <button type="button" class="btn small" data-action="transpose" data-value="1" aria-label="Up a half step">+</button>
-          ${st.transpose ? `<button type="button" class="btn ghost small" data-action="transpose-reset">Reset</button>` : ""}
-        </div>` : ""}
-        ${ctx.usesCapo ? `<label class="tool"><span class="tool-label">Capo</span><select data-action="capo">${capoOptions}</select></label>` : ""}
-        <div class="tool">
-          <span class="tool-label">Text</span>
-          <button type="button" class="btn small" data-action="font" data-value="-1" aria-label="Smaller text">A−</button>
-          <button type="button" class="btn small" data-action="font" data-value="1" aria-label="Larger text">A+</button>
+          <div class="tool">
+            <button type="button" class="btn small" data-action="transpose" data-value="-1" aria-label="Down a half step">−</button>
+            <span class="tool-value">${esc(key.name)}</span>
+            <button type="button" class="btn small" data-action="transpose" data-value="1" aria-label="Up a half step">+</button>
+            ${st.transpose ? `<button type="button" class="btn ghost small" data-action="transpose-reset">Reset</button>` : ""}
+          </div>
+          <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For guitar or banjo">${capoOptions}</select></label>
         </div>
-        <div class="tool">
-          ${ctx.chordsOn ? `<button type="button" class="btn small" data-action="diagrams" aria-pressed="${settings.diagrams}">Chord charts</button>` : ""}
-          <button type="button" class="btn small" data-action="scroll" aria-pressed="false" id="scroll-btn">▶ Scroll</button>
-          <button type="button" class="btn ghost small" data-action="scroll-speed" data-value="-1" aria-label="Slower scroll">−</button>
-          <span class="tool-value" id="scroll-speed">${settings.scrollSpeed + 1}</span>
-          <button type="button" class="btn ghost small" data-action="scroll-speed" data-value="1" aria-label="Faster scroll">+</button>
+        <div class="tool-row">${chartsToggle()}</div>`
+            : ""
+        }
+        <div class="tool-row">
+          <span class="tool-label">Read</span>
+          ${readingTools()}
         </div>
-        ${themeButton()}
       </div>
 
-      ${settings.diagrams && ctx.chordsOn ? renderDiagrams(ctx.shown) : ""}
+      ${ctx.showDiagrams ? renderDiagrams(ctx.shown) : ""}
       ${notice}
       <article class="sheet">${renderSections(ctx.sections, ctx.display, ctx.chordsOn)}</article>
 
@@ -374,22 +442,28 @@
           <h2 class="song-name">${esc(song.title)}</h2>
           <p class="credit">${esc(song.credit)}</p>
           ${facts}
-          ${settings.diagrams && ctx.chordsOn ? renderDiagrams(ctx.shown) : ""}
+          ${ctx.showDiagrams ? renderDiagrams(ctx.shown) : ""}
           <div class="sheet">${sheet || `<p class="note">Lyrics not included (still under copyright).</p>`}</div>
         </article>`;
       })
       .join("");
+    const printSub = !settings.chords
+      ? "Lyrics only."
+      : settings.charts === "hide"
+        ? "Chord names, no finger charts."
+        : `Chord names with ${chartLabel()} finger charts.`;
     app.innerHTML = `
       <nav class="topbar no-print">
         <a class="back" href="#/">← All songs</a>
-        <span class="topbar-nav">
-          ${instrumentToggle()}
+        <span class="topbar-nav toolbar-print">
+          ${viewToggle()}
+          ${settings.chords ? chartsToggle() : ""}
           <button type="button" class="btn primary small" data-action="print">Print</button>
         </span>
       </nav>
       <section class="print-cover">
         <h1 class="title">${esc(SONGBOOK.title)}</h1>
-        <p class="subtitle">${settings.instrument === "off" ? "Lyrics only." : `Chords shown for ${instrumentName()}.`}</p>
+        <p class="subtitle">${printSub}</p>
         <ol class="toc">${toc}</ol>
       </section>
       ${pages}`;
@@ -548,8 +622,11 @@
     const delta = Number(el.dataset.value);
 
     switch (action) {
-      case "instrument":
-        settings.instrument = el.dataset.value;
+      case "chords":
+        settings.chords = el.dataset.value === "on";
+        break;
+      case "charts":
+        settings.charts = el.dataset.value;
         break;
       case "theme":
         settings.theme = { auto: "light", light: "dark", dark: "auto" }[settings.theme];
@@ -564,9 +641,6 @@
       case "font":
         settings.fontScale = Math.min(1.8, Math.max(0.8, +(settings.fontScale + delta * 0.1).toFixed(2)));
         applyTheme();
-        break;
-      case "diagrams":
-        settings.diagrams = !settings.diagrams;
         break;
       case "toggle-chart":
         st.showChart = !st.showChart;

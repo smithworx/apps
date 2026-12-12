@@ -18,11 +18,11 @@ Opening `index.html` straight from disk also works.
 
 ## Features
 
-- **Guitar, ukulele, banjo, or off**: chord diagrams switch to match the instrument. Banjo uses open G tuning (gDGBD), and its diagrams show strings 4 to 1 with the short 5th string ringing open. **Off** hides all chords, diagrams, and capo tips, leaving just the lyrics, which also works for a lyrics-only printout.
+- **View**: **Chords** shows chord names above the lyrics; **Lyrics only** hides them. Guitar, ukulele, and banjo only affect the **Finger charts** (diagrams). Banjo uses open G tuning (gDGBD); charts show strings 4 to 1 with the short 5th string ringing open. Choose **Hide** under Finger charts to keep chord names without diagrams.
 - **Transpose**: move any song up or down by half steps. Chord spelling follows the new key (for example, Bb in F, not A#).
-- **Capo tips (guitar and banjo)**: when a key has hard chords, the app suggests a capo and shows the easier shapes. For example, Angels We Have Heard on High in F becomes capo 3 with D shapes. Ukuleles keep reading the real (concert) chords, so everyone can play together. You can turn this off or pick a different capo for each song.
+- **Capo**: optional for guitar or banjo. When a key has hard chords, Auto suggests a capo and shows the easier shapes. For example, Angels We Have Heard on High in F becomes capo 3 with D shapes. Concert pitch stays the song key, so everyone without a capo can still follow.
 - **Auto-scroll**, adjustable text size, and light and dark themes. The screen stays awake while a song is open, in browsers that support it.
-- **Print the songbook**: prints a cover with a table of contents, then one song per page, using your current instrument, key, and capo settings.
+- **Print the songbook**: prints a cover with a table of contents, then one song per page, using your current view, charts, key, and capo settings.
 - Keyboard: `←` and `→` go to the previous or next song, and `S` starts or stops scrolling.
 
 Settings are saved in `localStorage`.
