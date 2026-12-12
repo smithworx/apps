@@ -68,6 +68,102 @@ window.FEUD_GAMES = [
     ],
   },
   {
+    id: "christmas-feast",
+    title: "Christmas Feast",
+    theme: "Holidays",
+    rounds: [
+      { q: "Name a food people eat on Christmas Day", mult: 1, answers: [
+        { a: "Ham", p: 34 }, { a: "Turkey", p: 22 }, { a: "Mashed potatoes", p: 12 }, { a: "Cookies", p: 10 },
+        { a: "Roast beef", p: 8 }, { a: "Stuffing", p: 6 }, { a: "Pie", p: 4 } ] },
+      { q: "Name a Christmas cookie", mult: 1, answers: [
+        { a: "Sugar cookie", p: 36 }, { a: "Gingerbread", p: 24 }, { a: "Chocolate chip", p: 14 }, { a: "Snickerdoodle", p: 10 },
+        { a: "Shortbread", p: 6 }, { a: "Peanut butter", p: 4 } ] },
+      { q: "Name something people drink during the holidays", mult: 1, answers: [
+        { a: "Hot chocolate", p: 38 }, { a: "Eggnog", p: 28 }, { a: "Apple cider", p: 14 }, { a: "Punch", p: 8 },
+        { a: "Peppermint mocha", p: 6 }, { a: "Sparkling cider", p: 3 } ] },
+      { q: "Name something you put on a gingerbread house", mult: 2, answers: [
+        { a: "Icing", p: 40 }, { a: "Candy", p: 28 }, { a: "Gumdrops", p: 12 }, { a: "Candy canes", p: 10 }, { a: "Sprinkles", p: 6 } ] },
+      { q: "Name something that can go wrong while cooking Christmas dinner", mult: 3, answers: [
+        { a: "Burn the food", p: 42 }, { a: "Oven breaks", p: 20 }, { a: "Forgot an ingredient", p: 18 }, { a: "Undercooked meat", p: 12 } ] },
+    ],
+    fastMoney: [
+      { q: "Name a Christmas dessert", answers: [
+        { a: "Pie", p: 30 }, { a: "Cookies", p: 26 }, { a: "Cake", p: 16 }, { a: "Fudge", p: 12 }, { a: "Pudding", p: 8 }, { a: "Brownies", p: 4 } ] },
+      { q: "Name a spice used in holiday baking", answers: [
+        { a: "Cinnamon", p: 42 }, { a: "Nutmeg", p: 22 }, { a: "Ginger", p: 16 }, { a: "Cloves", p: 10 }, { a: "Allspice", p: 5 } ] },
+      { q: "Name a store people flood before Christmas", answers: [
+        { a: "Walmart", p: 34 }, { a: "Target", p: 26 }, { a: "Amazon", p: 16 }, { a: "Costco", p: 10 }, { a: "Mall", p: 8 } ] },
+      { q: "Name something people hang outside for Christmas", answers: [
+        { a: "Lights", p: 48 }, { a: "Wreath", p: 24 }, { a: "Stockings", p: 8 }, { a: "Garland", p: 7 }, { a: "Bows", p: 5 } ] },
+      { q: "Name a Christmas tradition", answers: [
+        { a: "Open presents", p: 36 }, { a: "Decorate the tree", p: 22 }, { a: "Hang stockings", p: 14 }, { a: "Watch movies", p: 10 },
+        { a: "Bake cookies", p: 8 }, { a: "Caroling", p: 5 } ] },
+    ],
+  },
+  {
+    id: "deck-the-halls",
+    title: "Deck the Halls",
+    theme: "Holidays",
+    rounds: [
+      { q: "Name a Christmas movie character", mult: 1, answers: [
+        { a: "Elf / Buddy", p: 28 }, { a: "The Grinch", p: 24 }, { a: "Santa", p: 18 }, { a: "Frosty", p: 12 },
+        { a: "Kevin McCallister", p: 8 }, { a: "Rudolph", p: 5 } ] },
+      { q: "Name something elves make in Santa's workshop", mult: 1, answers: [
+        { a: "Toys", p: 48 }, { a: "Dolls", p: 14 }, { a: "Trains", p: 10 }, { a: "Bikes", p: 9 },
+        { a: "Video games", p: 7 }, { a: "Teddy bears", p: 5 } ] },
+      { q: "Name something kids ask Santa for", mult: 1, answers: [
+        { a: "A bike", p: 26 }, { a: "Video games", p: 22 }, { a: "A doll", p: 16 }, { a: "A puppy", p: 14 },
+        { a: "Phone", p: 10 }, { a: "Lego", p: 6 } ] },
+      { q: "Name something you put in hot chocolate", mult: 2, answers: [
+        { a: "Marshmallows", p: 48 }, { a: "Whipped cream", p: 24 }, { a: "Candy cane", p: 12 }, { a: "Chocolate chips", p: 8 }, { a: "Cinnamon", p: 4 } ] },
+      { q: "Name something that can ruin Christmas morning", mult: 3, answers: [
+        { a: "Broken toy", p: 32 }, { a: "Fighting kids", p: 26 }, { a: "Wrong gift", p: 18 }, { a: "No batteries", p: 14 }, { a: "Sick family", p: 6 } ] },
+    ],
+    fastMoney: [
+      { q: "Name a Christmas decoration", answers: [
+        { a: "Lights", p: 34 }, { a: "Ornaments", p: 22 }, { a: "Wreath", p: 16 }, { a: "Stockings", p: 12 }, { a: "Tree", p: 8 }, { a: "Nativity", p: 4 } ] },
+      { q: "Name something that smells like Christmas", answers: [
+        { a: "Pine / tree", p: 34 }, { a: "Cookies", p: 24 }, { a: "Cinnamon", p: 18 }, { a: "Peppermint", p: 12 }, { a: "Pinecones", p: 5 } ] },
+      { q: "Name a way families travel for Christmas", answers: [
+        { a: "Car", p: 42 }, { a: "Plane", p: 30 }, { a: "Train", p: 10 }, { a: "Bus", p: 6 }, { a: "Walk", p: 4 } ] },
+      { q: "Name something people write at Christmas", answers: [
+        { a: "Cards", p: 40 }, { a: "Wish list", p: 22 }, { a: "Letters to Santa", p: 18 }, { a: "Gift tags", p: 10 }, { a: "Thank-you notes", p: 6 } ] },
+      { q: "Name a place associated with Christmas", answers: [
+        { a: "North Pole", p: 40 }, { a: "Bethlehem", p: 22 }, { a: "Church", p: 14 }, { a: "Mall", p: 10 }, { a: "Home", p: 8 } ] },
+    ],
+  },
+  {
+    id: "christmas-story",
+    title: "The Christmas Story",
+    theme: "Faith",
+    rounds: [
+      { q: "Name a gift the wise men brought", mult: 1, answers: [
+        { a: "Gold", p: 42 }, { a: "Frankincense", p: 30 }, { a: "Myrrh", p: 24 }, { a: "Spices", p: 2 } ] },
+      { q: "Name an animal in the Christmas story", mult: 1, answers: [
+        { a: "Sheep", p: 34 }, { a: "Donkey", p: 28 }, { a: "Camel", p: 18 }, { a: "Cow", p: 10 },
+        { a: "Ox", p: 5 }, { a: "Dove", p: 2 } ] },
+      { q: "Name a Christmas hymn", mult: 1, answers: [
+        { a: "Silent Night", p: 36 }, { a: "Away in a Manger", p: 20 }, { a: "O Holy Night", p: 16 }, { a: "Joy to the World", p: 12 },
+        { a: "The First Noel", p: 8 }, { a: "Hark the Herald", p: 5 } ] },
+      { q: "Name someone who came to see the Christ child", mult: 2, answers: [
+        { a: "Shepherds", p: 40 }, { a: "Wise men", p: 34 }, { a: "Angels", p: 14 }, { a: "Simeon", p: 6 } ] },
+      { q: "Name a reason Christmas matters to Christians", mult: 3, answers: [
+        { a: "Jesus was born", p: 55 }, { a: "God's love", p: 18 }, { a: "Hope", p: 10 }, { a: "Salvation", p: 8 }, { a: "Peace", p: 5 } ] },
+    ],
+    fastMoney: [
+      { q: "Name something you'd see in Bethlehem", answers: [
+        { a: "Manger", p: 30 }, { a: "Star", p: 24 }, { a: "Stable", p: 18 }, { a: "Sheep", p: 12 }, { a: "Inn", p: 8 }, { a: "Baby Jesus", p: 5 } ] },
+      { q: "Name a word associated with Christmas angels", answers: [
+        { a: "Glory", p: 28 }, { a: "Fear not", p: 22 }, { a: "Peace", p: 18 }, { a: "Good tidings", p: 16 }, { a: "Hallelujah", p: 10 } ] },
+      { q: "Name something Mary and Joseph needed in Bethlehem", answers: [
+        { a: "A room", p: 40 }, { a: "Food", p: 18 }, { a: "A place to rest", p: 16 }, { a: "Help", p: 12 }, { a: "Blankets", p: 6 } ] },
+      { q: "Name a title or name for Jesus", answers: [
+        { a: "Savior", p: 30 }, { a: "Christ", p: 24 }, { a: "Lord", p: 16 }, { a: "Son of God", p: 12 }, { a: "King", p: 10 }, { a: "Messiah", p: 5 } ] },
+      { q: "Name something churches do at Christmas", answers: [
+        { a: "Christmas program", p: 30 }, { a: "Sing carols", p: 26 }, { a: "Hold a service", p: 18 }, { a: "Nativity play", p: 14 }, { a: "Give to charity", p: 8 } ] },
+    ],
+  },
+  {
     id: "snack-attack",
     title: "Snack Attack",
     theme: "Food",
@@ -611,6 +707,39 @@ window.FEUD_GAMES = [
         { a: "Red", p: 30 }, { a: "Blue", p: 22 }, { a: "Yellow", p: 16 }, { a: "Green", p: 14 }, { a: "Orange", p: 8 }, { a: "Purple", p: 6 } ] },
       { q: "Name something you'd see during a thunderstorm", answers: [
         { a: "Lightning", p: 60 }, { a: "Rain", p: 20 }, { a: "Dark clouds", p: 10 }, { a: "Power outage", p: 6 } ] },
+    ],
+  },
+  {
+    id: "ask-the-robot",
+    title: "Ask the Robot",
+    theme: "Tech",
+    rounds: [
+      { q: "Name a popular AI chatbot", mult: 1, answers: [
+        { a: "ChatGPT", p: 48 }, { a: "Siri", p: 14 }, { a: "Alexa", p: 12 }, { a: "Gemini", p: 10 },
+        { a: "Claude", p: 8 }, { a: "Copilot", p: 5 } ] },
+      { q: "Name a big AI or tech company", mult: 1, answers: [
+        { a: "OpenAI", p: 34 }, { a: "Google", p: 24 }, { a: "Microsoft", p: 16 }, { a: "Apple", p: 10 },
+        { a: "Meta", p: 8 }, { a: "NVIDIA", p: 5 } ] },
+      { q: "Name something people use AI for", mult: 1, answers: [
+        { a: "Writing", p: 30 }, { a: "Homework", p: 22 }, { a: "Searching", p: 16 }, { a: "Making pictures", p: 14 },
+        { a: "Coding", p: 8 }, { a: "Customer service", p: 5 } ] },
+      { q: "Name something people complain AI gets wrong", mult: 2, answers: [
+        { a: "Facts", p: 36 }, { a: "Math", p: 22 }, { a: "Names", p: 14 }, { a: "Current events", p: 12 }, { a: "Directions", p: 8 } ] },
+      { q: "Name a reason people worry about AI", mult: 3, answers: [
+        { a: "Job loss", p: 40 }, { a: "Taking over", p: 22 }, { a: "Privacy", p: 16 }, { a: "Fake news", p: 12 }, { a: "Cheating in school", p: 6 } ] },
+    ],
+    fastMoney: [
+      { q: "Name a job people say AI might replace", answers: [
+        { a: "Writer", p: 26 }, { a: "Customer service", p: 22 }, { a: "Driver", p: 18 }, { a: "Artist", p: 14 },
+        { a: "Accountant", p: 10 }, { a: "Teacher", p: 6 } ] },
+      { q: "Name something that sounds like sci-fi", answers: [
+        { a: "Robots", p: 34 }, { a: "Flying cars", p: 24 }, { a: "Time travel", p: 16 }, { a: "Teleportation", p: 12 }, { a: "Clones", p: 8 } ] },
+      { q: "Name a way people ask AI for help", answers: [
+        { a: "Typing", p: 42 }, { a: "Voice", p: 28 }, { a: "Upload a photo", p: 14 }, { a: "An app", p: 8 }, { a: "Email", p: 4 } ] },
+      { q: "Name a famous person in AI or tech", answers: [
+        { a: "Elon Musk", p: 40 }, { a: "Sam Altman", p: 18 }, { a: "Bill Gates", p: 16 }, { a: "Mark Zuckerberg", p: 12 }, { a: "Steve Jobs", p: 8 } ] },
+      { q: "Name something robots do in movies", answers: [
+        { a: "Take over", p: 32 }, { a: "Fight", p: 24 }, { a: "Talk", p: 16 }, { a: "Help humans", p: 14 }, { a: "Go rogue", p: 8 } ] },
     ],
   },
   {
