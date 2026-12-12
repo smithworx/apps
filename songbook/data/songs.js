@@ -213,8 +213,8 @@ Till He ap[Em]peared and the [B7]soul felt its [Em]worth.
 A [G7]thrill of hope, the [C]weary world rejoices,
 For [G7]yonder breaks a [C]new and glorious morn.
 [Am]Fall on your [Em]knees! O [Dm]hear the angel [Am]voices!
-O [C]night di[G]vine, O [C]night when [F]Christ was [C]born;
-O [G]night di[C]vine, O [F]night, O [G7]night di[C]vine.
+O [C]ni[G]ght di[C]vi[F]ne, O [C]night [G]when Christ was [C]born;
+O [G]night di[C]vi[F]ne, O [C]night, [G7]O night di[C]vine.
 
 # Verse 2
 [C]Led by the light of [F]faith serenely [C]beaming,
@@ -224,8 +224,8 @@ Here came the [Em]wise men from [B7]Orient [Em]land.
 The [G7]King of kings lay [C]thus in lowly manger,
 In [G7]all our trials [C]born to be our friend.
 [Am]He knows our [Em]need, to our [Dm]weakness is no [Am]stranger;
-Be[C]hold your [G]King! Be[C]fore Him [F]lowly [C]bend!
-Be[G]hold your [C]King! Be[F]fore Him [G7]lowly [C]bend!
+Be[C]hold [G]your [C]King! [F]Be[C]fore [G]Him lowly [C]bend!
+Be[G]hold your [C]King! [F]Be[C]fore Him [G7]lowly [C]bend!
 
 # Verse 3
 [C]Truly He taught us to [F]love one an[C]other;
@@ -235,8 +235,8 @@ And in His [Em]name all op[B7]pression shall [Em]cease.
 Sweet [G7]hymns of joy in [C]grateful chorus raise we,
 Let [G7]all within us [C]praise His holy name.
 [Am]Christ is the [Em]Lord! O [Dm]praise His name for[Am]ever!
-His [C]power and [G]glory [C]ever[F]more pro[C]claim!
-His [G]power and [C]glory [F]ever[G7]more pro[C]claim!
+His [C]pow[G]er and [C]glo[F]ry [C]ever[G]more pro[C]claim!
+His [G]power and [C]glo[F]ry [C]ever[G7]more pro[C]claim!
 `,
         },
       ],
