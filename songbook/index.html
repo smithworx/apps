@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Christmas songbook with lyrics and chords for guitar, ukulele, and banjo, or lyrics only. Transpose, capo hints, chord diagrams, and auto-scroll."
+    />
+    <meta name="theme-color" content="#123524" />
+    <title>Christmas Songbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/songbook.css" />
+  </head>
+  <body>
+    <div class="snow" aria-hidden="true"></div>
+    <main id="app" class="app"></main>
+
+    <dialog id="editor" class="editor">
+      <form method="dialog" class="editor-form">
+        <h2 id="editor-title">Your lyrics</h2>
+        <p class="editor-help">
+          Saved only in this browser. Put each chord in square brackets right before the syllable it lands on, like
+          <code>[C]Words go [G7]here</code>. Start a section with <code># Verse</code> or <code># Chorus</code>. Lines
+          starting with <code>|</code> are chord charts, and you can keep or delete them.
+        </p>
+        <textarea id="editor-text" spellcheck="false" autocomplete="off"></textarea>
+        <div class="editor-actions">
+          <button type="button" class="btn ghost danger" data-editor="delete">Delete my lyrics</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost" data-editor="cancel">Cancel</button>
+          <button type="button" class="btn primary" data-editor="save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <input id="restore-file" type="file" accept="application/json,.json" hidden />
+
+    <script src="./js/chords.js"></script>
+    <script src="./js/sheet.js"></script>
+    <script src="./data/songs.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
