@@ -125,7 +125,7 @@ And [C]wonders, [F]wonders, [C]of [G]His [C]love.
           credit: "Latin hymn attr. John Francis Wade, c. 1743 · English: Frederick Oakeley, 1841",
           body: `
 # Verse 1
-O [G]come, all ye [D]faith[G]ful, [C]joyful [G]and tri[D]umphant,
+O [G]come, all ye [D]faithful, [G]joyful and [D]triumphant,
 O [Em]come ye, O [D]come [A7]ye to [D]Bethlehem;
 [G]Come and be[D]hold Him, [G]born the [C]King of [D]angels;
 
@@ -136,14 +136,14 @@ O [G]come, let us a[C]dore [G]Him,
 [D]Christ [D7]the [G]Lord.
 
 # Verse 2
-Sing, [G]choirs of [D]an[G]gels, [C]sing in [G]exul[D]tation;
+Sing, [G]choirs of [D]angels, [G]sing in [D]exultation;
 Sing, [Em]all ye cit[D]i[A7]zens of [D]heaven above!
 [G]Glory to [D]God, all [G]glory [C]in the [D]highest;
 
 @Chorus
 
 # Verse 3
-Yea, [G]Lord, we [D]greet [G]Thee, [C]born this [G]happy [D]morning;
+Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
 [Em]Jesus, to [D]Thee [A7]be all [D]glory given;
 [G]Word of the [D]Father, [G]now in [C]flesh ap[D]pearing;
 
