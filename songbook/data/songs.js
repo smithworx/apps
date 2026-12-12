@@ -165,10 +165,10 @@ Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
 [F]Echoing their [C]joyous [F]strains.
 
 # Chorus
-[F]Glo - [Dm]o - [Gm]o - [C]o - [F]o - [Bb]o - [C]o - [F]ria,
-[Bb]In ex[C]celsis [F]De - o!
-[F]Glo - [Dm]o - [Gm]o - [C]o - [F]o - [Bb]o - [C]o - [F]ria,
-[Bb]In ex[C]celsis [F]De - o!
+[F]Glo - [Dm]o - [Gm]o - [C]o - [F]o - [Bb]o - [C]o - ria,
+[F]In ex[Bb]celsis [C]De - [F]o!
+[F]Glo - [Dm]o - [Gm]o - [C]o - [F]o - [Bb]o - [C]o - ria,
+[F]In ex[Bb]celsis [C]De - [F]o!
 
 # Verse 2
 [F]Shepherds, why this [C]jubi[F]lee?
