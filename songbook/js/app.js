@@ -395,22 +395,20 @@
           <div class="tool-row">
             <span class="tool-label">View</span>
             ${viewToggle()}
-          </div>
-          ${
-            ctx.chordsOn
-              ? `<div class="tool-row">
-            <span class="tool-label">Key</span>
+            ${
+              ctx.chordsOn
+                ? `<span class="tool-label">Key</span>
             <div class="tool">
               <button type="button" class="btn small" data-action="transpose" data-value="-1" aria-label="Down a half step">−</button>
               <span class="tool-value">${esc(key.name)}</span>
               <button type="button" class="btn small" data-action="transpose" data-value="1" aria-label="Up a half step">+</button>
               ${st.transpose ? `<button type="button" class="btn ghost small" data-action="transpose-reset">Reset</button>` : ""}
             </div>
-            <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For fretted instruments">${capoOptions}</select></label>
+            <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For fretted instruments">${capoOptions}</select></label>`
+                : ""
+            }
           </div>
-          <div class="tool-row">${chartsToggle()}</div>`
-              : ""
-          }
+          ${ctx.chordsOn ? `<div class="tool-row">${chartsToggle()}</div>` : ""}
           <div class="tool-row">
             <span class="tool-label">Read</span>
             ${readingTools()}

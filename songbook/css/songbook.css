@@ -545,6 +545,10 @@ select {
   min-width: 3.4rem;
 }
 
+.tool-row > .tool-label:not(:first-child) {
+  margin-left: 0.35rem;
+}
+
 .toolbar-print {
   flex-wrap: wrap;
   justify-content: flex-end;
