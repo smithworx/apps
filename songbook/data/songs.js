@@ -210,8 +210,8 @@ O [C]holy night! The [F]stars are brightly [C]shining,
 It is the night of the dear [G]Savior's [C]birth.
 Long lay the world in [F]sin and error [C]pining,
 Till He ap[Em]peared and the [B7]soul felt its [Em]worth.
-A [G7]thrill of hope, the weary world re[C]joices,
-For [G7]yonder breaks a new and glorious [C]morn.
+A [G7]thrill of hope, the [C]weary world rejoices,
+For [G7]yonder breaks a [C]new and glorious morn.
 [Am]Fall on your [Em]knees! O [Dm]hear the angel [Am]voices!
 O [C]night di[G]vine, O [C]night when [F]Christ was [C]born;
 O [G]night di[C]vine, O [F]night, O [G7]night di[C]vine.
@@ -221,8 +221,8 @@ O [G]night di[C]vine, O [F]night, O [G7]night di[C]vine.
 With glowing hearts by His [G]cradle we [C]stand.
 So led by light of a [F]star sweetly [C]gleaming,
 Here came the [Em]wise men from [B7]Orient [Em]land.
-The [G7]King of kings lay thus in lowly [C]manger,
-In [G7]all our trials born to be our [C]friend.
+The [G7]King of kings lay [C]thus in lowly manger,
+In [G7]all our trials [C]born to be our friend.
 [Am]He knows our [Em]need, to our [Dm]weakness is no [Am]stranger;
 Be[C]hold your [G]King! Be[C]fore Him [F]lowly [C]bend!
 Be[G]hold your [C]King! Be[F]fore Him [G7]lowly [C]bend!
@@ -232,8 +232,8 @@ Be[G]hold your [C]King! Be[F]fore Him [G7]lowly [C]bend!
 His law is love and His [G]gospel is [C]peace.
 Chains shall He break, for the [F]slave is our [C]brother;
 And in His [Em]name all op[B7]pression shall [Em]cease.
-Sweet [G7]hymns of joy in grateful chorus [C]raise we,
-Let [G7]all within us praise His holy [C]name.
+Sweet [G7]hymns of joy in [C]grateful chorus raise we,
+Let [G7]all within us [C]praise His holy name.
 [Am]Christ is the [Em]Lord! O [Dm]praise His name for[Am]ever!
 His [C]power and [G]glory [C]ever[F]more pro[C]claim!
 His [G]power and [C]glory [F]ever[G7]more pro[C]claim!
