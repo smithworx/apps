@@ -58,19 +58,19 @@ window.SONGBOOK = {
           body: `
 # Verse 1
 A[G]way in a manger, no [C]crib for a [G]bed,
-The [G]little Lord Jesus laid [D7]down His sweet [G]head.
+The [D7]little Lord Jesus laid [C]down His sweet [G]head.
 The [G]stars in the bright sky looked [C]down where He [G]lay,
 The [C]little Lord [G]Jesus, a[D7]sleep on the [G]hay.
 
 # Verse 2
 The [G]cattle are lowing, the [C]Baby a[G]wakes,
-But [G]little Lord Jesus, no [D7]crying He [G]makes;
+But [D7]little Lord Jesus, no [C]crying He [G]makes;
 I [G]love Thee, Lord Jesus! Look [C]down from the [G]sky,
 And [C]stay by my [G]cradle till [D7]morning is [G]nigh.
 
 # Verse 3
 Be [G]near me, Lord Jesus, I [C]ask Thee to [G]stay
-Close [G]by me forever, and [D7]love me, I [G]pray.
+Close [D7]by me forever, and [C]love me, I [G]pray.
 Bless [G]all the dear children in [C]Thy tender [G]care,
 And [C]fit us for [G]heaven to [D7]live with Thee [G]there.
 `,
