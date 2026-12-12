@@ -330,7 +330,7 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 [F]Fa la la la [C]la, la [G7]la la [C]la!
 [C]'Tis the season [G7]to be [C]jolly,
 [F]Fa la la la [C]la, la [G7]la la [C]la!
-[G]Don we now our [C]gay ap[D7]par[G]el,
+[G]Don we now our [C]gay apparel,
 [C]Fa la la, [Am]la la la, [D7]la la [G]la.
 [C]Troll the ancient [G7]Yuletide [C]carol,
 [F]Fa la la la [C]la, la [G7]la la [C]la!
@@ -340,7 +340,7 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 [F]Fa la la la [C]la, la [G7]la la [C]la!
 [C]Strike the harp and [G7]join the [C]chorus,
 [F]Fa la la la [C]la, la [G7]la la [C]la!
-[G]Follow me in [C]merry [D7]meas[G]ure,
+[G]Follow me in [C]merry measure,
 [C]Fa la la, [Am]la la la, [D7]la la [G]la.
 [C]While I tell of [G7]Yuletide [C]treasure,
 [F]Fa la la la [C]la, la [G7]la la [C]la!
@@ -350,7 +350,7 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 [F]Fa la la la [C]la, la [G7]la la [C]la!
 [C]Hail the new, ye [G7]lads and [C]lasses,
 [F]Fa la la la [C]la, la [G7]la la [C]la!
-[G]Sing we joyous, [C]all to[D7]geth[G]er,
+[G]Sing we joyous, [C]all together,
 [C]Fa la la, [Am]la la la, [D7]la la [G]la.
 [C]Heedless of the [G7]wind and [C]weather,
 [F]Fa la la la [C]la, la [G7]la la [C]la!
