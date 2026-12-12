@@ -376,17 +376,13 @@ select {
   z-index: 5;
   margin: 0 -1.1rem 1rem;
   padding: 0.45rem 1.1rem 0.55rem;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--bg);
   border-bottom: 1px solid transparent;
   overflow-anchor: none;
-  transition: box-shadow 180ms ease, border-color 180ms ease, padding 180ms ease;
 }
 
 .song-sticky.is-scrolled {
   border-bottom-color: var(--line);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .song-chrome {
@@ -517,17 +513,10 @@ select {
   flex-direction: column;
   gap: 0.55rem;
   padding-top: 0.65rem;
-  overflow: hidden;
-  max-height: 28rem;
-  opacity: 1;
-  transition: max-height 200ms ease, opacity 160ms ease, padding 160ms ease;
 }
 
 .song-sticky.is-collapsed .toolbar {
-  max-height: 0;
-  opacity: 0;
-  padding-top: 0;
-  pointer-events: none;
+  display: none;
 }
 
 .tool-row {

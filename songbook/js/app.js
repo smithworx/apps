@@ -445,72 +445,68 @@
   function bindSongChrome() {
     if (songChromeCleanup) songChromeCleanup();
     const sticky = document.getElementById("song-sticky");
+    const chrome = sticky?.querySelector(".song-chrome");
     const head = document.getElementById("song-head");
     const title = head?.querySelector(".song-name");
     const summaryBtn = sticky?.querySelector("[data-action='toggle-settings']");
     const toolbar = sticky?.querySelector(".toolbar");
-    if (!sticky || !head || !title || !summaryBtn || !toolbar) return;
+    if (!sticky || !chrome || !head || !title || !summaryBtn || !toolbar) return;
 
-    let pastTitle = false;
+    let scrolled = false;
     let pinnedOpen = false;
 
-    const update = () => {
-      const collapsed = pastTitle && !pinnedOpen;
-      sticky.classList.toggle("is-scrolled", pastTitle);
+    const paint = () => {
+      const collapsed = scrolled && !pinnedOpen;
+      sticky.classList.toggle("is-scrolled", scrolled);
       sticky.classList.toggle("is-collapsed", collapsed);
       summaryBtn.setAttribute("aria-expanded", String(!collapsed));
     };
 
-    // Show the compact title as soon as the hero title starts sliding under the sticky bar.
-    // Don't unpin from scrollY changes — expanding the panel at the page bottom shifts
-    // layout/scroll and was collapsing the settings immediately (flicker).
+    // Threshold uses only the thin chrome bar (not the expandable toolbar), with
+    // hysteresis so opening/closing settings can't flip scrolled on and off.
     const sync = () => {
-      const coverLine = sticky.getBoundingClientRect().bottom;
-      const next = title.getBoundingClientRect().top <= coverLine - 6;
-      if (next !== pastTitle) {
-        pastTitle = next;
-        if (!pastTitle) pinnedOpen = false;
-      }
-      update();
-    };
-
-    const collapseFromUserScroll = () => {
-      if (!pinnedOpen) return;
-      pinnedOpen = false;
-      update();
+      const line = chrome.getBoundingClientRect().bottom;
+      const top = title.getBoundingClientRect().top;
+      const next = scrolled ? top <= line + 28 : top <= line;
+      if (next === scrolled) return;
+      scrolled = next;
+      if (!scrolled) pinnedOpen = false;
+      paint();
     };
 
     const onToggle = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (!pastTitle) return;
+      if (!scrolled) return;
       pinnedOpen = !pinnedOpen;
-      update();
-      requestAnimationFrame(sync);
+      paint();
     };
 
     const onToolbarPointer = () => {
-      if (!sticky.classList.contains("is-collapsed")) return;
+      if (!(scrolled && !pinnedOpen)) return;
       pinnedOpen = true;
-      update();
-      requestAnimationFrame(sync);
+      paint();
+    };
+
+    const onUserScroll = () => {
+      if (pinnedOpen) {
+        pinnedOpen = false;
+        paint();
+      }
+      sync();
     };
 
     summaryBtn.addEventListener("click", onToggle);
     toolbar.addEventListener("pointerdown", onToolbarPointer);
-    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("scroll", onUserScroll, { passive: true });
     window.addEventListener("resize", sync);
-    window.addEventListener("wheel", collapseFromUserScroll, { passive: true });
-    window.addEventListener("touchmove", collapseFromUserScroll, { passive: true });
     sync();
 
     songChromeCleanup = () => {
       summaryBtn.removeEventListener("click", onToggle);
       toolbar.removeEventListener("pointerdown", onToolbarPointer);
-      window.removeEventListener("scroll", sync);
+      window.removeEventListener("scroll", onUserScroll);
       window.removeEventListener("resize", sync);
-      window.removeEventListener("wheel", collapseFromUserScroll);
-      window.removeEventListener("touchmove", collapseFromUserScroll);
       songChromeCleanup = null;
     };
   }
