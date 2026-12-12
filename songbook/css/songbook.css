@@ -404,19 +404,16 @@ select {
 }
 
 .chrome-title {
+  display: none;
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
   font-size: 0.95rem;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: 0;
-  max-height: 0;
-  transform: translateY(-4px);
-  transition: opacity 160ms ease, transform 160ms ease, max-height 160ms ease;
 }
 
 .song-sticky:not(.is-scrolled) .chrome-summary-text::before {
@@ -425,9 +422,7 @@ select {
 }
 
 .song-sticky.is-scrolled .chrome-title {
-  opacity: 1;
-  max-height: 1.4em;
-  transform: none;
+  display: block;
 }
 
 .chrome-summary {

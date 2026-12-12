@@ -462,21 +462,16 @@
       summaryBtn.setAttribute("aria-expanded", String(!collapsed));
     };
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        pastTitle = !entry.isIntersecting;
+    // Show the compact title as soon as the hero title starts sliding under the sticky bar.
+    const sync = () => {
+      const coverLine = sticky.getBoundingClientRect().bottom;
+      const next = title.getBoundingClientRect().top <= coverLine - 6;
+      if (next !== pastTitle) {
+        pastTitle = next;
         if (!pastTitle) pinnedOpen = false;
-        update();
-      },
-      { threshold: 0, rootMargin: "-4px 0px 0px 0px" },
-    );
-    io.observe(title);
-
-    const onScroll = () => {
-      if (pinnedOpen && Math.abs(window.scrollY - pinY) > 56) {
-        pinnedOpen = false;
-        update();
       }
+      if (pinnedOpen && Math.abs(window.scrollY - pinY) > 56) pinnedOpen = false;
+      update();
     };
 
     const onToggle = (e) => {
@@ -486,6 +481,8 @@
       pinnedOpen = !pinnedOpen;
       if (pinnedOpen) pinY = window.scrollY;
       update();
+      // Sticky height changes when the panel opens/closes; re-check coverage next frame.
+      requestAnimationFrame(sync);
     };
 
     const onToolbarPointer = () => {
@@ -493,18 +490,20 @@
       pinnedOpen = true;
       pinY = window.scrollY;
       update();
+      requestAnimationFrame(sync);
     };
 
     summaryBtn.addEventListener("click", onToggle);
     toolbar.addEventListener("pointerdown", onToolbarPointer);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    update();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
 
     songChromeCleanup = () => {
-      io.disconnect();
       summaryBtn.removeEventListener("click", onToggle);
       toolbar.removeEventListener("pointerdown", onToolbarPointer);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
       songChromeCleanup = null;
     };
   }
