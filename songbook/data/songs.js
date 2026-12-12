@@ -126,7 +126,7 @@ And [C]wonders, [F]wonders, [C]of [G]His [C]love.
           body: `
 # Verse 1
 O [G]come, all ye [D]faithful, [G]joyful and [D]triumphant,
-O [Em]come ye, O [D]come [A7]ye to [D]Bethlehem;
+O [Em]come ye, O [D]come ye to [A7]Bethlehem;
 [G]Come and be[D]hold Him, [G]born the [C]King of [D]angels;
 
 # Chorus
@@ -137,14 +137,14 @@ O [G]come, let us a[C]dore [G]Him,
 
 # Verse 2
 Sing, [G]choirs of [D]angels, [G]sing in [D]exultation;
-Sing, [Em]all ye cit[D]i[A7]zens of [D]heaven above!
+Sing, [Em]all ye cit[D]izens of [A7]heaven above!
 [G]Glory to [D]God, all [G]glory [C]in the [D]highest;
 
 @Chorus
 
 # Verse 3
 Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
-[Em]Jesus, to [D]Thee [A7]be all [D]glory given;
+[Em]Jesus, to [D]Thee be all [A7]glory given;
 [G]Word of the [D]Father, [G]now in [C]flesh ap[D]pearing;
 
 @Chorus
