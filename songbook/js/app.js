@@ -453,7 +453,6 @@
 
     let pastTitle = false;
     let pinnedOpen = false;
-    let pinY = 0;
 
     const update = () => {
       const collapsed = pastTitle && !pinnedOpen;
@@ -463,6 +462,8 @@
     };
 
     // Show the compact title as soon as the hero title starts sliding under the sticky bar.
+    // Don't unpin from scrollY changes — expanding the panel at the page bottom shifts
+    // layout/scroll and was collapsing the settings immediately (flicker).
     const sync = () => {
       const coverLine = sticky.getBoundingClientRect().bottom;
       const next = title.getBoundingClientRect().top <= coverLine - 6;
@@ -470,7 +471,12 @@
         pastTitle = next;
         if (!pastTitle) pinnedOpen = false;
       }
-      if (pinnedOpen && Math.abs(window.scrollY - pinY) > 56) pinnedOpen = false;
+      update();
+    };
+
+    const collapseFromUserScroll = () => {
+      if (!pinnedOpen) return;
+      pinnedOpen = false;
       update();
     };
 
@@ -479,16 +485,13 @@
       e.stopPropagation();
       if (!pastTitle) return;
       pinnedOpen = !pinnedOpen;
-      if (pinnedOpen) pinY = window.scrollY;
       update();
-      // Sticky height changes when the panel opens/closes; re-check coverage next frame.
       requestAnimationFrame(sync);
     };
 
     const onToolbarPointer = () => {
       if (!sticky.classList.contains("is-collapsed")) return;
       pinnedOpen = true;
-      pinY = window.scrollY;
       update();
       requestAnimationFrame(sync);
     };
@@ -497,6 +500,8 @@
     toolbar.addEventListener("pointerdown", onToolbarPointer);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
+    window.addEventListener("wheel", collapseFromUserScroll, { passive: true });
+    window.addEventListener("touchmove", collapseFromUserScroll, { passive: true });
     sync();
 
     songChromeCleanup = () => {
@@ -504,6 +509,8 @@
       toolbar.removeEventListener("pointerdown", onToolbarPointer);
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
+      window.removeEventListener("wheel", collapseFromUserScroll);
+      window.removeEventListener("touchmove", collapseFromUserScroll);
       songChromeCleanup = null;
     };
   }

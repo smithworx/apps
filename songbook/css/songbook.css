@@ -380,6 +380,7 @@ select {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;
+  overflow-anchor: none;
   transition: box-shadow 180ms ease, border-color 180ms ease, padding 180ms ease;
 }
 
