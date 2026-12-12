@@ -1,4 +1,4 @@
-// Checks song data: every chord parses and has a guitar, ukulele, and banjo diagram in all 12 keys.
+// Checks song data: every chord parses and has a guitar, ukulele, banjo, and mandolin diagram in all 12 keys.
 // Run from the apps/ folder: node songbook/tools/validate.mjs
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -43,13 +43,13 @@ for (const section of SONGBOOK.sections) {
       for (let t = 0; t < 12; t++) {
         const key = Chords.transposeKey(song.key, t);
         const moved = Chords.transposeChord(name, t, key.flats);
-        for (const inst of ["guitar", "uke", "banjo"]) {
+        for (const inst of ["guitar", "uke", "banjo", "mandolin"]) {
           if (!Chords.voicing(moved, inst)) errors.push(`${where}: no ${inst} voicing for ${moved}`);
         }
       }
     }
     const k = Chords.parseKey(song.key);
-    const capos = ["guitar", "banjo"]
+    const capos = ["guitar", "banjo", "mandolin"]
       .map((inst) => [inst, Chords.suggestCapo(chords, k.pc, k.minor, inst)])
       .filter(([, c]) => c)
       .map(([inst, c]) => `${inst} capo ${c}`)

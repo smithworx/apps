@@ -80,6 +80,8 @@
   const UKE_TUNING = [7, 0, 4, 9];
   // Open G banjo (gDGBD). Diagrams cover strings 4 to 1; the short 5th string (g) rings open.
   const BANJO_TUNING = [2, 7, 11, 2];
+  // Mandolin / octave mandolin GDAE (same intervals as violin). Courses shown as 4 strings.
+  const MANDOLIN_TUNING = [7, 2, 9, 4];
 
   const GUITAR_OPEN = {
     C: "x32010", C7: "x32310", Cmaj7: "x32000", C6: "x32210", Csus4: "x33011", Csus2: "x30013", Cadd9: "x32030",
@@ -107,6 +109,17 @@
   const BANJO_OPEN = {
     G: "0000", G7: "0003", C: "2012", C7: "2312", D: "0234", D7: "0214", Dm: "0233", Dm7: "0213",
     E: "2102", Em: "2002", Em7: "2000", F: "3213", A: "2222", A7: "2225", Am: "2212", B7: "1201", Bm: "4434", Bb: "3333",
+  };
+
+  // Common open-position mandolin shapes (G-D-A-E). Search fills anything not listed.
+  const MANDOLIN_OPEN = {
+    G: "0023", G7: "0021", Gm: "0013", Gmaj7: "0022",
+    C: "0230", C7: "0210", Cm: "0133",
+    D: "2002", Dm: "2001", D7: "2032",
+    E: "1220", Em: "0220", E7: "1020",
+    F: "2331",
+    A: "2240", Am: "2230", A7: "0200", Am7: "2033",
+    B7: "2122", Bm: "4022", Bb: "3011",
   };
 
   // Movable barre shapes for guitar, relative to the root fret on the given string.
@@ -200,15 +213,23 @@
     return found && { frets: found.frets, difficulty: 3 };
   }
 
+  function mandolinVoicing(pc, quality) {
+    const open = MANDOLIN_OPEN[CANON[pc] + quality];
+    if (open) return { frets: parseFrets(open), difficulty: 1 };
+    const found = searchVoicing(MANDOLIN_TUNING, pc, quality);
+    return found && { frets: found.frets, difficulty: 2 };
+  }
+
   function voicing(name, instrument) {
     const c = parseChord(name);
     if (!c) return null;
     if (instrument === "uke") return ukeVoicing(c.root, c.quality);
     if (instrument === "banjo") return banjoVoicing(c.root, c.quality);
+    if (instrument === "mandolin") return mandolinVoicing(c.root, c.quality);
     return guitarVoicing(c.root, c.quality);
   }
 
-  // Lowest-effort capo position for guitar or banjo. Returns 0 unless a capo clearly helps.
+  // Lowest-effort capo for fretted charts. Returns 0 unless a capo clearly helps.
   function suggestCapo(chordNames, keyPc, minor, instrument = "guitar") {
     const unique = [...new Set(chordNames)];
     const scoreAt = (capo) => {

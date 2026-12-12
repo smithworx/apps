@@ -43,7 +43,7 @@
       delete raw.instrument;
       delete raw.diagrams;
     }
-    if (!["guitar", "uke", "banjo", "hide"].includes(raw.charts)) raw.charts = "guitar";
+    if (!["guitar", "uke", "banjo", "mandolin", "hide"].includes(raw.charts)) raw.charts = "guitar";
     if (typeof raw.chords !== "boolean") raw.chords = true;
     return raw;
   }
@@ -85,7 +85,7 @@
           written.map((c) => Chords.transposeChord(c, st.transpose, key.flats)),
           key.pc,
           key.minor,
-          settings.charts === "banjo" ? "banjo" : "guitar",
+          settings.charts === "guitar" || settings.charts === "hide" ? "guitar" : settings.charts,
         )
       : 0;
     const capo = chordsOn ? (st.capo === "auto" ? suggested : st.capo) : 0;
@@ -97,7 +97,7 @@
   }
 
   function chartLabel() {
-    return { guitar: "guitar", uke: "ukulele", banjo: "banjo", hide: null }[settings.charts];
+    return { guitar: "guitar", uke: "ukulele", banjo: "banjo", mandolin: "mandolin", hide: null }[settings.charts];
   }
 
   function seg(aria, options, action, current) {
@@ -132,6 +132,7 @@
           ["guitar", "Guitar"],
           ["uke", "Ukulele"],
           ["banjo", "Banjo"],
+          ["mandolin", "Mandolin"],
           ["hide", "Hide", "Keep chord names, hide finger charts"],
         ],
         "charts",
@@ -224,7 +225,9 @@
     const note =
       inst === "banjo"
         ? `<p class="diagram-note">Open G tuning (gDGBD). Charts show strings 4 to 1; the 5th string rings open.</p>`
-        : "";
+        : inst === "mandolin"
+          ? `<p class="diagram-note">Standard GDAE tuning (same as violin). Each course is shown as one string.</p>`
+          : "";
     return `<div class="diagrams" aria-label="${esc(chartLabel())} finger charts">${figures}${note}</div>`;
   }
 
@@ -290,7 +293,7 @@
         </div>
         <p class="eyebrow">Lyrics & chords</p>
         <h1 class="title">${esc(SONGBOOK.title)}</h1>
-        <p class="subtitle">A family singalong book. Change key, add a capo, and optionally show finger charts for guitar, ukulele, or banjo.</p>
+        <p class="subtitle">A family singalong book. Change key, add a capo, and optionally show finger charts for guitar, ukulele, banjo, or mandolin.</p>
         <div class="hero-controls">
           <label class="search">
             <span class="sr-only">Find a song</span>
@@ -330,7 +333,7 @@
     if (ctx.chordsOn && capo > 0) {
       capoLine = `<p class="capo-line"><strong>Capo ${capo}</strong> — play the ${esc(shapeKey.name)} shapes shown below. Concert pitch is ${esc(key.name)}.</p>`;
     } else if (ctx.chordsOn && suggested > 0 && st.capo === 0) {
-      capoLine = `<p class="capo-line muted">Tip: capo ${suggested} makes these chords easier on guitar or banjo.</p>`;
+      capoLine = `<p class="capo-line muted">Tip: capo ${suggested} makes these chords easier on fretted instruments.</p>`;
     }
 
     const capoOptions = [`<option value="auto"${st.capo === "auto" ? " selected" : ""}>Auto${suggested ? ` (${suggested})` : " (none)"}</option>`]
@@ -398,7 +401,7 @@
             <button type="button" class="btn small" data-action="transpose" data-value="1" aria-label="Up a half step">+</button>
             ${st.transpose ? `<button type="button" class="btn ghost small" data-action="transpose-reset">Reset</button>` : ""}
           </div>
-          <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For guitar or banjo">${capoOptions}</select></label>
+          <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For fretted instruments">${capoOptions}</select></label>
         </div>
         <div class="tool-row">${chartsToggle()}</div>`
             : ""

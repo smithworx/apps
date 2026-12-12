@@ -453,6 +453,11 @@ select {
   flex-wrap: wrap;
 }
 
+.charts-tool .seg button {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+}
+
 .tool-label {
   font-size: 0.75rem;
   font-weight: 700;
