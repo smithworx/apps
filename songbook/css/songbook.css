@@ -370,6 +370,113 @@ select {
   align-items: center;
 }
 
+.song-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -1.1rem 1rem;
+  padding: 0.45rem 1.1rem 0.55rem;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: box-shadow 180ms ease, border-color 180ms ease, padding 180ms ease;
+}
+
+.song-sticky.is-scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.song-chrome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.chrome-back {
+  font-size: 0.9rem;
+}
+
+.chrome-title-wrap {
+  min-width: 0;
+}
+
+.chrome-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  max-height: 0;
+  transform: translateY(-4px);
+  transition: opacity 160ms ease, transform 160ms ease, max-height 160ms ease;
+}
+
+.song-sticky:not(.is-scrolled) .chrome-summary-text::before {
+  content: "Settings · ";
+  font-weight: 700;
+}
+
+.song-sticky.is-scrolled .chrome-title {
+  opacity: 1;
+  max-height: 1.4em;
+  transform: none;
+}
+
+.chrome-summary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin: 0.15rem 0 0;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 700 0.72rem/1.2 var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chrome-summary:hover,
+.chrome-summary:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.chrome-summary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chrome-chevron {
+  flex: none;
+  transition: transform 160ms ease;
+}
+
+.song-sticky.is-collapsed .chrome-chevron {
+  transform: rotate(-90deg);
+}
+
+.chrome-nav .btn {
+  min-width: 2.25rem;
+  justify-content: center;
+  padding-left: 0.55rem;
+  padding-right: 0.55rem;
+}
+
 .song-head {
   margin-bottom: 1rem;
 }
@@ -410,20 +517,21 @@ select {
 }
 
 .toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  padding: 0.7rem 0;
-  margin: 0 -1.1rem 1rem;
-  padding-left: 1.1rem;
-  padding-right: 1.1rem;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
+  padding-top: 0.65rem;
+  overflow: hidden;
+  max-height: 28rem;
+  opacity: 1;
+  transition: max-height 200ms ease, opacity 160ms ease, padding 160ms ease;
+}
+
+.song-sticky.is-collapsed .toolbar {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  pointer-events: none;
 }
 
 .tool-row {
@@ -764,9 +872,7 @@ select {
   .song-meta {
     display: none;
   }
-  .toolbar {
-    position: static;
-    gap: 0.55rem;
+  .song-sticky {
     margin-left: -0.85rem;
     margin-right: -0.85rem;
     padding-left: 0.85rem;
@@ -801,6 +907,7 @@ select {
   }
   .snow,
   .topbar,
+  .song-sticky,
   .toolbar,
   .notice,
   .song-foot,

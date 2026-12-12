@@ -365,16 +365,60 @@
           </div>`;
     }
 
-    app.innerHTML = `
-      <nav class="topbar">
-        <a class="back" href="#/">← All songs</a>
-        <span class="topbar-nav">
-          ${prev ? `<a class="btn ghost small" href="#/song/${prev.id}" title="${esc(prev.title)}">‹ Prev</a>` : ""}
-          ${next ? `<a class="btn ghost small" href="#/song/${next.id}" title="${esc(next.title)}">Next ›</a>` : ""}
-        </span>
-      </nav>
+    const settingsSummary = [
+      settings.chords ? "Chords" : "Lyrics only",
+      settings.chords ? `Key ${key.name}` : null,
+      settings.chords && capo > 0 ? `Capo ${capo}` : null,
+      settings.chords && settings.charts !== "hide" ? chartLabel() : settings.chords ? "No charts" : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
-      <header class="song-head">
+    app.innerHTML = `
+      <div class="song-sticky" id="song-sticky">
+        <div class="song-chrome">
+          <a class="back chrome-back" href="#/">← Songs</a>
+          <div class="chrome-title-wrap">
+            <p class="chrome-title">${esc(song.title)}</p>
+            <button type="button" class="chrome-summary" data-action="toggle-settings" aria-expanded="true" title="Show or hide settings">
+              <span class="chrome-summary-text">${esc(settingsSummary)}</span>
+              <span class="chrome-chevron" aria-hidden="true">▾</span>
+            </button>
+          </div>
+          <span class="topbar-nav chrome-nav">
+            ${prev ? `<a class="btn ghost small" href="#/song/${prev.id}" title="${esc(prev.title)}">‹</a>` : ""}
+            ${next ? `<a class="btn ghost small" href="#/song/${next.id}" title="${esc(next.title)}">›</a>` : ""}
+          </span>
+        </div>
+
+        <div class="toolbar" id="song-toolbar" role="toolbar" aria-label="Song controls">
+          <div class="tool-row">
+            <span class="tool-label">View</span>
+            ${viewToggle()}
+          </div>
+          ${
+            ctx.chordsOn
+              ? `<div class="tool-row">
+            <span class="tool-label">Key</span>
+            <div class="tool">
+              <button type="button" class="btn small" data-action="transpose" data-value="-1" aria-label="Down a half step">−</button>
+              <span class="tool-value">${esc(key.name)}</span>
+              <button type="button" class="btn small" data-action="transpose" data-value="1" aria-label="Up a half step">+</button>
+              ${st.transpose ? `<button type="button" class="btn ghost small" data-action="transpose-reset">Reset</button>` : ""}
+            </div>
+            <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For fretted instruments">${capoOptions}</select></label>
+          </div>
+          <div class="tool-row">${chartsToggle()}</div>`
+              : ""
+          }
+          <div class="tool-row">
+            <span class="tool-label">Read</span>
+            ${readingTools()}
+          </div>
+        </div>
+      </div>
+
+      <header class="song-head" id="song-head">
         <p class="eyebrow">${esc(song.section.title)}</p>
         <h1 class="song-name">${esc(song.title)}</h1>
         <p class="credit">${esc(song.credit)}</p>
@@ -386,32 +430,6 @@
         ${ctx.chordsOn ? capoLine : ""}
       </header>
 
-      <div class="toolbar" role="toolbar" aria-label="Song controls">
-        <div class="tool-row">
-          <span class="tool-label">View</span>
-          ${viewToggle()}
-        </div>
-        ${
-          ctx.chordsOn
-            ? `<div class="tool-row">
-          <span class="tool-label">Key</span>
-          <div class="tool">
-            <button type="button" class="btn small" data-action="transpose" data-value="-1" aria-label="Down a half step">−</button>
-            <span class="tool-value">${esc(key.name)}</span>
-            <button type="button" class="btn small" data-action="transpose" data-value="1" aria-label="Up a half step">+</button>
-            ${st.transpose ? `<button type="button" class="btn ghost small" data-action="transpose-reset">Reset</button>` : ""}
-          </div>
-          <label class="tool"><span class="tool-label">Capo</span><select data-action="capo" title="For fretted instruments">${capoOptions}</select></label>
-        </div>
-        <div class="tool-row">${chartsToggle()}</div>`
-            : ""
-        }
-        <div class="tool-row">
-          <span class="tool-label">Read</span>
-          ${readingTools()}
-        </div>
-      </div>
-
       ${ctx.showDiagrams ? renderDiagrams(ctx.shown) : ""}
       ${notice}
       <article class="sheet">${renderSections(ctx.sections, ctx.display, ctx.chordsOn)}</article>
@@ -420,6 +438,77 @@
         ${prev ? `<a class="foot-link" href="#/song/${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : "<span></span>"}
         ${next ? `<a class="foot-link next" href="#/song/${next.id}"><small>Next</small>${esc(next.title)}</a>` : "<span></span>"}
       </nav>`;
+
+    bindSongChrome();
+  }
+
+  // Sticky title + collapsible settings while reading a song.
+  let songChromeCleanup = null;
+  function bindSongChrome() {
+    if (songChromeCleanup) songChromeCleanup();
+    const sticky = document.getElementById("song-sticky");
+    const head = document.getElementById("song-head");
+    const title = head?.querySelector(".song-name");
+    const summaryBtn = sticky?.querySelector("[data-action='toggle-settings']");
+    const toolbar = sticky?.querySelector(".toolbar");
+    if (!sticky || !head || !title || !summaryBtn || !toolbar) return;
+
+    let pastTitle = false;
+    let pinnedOpen = false;
+    let pinY = 0;
+
+    const update = () => {
+      const collapsed = pastTitle && !pinnedOpen;
+      sticky.classList.toggle("is-scrolled", pastTitle);
+      sticky.classList.toggle("is-collapsed", collapsed);
+      summaryBtn.setAttribute("aria-expanded", String(!collapsed));
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        pastTitle = !entry.isIntersecting;
+        if (!pastTitle) pinnedOpen = false;
+        update();
+      },
+      { threshold: 0, rootMargin: "-4px 0px 0px 0px" },
+    );
+    io.observe(title);
+
+    const onScroll = () => {
+      if (pinnedOpen && Math.abs(window.scrollY - pinY) > 56) {
+        pinnedOpen = false;
+        update();
+      }
+    };
+
+    const onToggle = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!pastTitle) return;
+      pinnedOpen = !pinnedOpen;
+      if (pinnedOpen) pinY = window.scrollY;
+      update();
+    };
+
+    const onToolbarPointer = () => {
+      if (!sticky.classList.contains("is-collapsed")) return;
+      pinnedOpen = true;
+      pinY = window.scrollY;
+      update();
+    };
+
+    summaryBtn.addEventListener("click", onToggle);
+    toolbar.addEventListener("pointerdown", onToolbarPointer);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+
+    songChromeCleanup = () => {
+      io.disconnect();
+      summaryBtn.removeEventListener("click", onToggle);
+      toolbar.removeEventListener("pointerdown", onToolbarPointer);
+      window.removeEventListener("scroll", onScroll);
+      songChromeCleanup = null;
+    };
   }
 
   // ---------- Print all ----------
@@ -475,6 +564,7 @@
   // ---------- Router ----------
   function route() {
     stopScroll();
+    if (songChromeCleanup) songChromeCleanup();
     const hash = location.hash.replace(/^#\/?/, "");
     const [view, id] = hash.split("/");
     if (view === "song" && byId[id]) {
@@ -625,6 +715,8 @@
     const delta = Number(el.dataset.value);
 
     switch (action) {
+      case "toggle-settings":
+        return;
       case "chords":
         settings.chords = el.dataset.value === "on";
         break;
