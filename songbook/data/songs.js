@@ -85,7 +85,7 @@ And [C]fit us for [G]heaven to [D7]live with Thee [G]there.
           body: `
 # Verse 1
 [C]Joy to the [F]world! The [G]Lord is [C]come;
-Let earth re[F]ceive her [G]King;
+Let [F]earth re[G]ceive her [C]King;
 Let [C]every heart prepare Him room,
 And heaven and nature sing,
 And [G]heaven and nature sing,
@@ -93,7 +93,7 @@ And [C]heaven, and [F]heaven, [C]and [G]nature [C]sing.
 
 # Verse 2
 [C]Joy to the [F]earth! The [G]Savior [C]reigns;
-Let men their [F]songs em[G]ploy;
+Let [F]men their [G]songs em[C]ploy;
 While [C]fields and floods, rocks, hills, and plains
 Repeat the sounding joy,
 Re[G]peat the sounding joy,
@@ -101,7 +101,7 @@ Re[C]peat, re[F]peat, the [C]sound[G]ing [C]joy.
 
 # Verse 3
 [C]No more let [F]sins and [G]sorrows [C]grow,
-Nor thorns in[F]fest the [G]ground;
+Nor [F]thorns in[G]fest the [C]ground;
 He [C]comes to make His blessings flow
 Far as the curse is found,
 Far [G]as the curse is found,
@@ -109,7 +109,7 @@ Far [C]as, far [F]as, the [C]curse [G]is [C]found.
 
 # Verse 4
 [C]He rules the [F]world with [G]truth and [C]grace,
-And makes the [F]nations [G]prove
+And [F]makes the [G]nations [C]prove
 The [C]glories of His righteousness,
 And wonders of His love,
 And [G]wonders of His love,
