@@ -488,25 +488,27 @@
       paint();
     };
 
-    const onUserScroll = () => {
-      if (pinnedOpen) {
-        pinnedOpen = false;
-        paint();
-      }
-      sync();
+    const onIntentionalScroll = () => {
+      if (!pinnedOpen) return;
+      pinnedOpen = false;
+      paint();
     };
 
     summaryBtn.addEventListener("click", onToggle);
     toolbar.addEventListener("pointerdown", onToolbarPointer);
-    window.addEventListener("scroll", onUserScroll, { passive: true });
+    window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
+    window.addEventListener("wheel", onIntentionalScroll, { passive: true });
+    window.addEventListener("touchmove", onIntentionalScroll, { passive: true });
     sync();
 
     songChromeCleanup = () => {
       summaryBtn.removeEventListener("click", onToggle);
       toolbar.removeEventListener("pointerdown", onToolbarPointer);
-      window.removeEventListener("scroll", onUserScroll);
+      window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
+      window.removeEventListener("wheel", onIntentionalScroll);
+      window.removeEventListener("touchmove", onIntentionalScroll);
       songChromeCleanup = null;
     };
   }
