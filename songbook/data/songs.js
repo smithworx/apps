@@ -505,31 +505,31 @@ And [F]with His [C]blood man[F]kind [G]hath [C]bought.
           credit: "African American spiritual · Verses: John Wesley Work Jr., 1907",
           body: `
 # Chorus
-[G]Go, tell it on the mountain,
-[C]Over the hills and [G]everywhere;
-[G]Go, tell it on the [Em]mountain
-That [Am]Jesus [D7]Christ is [G]born.
+[G]Go, tell it on the [C]moun[G]tain,
+Over the hills and [D7]everywhere;
+[G]Go, tell it on the [C]moun[G]tain
+That [D7]Jesus Christ is [G]born.
 
 # Verse 1
-While [G]shepherds kept their [C]watching
-O'er [G]silent flocks by [D7]night,
-Be[G]hold throughout the [C]heavens
+While [G]shepherds kept their [C]watch[G]ing
+O'er silent flocks by [D7]night,
+Be[G]hold throughout the [C]heav[G]ens
 There [D7]shone a holy [G]light.
 
 @Chorus
 
 # Verse 2
-The [G]shepherds feared and [C]trembled
-When [G]lo! above the [D7]earth
-Rang [G]out the angel [C]chorus
+The [G]shepherds feared and [C]trem[G]bled
+When lo! above the [D7]earth
+Rang [G]out the angel [C]cho[G]rus
 That [D7]hailed our Savior's [G]birth.
 
 @Chorus
 
 # Verse 3
-Down [G]in a lowly [C]manger
-The [G]humble Christ was [D7]born,
-And [G]God sent us sal[C]vation
+Down [G]in a lowly [C]man[G]ger
+The humble Christ was [D7]born,
+And [G]God sent us sal[C]va[G]tion
 That [D7]blessed Christmas [G]morn.
 
 @Chorus
