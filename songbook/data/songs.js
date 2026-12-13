@@ -652,6 +652,36 @@ So [C]bring some [D7]out [G]here!
       blurb: "Slower songs that sound great on a single guitar or uke by the fire.",
       songs: [
         {
+          id: "blue-christmas",
+          title: "Blue Christmas",
+          key: "C",
+          time: "4/4",
+          strum: "D – D U (slow swing)",
+          credit: "Words & music: Billy Hayes and Jay W. Johnson, 1948 · Popularized by Elvis Presley, 1957",
+          copyrighted: true,
+          body: `
+# Verse 1
+| C | G7 | C | C |
+| C | G7 | C | C |
+| F | C | F | C |
+| G7 | G7 | C | C |
+
+# Verse 2
+| C | G7 | C | C |
+| C | G7 | C | C |
+| F | C | F | C |
+| G7 | G7 | C | C |
+
+# Verse 3
+| C | G7 | C | C |
+| C | G7 | C | C |
+| F | C | F | C |
+| G7 | G7 | C | C |
+
+> Slow and a little bluesy. Elvis sang it closer to E — use Transpose if you want that feel.
+`,
+        },
+        {
           id: "breath-of-heaven",
           title: "Breath of Heaven",
           key: "G",
