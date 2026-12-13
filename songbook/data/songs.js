@@ -196,6 +196,89 @@ Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
 `,
         },
         {
+          id: "with-wondering-awe",
+          title: "With Wondering Awe",
+          key: "G",
+          time: "4/4",
+          strum: "D – D U – U D U",
+          credit: "Anon., Laudis Corona, Boston, 1885",
+          body: `
+# Verse 1
+With [G]wond'ring awe the [D]wisemen saw
+The [G]star in heaven [C]springing,
+And [G]with delight, in [D]peaceful night,
+They [G]heard the [D]angels [G]singing:
+
+# Chorus
+[G]Hosanna, ho[C]sanna, ho[G]sanna [D]to his [G]name!
+
+# Verse 2
+By [G]light of star they [D]traveled far
+To [G]seek the lowly [C]manger,
+A [G]humble bed wherein was [D]laid
+The [G]wondrous [D]little [G]Stranger.
+
+@Chorus
+
+# Verse 3
+And [G]still is found, the [D]world around,
+The [G]old and hallowed [C]story,
+And [G]still is sung in [D]ev'ry tongue
+The [G]angels' [D]song of [G]glory:
+
+@Chorus
+
+# Verse 4
+The [G]heav'nly star its [D]rays afar
+On [G]ev'ry land is [C]throwing,
+And [G]shall not cease till [D]holy peace
+In [G]all the [D]earth is [G]growing.
+
+@Chorus
+`,
+        },
+        {
+          id: "i-heard-the-bells-on-christmas-day",
+          title: "I Heard the Bells on Christmas Day",
+          key: "C",
+          time: "4/4",
+          strum: "D – D U (steady)",
+          credit: "Words: Henry Wadsworth Longfellow, 1864 · Music: John Baptiste Calkin (WALTHAM), 1872",
+          body: `
+> These chords follow the older Calkin hymn tune (public domain), not the later Johnny Marks setting.
+
+# Verse 1
+[C]I heard the bells on [G7]Christmas day
+Their [C]old fa[Am]miliar [Dm]carols [G7]play,
+And [C]wild and [F]sweet the [E7]words re[Am]peat
+Of [F]peace on [C]earth, good [G7]will to [C]men.
+
+# Verse 2
+I [C]thought how, as the [G7]day had come,
+The [C]belfries [Am]of all [Dm]Christen[G7]dom
+Had [C]rolled a[F]long the [E7]unbroken [Am]song
+Of [F]peace on [C]earth, good [G7]will to [C]men.
+
+# Verse 3
+And [C]in despair I [G7]bowed my head:
+“There [C]is no [Am]peace on [Dm]earth,” I [G7]said,
+“For [C]hate is [F]strong, and [E7]mocks the [Am]song
+Of [F]peace on [C]earth, good [G7]will to [C]men.”
+
+# Verse 4
+Then [C]pealed the bells more [G7]loud and deep:
+“God [C]is not [Am]dead, nor [Dm]doth He [G7]sleep;
+The [C]wrong shall [F]fail, the [E7]right pre[Am]vail,
+With [F]peace on [C]earth, good [G7]will to [C]men.”
+
+# Verse 5
+Till, [C]ringing, singing [G7]on its way,
+The [C]world re[Am]volved from [Dm]night to [G7]day,
+A [C]voice, a [F]chime, a [E7]chant sub[Am]lime,
+Of [F]peace on [C]earth, good [G7]will to [C]men.
+`,
+        },
+        {
           id: "o-holy-night",
           title: "O Holy Night",
           key: "C",
