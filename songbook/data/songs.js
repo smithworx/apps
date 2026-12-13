@@ -322,6 +322,174 @@ His [C]pow[G]er and [C]glo[F]ry [C]ever[G]more pro[C]claim!
 His [G]power and [C]glo[F]ry [C]ever[G7]more pro[C]claim!
 `,
         },
+        {
+          id: "still-still-still",
+          title: "Still, Still, Still",
+          key: "G",
+          time: "3/4",
+          strum: "D – D U D U (gentle waltz)",
+          credit: "Traditional Austrian carol · English words: various",
+          body: `
+# Verse 1
+[G]Still, still, [D]still,
+[G]One can hear the falling snow.
+For Jo[C]seph gathers [G]Joseph gathers
+[Am]Mary and her [D]child so [G]dear.
+[G]Still, still, [D]still,
+[G]One can hear the falling snow.
+
+# Verse 2
+[G]Sleep, sleep, [D]sleep,
+[G]Holy Infant gently sleep.
+While [C]angels in the [G]heavens keep
+Their [Am]loving watch a[D]round the [G]sheep.
+[G]Sleep, sleep, [D]sleep,
+[G]Holy Infant gently sleep.
+
+# Verse 3
+[G]Dream, dream, [D]dream,
+[G]Of the joyous day to come.
+While [C]guardian angels [G]through the night
+Keep [Am]watch beside Thee [D]till the [G]light.
+[G]Dream, dream, [D]dream,
+[G]Of the joyous day to come.
+`,
+        },
+        {
+          id: "we-three-kings",
+          title: "We Three Kings",
+          key: "Em",
+          time: "3/4",
+          strum: "D – D U D U (steady waltz)",
+          credit: "Words & music: John Henry Hopkins Jr., 1857",
+          body: `
+# Verse 1
+[Em]We three kings of [D]Orient [Em]are;
+[Em]Bearing gifts we [D]traverse a[Em]far,
+Field and [G]fountain, [D]moor and [G]mountain,
+[Am]Following yon[B7]der [Em]star.
+
+# Chorus
+O [D]star of wonder, [G]star of [D]night,
+[G]Star with royal [D]beauty bright,
+[Em]Westward [D]leading, [C]still pro[G]ceeding,
+[Am]Guide us to thy [B7]perfect [Em]light.
+
+# Verse 2
+[Em]Born a King on [D]Bethlehem's [Em]plain,
+[Em]Gold I bring to [D]crown Him a[Em]gain,
+King for[G]ever, [D]ceasing [G]never
+[Am]Over us [B7]all to [Em]reign.
+
+@Chorus
+
+# Verse 3
+[Em]Frankincense to [D]offer have [Em]I;
+[Em]Incense owns a [D]Deity [Em]nigh;
+Prayer and [G]praising, [D]all men [G]raising,
+[Am]Worship Him, [B7]God on [Em]high.
+
+@Chorus
+
+# Verse 4
+[Em]Myrrh is mine: its [D]bitter per[Em]fume
+[Em]Breathes a life of [D]gathering [Em]gloom;
+Sorrowing, [G]sighing, [D]bleeding, [G]dying,
+[Am]Sealed in the [B7]stone-cold [Em]tomb.
+
+@Chorus
+
+# Verse 5
+[Em]Glorious now be[D]hold Him a[Em]rise,
+[Em]King and God and [D]sacri[Em]fice;
+Alle[G]luia, [D]Alle[G]luia!
+[Am]Sounds through the [B7]earth and [Em]skies.
+
+@Chorus
+`,
+        },
+        {
+          id: "hark-the-herald-angels-sing",
+          title: "Hark! the Herald Angels Sing",
+          key: "G",
+          time: "4/4",
+          strum: "D – D U – U D U",
+          credit: "Words: Charles Wesley, 1739 · Music: Felix Mendelssohn, 1840 · Adapt. William H. Cummings",
+          body: `
+# Verse 1
+[G]Hark! the herald [D]angels [G]sing,
+[C]"Glory [G]to the [D]newborn [G]King!
+[G]Peace on earth and [D]mercy [G]mild,
+[C]God and [G]sinners [D]recon[G]ciled!"
+[G]Joyful, all ye [C]nations, [G]rise,
+[G]Join the triumph [C]of the [G]skies;
+[C]With th'angelic [D]host pro[G]claim,
+[D]"Christ is [G]born in [D]Bethle[G]hem!"
+[C]Hark! the herald [D]angels [G]sing,
+[C]"Glory [G]to the [D]newborn [G]King!"
+
+# Verse 2
+[G]Christ, by highest [D]heaven a[G]dored;
+[C]Christ, the [G]ever[D]lasting [G]Lord!
+[G]Late in time be[D]hold Him [G]come,
+[C]Offspring [G]of the [D]virgin's [G]womb.
+[G]Veiled in flesh the [C]Godhead [G]see;
+[G]Hail th'incarnate [C]Dei[G]ty,
+[C]Pleased as man with [D]men to [G]dwell,
+[D]Jesus, [G]our Em[D]manu[G]el.
+[C]Hark! the herald [D]angels [G]sing,
+[C]"Glory [G]to the [D]newborn [G]King!"
+
+# Verse 3
+[G]Hail the heaven-born [D]Prince of [G]Peace!
+[C]Hail the [G]Sun of [D]Righteous[G]ness!
+[G]Light and life to [D]all He [G]brings,
+[C]Risen [G]with [D]healing in His [G]wings.
+[G]Mild He lays His [C]glory [G]by,
+[G]Born that man no [C]more may [G]die,
+[C]Born to raise the [D]sons of [G]earth,
+[D]Born to [G]give them [D]second [G]birth.
+[C]Hark! the herald [D]angels [G]sing,
+[C]"Glory [G]to the [D]newborn [G]King!"
+`,
+        },
+        {
+          id: "god-rest-you-merry-gentlemen",
+          title: "God Rest You Merry, Gentlemen",
+          key: "Em",
+          time: "4/4",
+          strum: "D – D U – U D U (spirited)",
+          credit: "Traditional English carol, published 1833",
+          body: `
+# Verse 1
+[Em]God rest you merry, [C]gentlemen, let [G]nothing you dis[D]may,
+Re[Em]member Christ our [C]Savior was [G]born on Christmas [B7]Day
+To [Am]save us all from [Em]Satan's pow'r when [G]we were gone a[D]stray.
+O [G]tidings of [D]comfort and [Em]joy, comfort and [D]joy;
+O [G]tidings of [D]comfort and [Em]joy.
+
+# Verse 2
+From [Em]God our heavenly [C]Father a [G]blessed angel [D]came,
+And [Em]unto certain [C]shepherds brought [G]tidings of the [B7]same,
+How [Am]that in Bethle[Em]hem was born the [G]Son of God by [D]name.
+O [G]tidings of [D]comfort and [Em]joy, comfort and [D]joy;
+O [G]tidings of [D]comfort and [Em]joy.
+
+# Verse 3
+"Fear [Em]not, then," said the [C]angel, "Let [G]nothing you [D]affright;
+This [Em]day is born a [C]Savior of a [G]pure virgin [B7]bright,
+To [Am]free all those who [Em]trust in Him from [G]Satan's pow'r and [D]might."
+O [G]tidings of [D]comfort and [Em]joy, comfort and [D]joy;
+O [G]tidings of [D]comfort and [Em]joy.
+
+# Verse 4
+Now [Em]to the Lord sing [C]praises, all [G]you within this [D]place,
+And [Em]with true love and [C]brotherhood each [G]other now em[B7]brace;
+This [Am]holy tide of [Em]Christmas all [G]others doth de[D]face.
+O [G]tidings of [D]comfort and [Em]joy, comfort and [D]joy;
+O [G]tidings of [D]comfort and [Em]joy.
+`,
+        },
       ],
     },
     {
@@ -483,6 +651,34 @@ So [C]bring some [D7]out [G]here!
       title: "Warm & Cozy Acoustic Classics",
       blurb: "Slower songs that sound great on a single guitar or uke by the fire.",
       songs: [
+        {
+          id: "breath-of-heaven",
+          title: "Breath of Heaven",
+          key: "G",
+          time: "4/4",
+          strum: "D – D U (slow), or fingerpick",
+          credit: "Words & music: Chris Eaton and Amy Grant, 1992",
+          copyrighted: true,
+          body: `
+# Verse
+| G | C | Em | D |
+| G | C | Em | D |
+| Am | Em | C | D |
+| G | C | Em | D |
+
+# Chorus
+| C | D | G | Em |
+| C | D | Em | Em |
+| C | D | G | Em |
+| C | D | G | G |
+
+# Bridge
+| Am | Em | C | D |
+| Am | Em | C | D |
+
+> Quiet and prayerful. Hold the last G a little longer.
+`,
+        },
         {
           id: "white-christmas",
           title: "White Christmas",
