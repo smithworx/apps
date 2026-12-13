@@ -571,6 +571,10 @@ select {
   color: var(--chord);
 }
 
+.tool-value-wide {
+  min-width: 3.2rem;
+}
+
 .diagrams {
   display: flex;
   flex-wrap: wrap;

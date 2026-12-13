@@ -237,11 +237,14 @@
   }
 
   function readingTools() {
+    const pct = Math.round(settings.fontScale * 100);
     return `
+      <span class="tool-label">Text</span>
       <div class="tool">
-        <span class="tool-label">Text</span>
-        <button type="button" class="btn small" data-action="font" data-value="-1" aria-label="Smaller text">A−</button>
-        <button type="button" class="btn small" data-action="font" data-value="1" aria-label="Larger text">A+</button>
+        <button type="button" class="btn small" data-action="font" data-value="-1" aria-label="Smaller text">−</button>
+        <span class="tool-value tool-value-wide">${pct}%</span>
+        <button type="button" class="btn small" data-action="font" data-value="1" aria-label="Larger text">+</button>
+        ${pct !== 100 ? `<button type="button" class="btn ghost small" data-action="font-reset">Reset</button>` : ""}
       </div>
       <div class="tool">
         <button type="button" class="btn small" data-action="scroll" aria-pressed="false" id="scroll-btn">▶ Scroll</button>
@@ -737,6 +740,10 @@
         break;
       case "font":
         settings.fontScale = Math.min(1.8, Math.max(0.8, +(settings.fontScale + delta * 0.1).toFixed(2)));
+        applyTheme();
+        break;
+      case "font-reset":
+        settings.fontScale = 1;
         applyTheme();
         break;
       case "toggle-chart":
