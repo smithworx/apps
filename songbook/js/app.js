@@ -11,17 +11,27 @@
 
   const settings = migrateSettings(
     Object.assign(
-      { chords: true, charts: "guitar", fontScale: 1, theme: "auto", scrollSpeed: 2, perSong: {} },
+      { chords: false, charts: "guitar", fontScale: 1, theme: "auto", scrollSpeed: 2, perSong: {} },
       load(SETTINGS_KEY),
     ),
   );
   let lyrics = load(LYRICS_KEY) || {};
   let query = "";
+  let flash = "";
 
   const app = document.getElementById("app");
   const editor = document.getElementById("editor");
   const editorText = document.getElementById("editor-text");
   const restoreFile = document.getElementById("restore-file");
+
+  function copyrightedSongs() {
+    return songs.filter((s) => s.copyrighted);
+  }
+  function lyricsStatus() {
+    const all = copyrightedSongs();
+    const have = all.filter((s) => lyrics[s.id]);
+    return { total: all.length, have: have.length, missing: all.length - have.length };
+  }
 
   function load(key) {
     try {
@@ -44,7 +54,7 @@
       delete raw.diagrams;
     }
     if (!["guitar", "uke", "banjo", "mandolin", "hide"].includes(raw.charts)) raw.charts = "guitar";
-    if (typeof raw.chords !== "boolean") raw.chords = true;
+    if (typeof raw.chords !== "boolean") raw.chords = false;
     return raw;
   }
   function saveSettings() {
@@ -142,8 +152,19 @@
   }
 
   // ---------- Rendering helpers ----------
+  function lineChords(segments, display) {
+    const seen = [];
+    for (const seg of segments) {
+      if (!seg.chord) continue;
+      const name = display(seg.chord);
+      if (!seen.includes(name)) seen.push(name);
+    }
+    return seen;
+  }
+
   function renderLyricLine(segments, display) {
     const hasChords = segments.some((s) => s.chord);
+    const chordNames = lineChords(segments, display);
     const words = [];
     let word = [];
     for (const seg of segments) {
@@ -181,11 +202,20 @@
               .join("")}</span>`,
       )
       .join("");
-    return `<div class="line${hasChords ? "" : " no-chords"}">${html}</div>`;
+    const attr = chordNames.length ? ` data-chords="${esc(chordNames.join(" "))}"` : "";
+    return `<div class="line${hasChords ? "" : " no-chords"}"${attr}>${html}</div>`;
   }
 
   function renderBars(bars, display) {
-    return `<div class="bars">${bars
+    const chordNames = [];
+    bars.forEach((cell) =>
+      cell.forEach((c) => {
+        const name = display(c);
+        if (!chordNames.includes(name)) chordNames.push(name);
+      }),
+    );
+    const attr = chordNames.length ? ` data-chords="${esc(chordNames.join(" "))}"` : "";
+    return `<div class="bars"${attr}>${bars
       .map(
         (cell) =>
           `<span class="bar">${cell.map((c) => `<b>${esc(display(c))}</b>`).join(" ") || "&nbsp;"}</span>`,
@@ -212,23 +242,22 @@
       .join("");
   }
 
+  function diagramFigure(name, sizeClass = "") {
+    const v = Chords.voicing(name, settings.charts);
+    if (!v) return "";
+    return `<figure class="diagram${sizeClass ? ` ${sizeClass}` : ""}"><figcaption>${esc(name)}</figcaption>${Chords.diagramSVG(name, v.frets)}</figure>`;
+  }
+
   function renderDiagrams(names) {
-    const inst = settings.charts;
-    if (inst === "hide") return "";
-    const figures = names
-      .map((name) => {
-        const v = Chords.voicing(name, inst);
-        if (!v) return "";
-        return `<figure class="diagram"><figcaption>${esc(name)}</figcaption>${Chords.diagramSVG(name, v.frets)}</figure>`;
-      })
-      .join("");
+    if (settings.charts === "hide") return "";
+    const figures = names.map((name) => diagramFigure(name)).join("");
     const note =
-      inst === "banjo"
+      settings.charts === "banjo"
         ? `<p class="diagram-note">Open G tuning (gDGBD). Charts show strings 4 to 1; the 5th string rings open.</p>`
-        : inst === "mandolin"
+        : settings.charts === "mandolin"
           ? `<p class="diagram-note">Standard GDAE tuning (same as violin). Each course is shown as one string.</p>`
           : "";
-    return `<div class="diagrams" aria-label="${esc(chartLabel())} finger charts">${figures}${note}</div>`;
+    return `<div class="diagrams" id="song-diagrams" aria-label="${esc(chartLabel())} finger charts">${figures}${note}</div>`;
   }
 
   function themeButton() {
@@ -306,11 +335,14 @@
       </header>
       <div class="book">${sectionsHtml || `<p class="empty">No songs match “${esc(query)}”.</p>`}</div>
       <footer class="home-footer">
+        ${flash ? `<p class="flash" role="status">${esc(flash)}</p>` : ""}
+        ${lyricsPackBanner()}
         <a class="btn ghost" href="#/print">Print the songbook</a>
-        <button type="button" class="btn ghost" data-action="backup">Back up my lyrics</button>
-        <button type="button" class="btn ghost" data-action="restore">Restore lyrics</button>
-        <p class="fineprint">Songs marked “Chords only” are still under copyright, so their lyrics aren't included. You can add your own, and they stay in this browser only.</p>
+        <button type="button" class="btn ghost" data-action="backup">Download lyrics file</button>
+        <button type="button" class="btn ghost" data-action="restore">Load from file</button>
+        <p class="fineprint">“Chords only” songs stay out of the public site for copyright. Load them once on each phone with a share link or a lyrics file — after that they stay in that browser.</p>
       </footer>`;
+    flash = "";
 
     const search = document.getElementById("search");
     search.addEventListener("input", () => {
@@ -383,9 +415,10 @@
           <a class="back chrome-back" href="#/">← Songs</a>
           <div class="chrome-title-wrap">
             <p class="chrome-title">${esc(song.title)}</p>
-            <button type="button" class="chrome-summary" data-action="toggle-settings" aria-expanded="true" title="Show or hide settings">
+            <button type="button" class="chrome-summary" data-action="toggle-settings" aria-expanded="false" aria-controls="song-toolbar" title="Show or hide settings">
+              <span class="chrome-summary-label">Settings</span>
               <span class="chrome-summary-text">${esc(settingsSummary)}</span>
-              <span class="chrome-chevron" aria-hidden="true">▾</span>
+              <span class="chrome-chevron" aria-hidden="true"></span>
             </button>
           </div>
           <span class="topbar-nav chrome-nav">
@@ -394,7 +427,7 @@
           </span>
         </div>
 
-        <div class="toolbar" id="song-toolbar" role="toolbar" aria-label="Song controls">
+        <div class="toolbar is-closed" id="song-toolbar" role="toolbar" aria-label="Song controls" hidden>
           <div class="tool-row">
             <span class="tool-label">View</span>
             ${viewToggle()}
@@ -433,18 +466,29 @@
 
       ${ctx.showDiagrams ? renderDiagrams(ctx.shown) : ""}
       ${notice}
-      <article class="sheet">${renderSections(ctx.sections, ctx.display, ctx.chordsOn)}</article>
+      <article class="sheet${ctx.chordsOn ? "" : " sheet-lyrics"}">${renderSections(ctx.sections, ctx.display, ctx.chordsOn)}</article>
 
       <nav class="song-foot">
         ${prev ? `<a class="foot-link" href="#/song/${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : "<span></span>"}
         ${next ? `<a class="foot-link next" href="#/song/${next.id}"><small>Next</small>${esc(next.title)}</a>` : "<span></span>"}
-      </nav>`;
+      </nav>
+      ${
+        ctx.showDiagrams
+          ? `<aside class="chord-rail" id="chord-rail" aria-label="${esc(chartLabel())} finger charts" hidden>${ctx.shown
+              .map((name) => diagramFigure(name, "diagram-rail"))
+              .join("")}</aside>`
+          : ""
+      }`;
 
     bindSongChrome();
+    if (ctx.showDiagrams) bindChordRail();
   }
 
   // Sticky title + collapsible settings while reading a song.
+  // Panel starts closed; stays open across setting changes on the same song.
   let songChromeCleanup = null;
+  let chordRailCleanup = null;
+  let settingsPanelOpen = false;
   function bindSongChrome() {
     if (songChromeCleanup) songChromeCleanup();
     const sticky = document.getElementById("song-sticky");
@@ -456,13 +500,18 @@
     if (!sticky || !chrome || !head || !title || !summaryBtn || !toolbar) return;
 
     let scrolled = false;
-    let pinnedOpen = false;
 
     const paint = () => {
-      const collapsed = scrolled && !pinnedOpen;
       sticky.classList.toggle("is-scrolled", scrolled);
-      sticky.classList.toggle("is-collapsed", collapsed);
-      summaryBtn.setAttribute("aria-expanded", String(!collapsed));
+      sticky.classList.toggle("is-collapsed", !settingsPanelOpen);
+      sticky.classList.toggle("is-open", settingsPanelOpen);
+      summaryBtn.setAttribute("aria-expanded", String(settingsPanelOpen));
+      toolbar.hidden = !settingsPanelOpen;
+      toolbar.classList.toggle("is-closed", !settingsPanelOpen);
+      document.documentElement.style.setProperty(
+        "--sticky-offset",
+        `${Math.ceil(sticky.getBoundingClientRect().height)}px`,
+      );
     };
 
     // Threshold uses only the thin chrome bar (not the expandable toolbar), with
@@ -473,46 +522,118 @@
       const next = scrolled ? top <= line + 28 : top <= line;
       if (next === scrolled) return;
       scrolled = next;
-      if (!scrolled) pinnedOpen = false;
       paint();
     };
 
     const onToggle = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (!scrolled) return;
-      pinnedOpen = !pinnedOpen;
+      settingsPanelOpen = !settingsPanelOpen;
       paint();
     };
 
-    const onToolbarPointer = () => {
-      if (!(scrolled && !pinnedOpen)) return;
-      pinnedOpen = true;
-      paint();
-    };
-
-    const onIntentionalScroll = () => {
-      if (!pinnedOpen) return;
-      pinnedOpen = false;
+    const onIntentionalScroll = (e) => {
+      if (!settingsPanelOpen || !scrolled) return;
+      if (e.target && sticky.contains(e.target)) return;
+      settingsPanelOpen = false;
       paint();
     };
 
     summaryBtn.addEventListener("click", onToggle);
-    toolbar.addEventListener("pointerdown", onToolbarPointer);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     window.addEventListener("wheel", onIntentionalScroll, { passive: true });
     window.addEventListener("touchmove", onIntentionalScroll, { passive: true });
+    paint();
     sync();
 
     songChromeCleanup = () => {
       summaryBtn.removeEventListener("click", onToggle);
-      toolbar.removeEventListener("pointerdown", onToolbarPointer);
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
       window.removeEventListener("wheel", onIntentionalScroll);
       window.removeEventListener("touchmove", onIntentionalScroll);
+      document.documentElement.style.removeProperty("--sticky-offset");
       songChromeCleanup = null;
+    };
+  }
+
+  // Full sticky column of finger charts once the big block scrolls away.
+  // Floats over the page (no layout width) and highlights chords in the reading window.
+  function bindChordRail() {
+    if (chordRailCleanup) chordRailCleanup();
+    const rail = document.getElementById("chord-rail");
+    const diagrams = document.getElementById("song-diagrams");
+    const sheet = document.querySelector(".sheet");
+    if (!rail || !diagrams || !sheet) return;
+
+    const rows = [...sheet.querySelectorAll("[data-chords]")];
+    const figures = [...rail.querySelectorAll(".diagram-rail")];
+    const byName = Object.fromEntries(
+      figures.map((fig) => [fig.querySelector("figcaption")?.textContent?.trim(), fig]).filter(([name]) => name),
+    );
+    let visible = false;
+    let lastActive = "";
+    let raf = 0;
+
+    const activeInView = () => {
+      const sticky = document.getElementById("song-sticky");
+      const top = (sticky?.getBoundingClientRect().bottom || 0) + 8;
+      const bottom = window.innerHeight * 0.72;
+      const hits = new Set();
+      for (const row of rows) {
+        const r = row.getBoundingClientRect();
+        if (r.bottom < top || r.top > bottom) continue;
+        row.dataset.chords.split(/\s+/).forEach((name) => name && hits.add(name));
+      }
+      return hits;
+    };
+
+    const paint = () => {
+      raf = 0;
+      const pastHero =
+        diagrams.getBoundingClientRect().bottom <=
+        (document.getElementById("song-sticky")?.getBoundingClientRect().bottom || 0) + 12;
+      if (pastHero !== visible) {
+        visible = pastHero;
+        rail.hidden = !visible;
+        rail.classList.toggle("is-visible", visible);
+      }
+      if (!visible) return;
+
+      const hits = activeInView();
+      const key = [...hits].join("|");
+      if (key === lastActive) return;
+      lastActive = key;
+
+      let firstActive = null;
+      for (const [name, fig] of Object.entries(byName)) {
+        const on = hits.has(name);
+        fig.classList.toggle("is-active", on);
+        if (on && !firstActive) firstActive = fig;
+      }
+      if (firstActive) {
+        const railBox = rail.getBoundingClientRect();
+        const figBox = firstActive.getBoundingClientRect();
+        if (figBox.top < railBox.top + 4 || figBox.bottom > railBox.bottom - 4) {
+          firstActive.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      }
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    schedule();
+
+    chordRailCleanup = () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (raf) cancelAnimationFrame(raf);
+      chordRailCleanup = null;
     };
   }
 
@@ -570,8 +691,15 @@
   function route() {
     stopScroll();
     if (songChromeCleanup) songChromeCleanup();
+    if (chordRailCleanup) chordRailCleanup();
     const hash = location.hash.replace(/^#\/?/, "");
-    const [view, id] = hash.split("/");
+    const [view, id, ...rest] = hash.split("/");
+    if (view === "load" && id) {
+      releaseWakeLock();
+      app.innerHTML = `<p class="flash" role="status">Loading lyrics…</p>`;
+      importLyricsPackFromHash([id, ...rest].join("/"));
+      return;
+    }
     if (view === "song" && byId[id]) {
       renderSong(byId[id]);
       requestWakeLock();
@@ -591,6 +719,7 @@
   }
 
   window.addEventListener("hashchange", () => {
+    settingsPanelOpen = false;
     route();
     window.scrollTo(0, 0);
   });
@@ -681,7 +810,120 @@
     rerender();
   });
 
-  // ---------- Backup / restore ----------
+  // ---------- Lyrics pack (share link + file) ----------
+  function lyricsPackBanner() {
+    const { total, have, missing } = lyricsStatus();
+    if (!total) return "";
+    if (missing === 0) {
+      return `<div class="lyrics-pack ready">
+        <p><strong>Lyrics ready</strong> for all ${have} copyrighted songs on this phone.</p>
+        <div class="notice-actions">
+          <button type="button" class="btn" data-action="share-lyrics">Share lyrics link</button>
+        </div>
+        <p class="pack-hint">Send that link in a text. Everyone taps it once — no file picking.</p>
+      </div>`;
+    }
+    return `<div class="lyrics-pack needed">
+      <p><strong>${missing} song${missing === 1 ? "" : "s"} still need lyrics</strong> (${have} of ${total} loaded).</p>
+      <div class="notice-actions">
+        <button type="button" class="btn" data-action="restore">Load from file</button>
+        ${have ? `<button type="button" class="btn ghost" data-action="share-lyrics">Share what I have</button>` : ""}
+      </div>
+      <p class="pack-hint">Easiest: ask whoever already has lyrics to tap <em>Share lyrics link</em>, then open that link here.</p>
+    </div>`;
+  }
+
+  function toBase64Url(bytes) {
+    let bin = "";
+    const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < view.length; i++) bin += String.fromCharCode(view[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function fromBase64Url(str) {
+    const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));
+    const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + pad;
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function deflateBytes(bytes) {
+    if (!window.CompressionStream) return null;
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function inflateBytes(bytes) {
+    if (!window.DecompressionStream) throw new Error("This browser can't unpack a shared lyrics link.");
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function encodeLyricsPack(map) {
+    const json = JSON.stringify({ app: "songbook", version: 1, lyrics: map });
+    const bytes = new TextEncoder().encode(json);
+    const zipped = await deflateBytes(bytes);
+    if (zipped) return "z1." + toBase64Url(zipped);
+    return "j1." + toBase64Url(bytes);
+  }
+  async function decodeLyricsPack(payload) {
+    const raw = decodeURIComponent(String(payload || "").trim());
+    const dot = raw.indexOf(".");
+    if (dot < 0) throw new Error("That link doesn't look like a songbook lyrics pack.");
+    const kind = raw.slice(0, dot);
+    const data = fromBase64Url(raw.slice(dot + 1));
+    let bytes = data;
+    if (kind === "z1") bytes = await inflateBytes(data);
+    else if (kind !== "j1") throw new Error("Unknown lyrics pack format.");
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    const incoming = parsed && typeof parsed.lyrics === "object" ? parsed.lyrics : null;
+    if (!incoming) throw new Error("No lyrics found in that pack.");
+    return incoming;
+  }
+  function applyIncomingLyrics(incoming) {
+    const known = Object.keys(incoming).filter((id) => byId[id]?.copyrighted && typeof incoming[id] === "string");
+    known.forEach((id) => (lyrics[id] = incoming[id]));
+    saveLyrics();
+    return known.length;
+  }
+  async function shareLyricsPack() {
+    if (!Object.keys(lyrics).length) {
+      flash = "Load lyrics on this phone first, then share.";
+      rerender(false);
+      return;
+    }
+    try {
+      const pack = await encodeLyricsPack(lyrics);
+      const url = `${location.origin}${location.pathname}${location.search}#/load/${pack}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Christmas Songbook lyrics",
+            text: "Tap to load all the song lyrics on your phone.",
+            url,
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      await navigator.clipboard.writeText(url);
+      flash = "Share link copied. Text it to everyone — they tap once.";
+      rerender(false);
+    } catch (err) {
+      flash = `Couldn't make a share link: ${err.message}`;
+      rerender(false);
+    }
+  }
+  async function importLyricsPackFromHash(payload) {
+    try {
+      const count = applyIncomingLyrics(await decodeLyricsPack(payload));
+      flash = `Loaded lyrics for ${count} song${count === 1 ? "" : "s"}. You're set.`;
+    } catch (err) {
+      flash = `Couldn't load that lyrics link: ${err.message}`;
+    }
+    history.replaceState(null, "", `${location.pathname}${location.search}#/`);
+    route();
+    window.scrollTo(0, 0);
+  }
   function backup() {
     const blob = new Blob([JSON.stringify({ app: "songbook", version: 1, lyrics }, null, 2)], {
       type: "application/json",
@@ -700,13 +942,12 @@
       const data = JSON.parse(await file.text());
       const incoming = data && typeof data.lyrics === "object" ? data.lyrics : null;
       if (!incoming) throw new Error("No lyrics found in that file.");
-      const known = Object.keys(incoming).filter((id) => byId[id]?.copyrighted && typeof incoming[id] === "string");
-      known.forEach((id) => (lyrics[id] = incoming[id]));
-      saveLyrics();
-      alert(`Restored lyrics for ${known.length} song${known.length === 1 ? "" : "s"}.`);
-      rerender();
+      const count = applyIncomingLyrics(incoming);
+      flash = `Loaded lyrics for ${count} song${count === 1 ? "" : "s"}.`;
+      rerender(false);
     } catch (err) {
-      alert(`Couldn't restore: ${err.message}`);
+      flash = `Couldn't load that file: ${err.message}`;
+      rerender(false);
     }
   });
 
@@ -768,6 +1009,9 @@
         return;
       case "restore":
         restoreFile.click();
+        return;
+      case "share-lyrics":
+        shareLyricsPack();
         return;
       default:
         return;

@@ -1,6 +1,6 @@
 # Christmas Songbook
 
-Lyrics and chords for 15 Christmas songs, made for a family singalong with guitar, ukulele, banjo, or mandolin.
+Lyrics and chords for a family Christmas singalong with guitar, ukulele, banjo, or mandolin. Where a carol is in the LDS hymnbook, the app prefers that wording and (when possible) that harmony.
 
 Live: <https://apps.smithworx.com/songbook>
 
@@ -18,7 +18,7 @@ Opening `index.html` straight from disk also works.
 
 ## Features
 
-- **View**: **Chords** shows chord names above the lyrics; **Lyrics only** hides them. Guitar, ukulele, banjo, and mandolin only affect the **Finger charts** (diagrams). Banjo uses open G (gDGBD); mandolin uses GDAE. Choose **Hide** under Finger charts to keep chord names without diagrams.
+- **View**: defaults to **Lyrics only**. Open **Settings** on a song to switch to **Chords** (chord names above the lyrics). Guitar, ukulele, banjo, and mandolin only affect the **Finger charts** (diagrams). Banjo uses open G (gDGBD); mandolin uses GDAE. Choose **Hide** under Finger charts to keep chord names without diagrams. After you scroll past the big charts, a slim right-hand rail underlays every shape in the song (active ones stay emphasized). Settings stay collapsed until you open them, and your choices are saved in the browser.
 - **Transpose**: move any song up or down by half steps. Chord spelling follows the new key (for example, Bb in F, not A#).
 - **Capo**: optional for fretted instruments. When a key has hard chords, Auto suggests a capo and shows the easier shapes. For example, Angels We Have Heard on High in F becomes capo 3 with D shapes. Concert pitch stays the song key, so everyone without a capo can still follow.
 - **Auto-scroll**, adjustable text size, and light and dark themes. The screen stays awake while a song is open, in browsers that support it.
@@ -29,11 +29,23 @@ Settings are saved in `localStorage`.
 
 ## Copyrighted songs
 
-Feliz Navidad, Mele Kalikimaka, White Christmas, and Have Yourself a Merry Little Christmas are still under copyright. The app includes only their chord charts and song structure. On those songs, **Add lyrics** opens an editor where you can type your own words. They are saved only in that browser, and **Back up my lyrics** and **Restore lyrics** on the home page move them between devices with a JSON file. Do not commit lyrics for these songs to this repo.
+These songs ship with chord charts and structure only (no lyrics in the public repo):
 
-Your copy of those lyrics lives in `songbook/private/lyrics.json`, which is gitignored. When you run the app on `localhost`, it loads that file automatically for any song that doesn't have lyrics yet. On the live site, or on a phone, open the home page, tap **Restore lyrics**, and pick that file. You only need to do this once per device and browser.
+- Feliz Navidad, Mele Kalikimaka, Blue Christmas, Breath of Heaven, White Christmas, Have Yourself a Merry Little Christmas
+- **Still, Still, Still** (English transl. & arr. © 2025 IRI — *Hymns—For Home and Church* no. 1207)
+- **When Joseph Went to Bethlehem** (Children’s Songbook no. 38)
 
-The other 11 songs are in the public domain.
+On those songs, **Add lyrics** opens an editor where you can type your own words. They stay in that browser only. Do not commit lyrics for these songs to this repo.
+
+### Loading lyrics on everyone’s phones
+
+Easiest for a group: once **you** have the lyrics on a phone or laptop, open the home page and tap **Share lyrics link**. Text or AirDrop that link. Everyone else opens it once — all copyrighted lyrics load into their browser, and they’re done.
+
+Fallback: **Download lyrics file** / **Load from file** moves the same pack as `songbook-lyrics.json`.
+
+Your master copy can live in `songbook/private/lyrics.json` (gitignored). On `localhost`, the app loads that file automatically. On the live site, restore from file once (or open a share link), then use **Share lyrics link** for everyone else.
+
+The remaining songs are public-domain carols; several are aligned to LDS *Hymns* wording.
 
 ## Song data
 

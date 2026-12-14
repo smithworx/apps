@@ -21,58 +21,62 @@ window.SONGBOOK = {
           key: "G",
           time: "3/4",
           strum: "D – D U D U (gentle waltz)",
-          credit: "Words: Joseph Mohr, 1818 · Music: Franz Xaver Gruber · English: John Freeman Young",
+          credit: "Words: Joseph Mohr · English: John F. Young · Music: Franz Gruber · As in Hymns no. 204",
           body: `
+> Lyrics follow Hymns no. 204. Guitar-friendly key of G (transpose if you want the hymnal pitch).
+
 # Verse 1
-[G]Silent night, holy night,
-[D7]All is calm, [G]all is bright.
-[C]Round yon virgin [G]mother and child,
-[C]Holy infant so [G]tender and mild,
-[D7]Sleep in heavenly [G]peace,
+[G]Silent night! Holy night!
+[D7]All is calm, [G]all is bright
+[C]Round yon virgin [G]mother and Child.
+[C]Holy Infant, so [G]tender and mild,
+[D7]Sleep in heavenly [G]peace;
 [G]Sleep in [D7]heavenly [G]peace.
 
 # Verse 2
-[G]Silent night, holy night,
-[D7]Shepherds quake [G]at the sight;
-[C]Glories stream from [G]heaven afar,
-[C]Heavenly hosts sing Al[G]leluia!
-[D7]Christ the Savior is [G]born!
-[G]Christ the [D7]Savior is [G]born!
+[G]Silent night! Holy night!
+[D7]Shepherds quake [G]at the sight!
+[C]Glories stream from [G]heaven afar;
+[C]Heav'nly hosts sing Al[G]leluia!
+[D7]Christ, the Savior, is [G]born!
+[G]Christ, the [D7]Savior, is [G]born!
 
 # Verse 3
-[G]Silent night, holy night,
-[D7]Son of God, [G]love's pure light;
-[C]Radiant beams from [G]Thy holy face,
+[G]Silent night! Holy night!
+[D7]Son of God, [G]love's pure light
+[C]Radiant beams from [G]thy holy face,
 [C]With the dawn of re[G]deeming grace,
-[D7]Jesus, Lord, at Thy [G]birth,
-[G]Jesus, [D7]Lord, at Thy [G]birth.
+[D7]Jesus, Lord, at thy [G]birth;
+[G]Jesus, [D7]Lord, at thy [G]birth.
 `,
         },
         {
           id: "away-in-a-manger",
           title: "Away in a Manger",
-          key: "G",
+          key: "F",
           time: "3/4",
           strum: "D – D U D U (waltz)",
-          credit: "Words: Anonymous, 1885 (v. 3 attr. John T. McFarland) · Music: William J. Kirkpatrick, 1895",
+          credit: "Words: Anon., ca. 1883 · Music: William J. Kirkpatrick (Cradle Song) · As in Hymns no. 206",
           body: `
+> Uses the Cradle Song tune from Hymns no. 206 (not the Murray / Mueller tune). Capo 3 with D shapes if F is awkward.
+
 # Verse 1
-A[G]way in a manger, no [C]crib for a [G]bed,
-The [D7]little Lord Jesus laid [C]down His sweet [G]head.
-The [G]stars in the bright sky looked [C]down where He [G]lay,
-The [C]little Lord [G]Jesus, a[D7]sleep on the [G]hay.
+A[F]way in a manger, no [Bb]crib for his [F]bed,
+The [C7]little Lord Jesus laid [Bb]down his sweet [F]head;
+The [F]stars in the heavens looked [Bb]down where he [F]lay,
+The [Bb]little Lord [F]Jesus, a[C7]sleep on the [F]hay.
 
 # Verse 2
-The [G]cattle are lowing, the [C]Baby a[G]wakes,
-But [D7]little Lord Jesus, no [C]crying He [G]makes;
-I [G]love Thee, Lord Jesus! Look [C]down from the [G]sky,
-And [C]stay by my [G]cradle till [D7]morning is [G]nigh.
+The [F]cattle are lowing; the [Bb]poor baby [F]wakes,
+But [C7]little Lord Jesus, no [Bb]crying he [F]makes.
+I [F]love thee, Lord Jesus; look [Bb]down from the [F]sky
+And [Bb]stay by my [F]cradle till [C7]morning is [F]nigh.
 
 # Verse 3
-Be [G]near me, Lord Jesus, I [C]ask Thee to [G]stay
-Close [D7]by me forever, and [C]love me, I [G]pray.
-Bless [G]all the dear children in [C]Thy tender [G]care,
-And [C]fit us for [G]heaven to [D7]live with Thee [G]there.
+Be [F]near me, Lord Jesus; I [Bb]ask thee to [F]stay
+Close [C7]by me forever, and [Bb]love me, I [F]pray.
+Bless [F]all the dear children in [Bb]thy tender [F]care,
+And [Bb]fit us for [F]heaven to [C7]live with thee [F]there.
 `,
         },
         {
@@ -81,71 +85,75 @@ And [C]fit us for [G]heaven to [D7]live with Thee [G]there.
           key: "C",
           time: "4/4",
           strum: "D – D U – U D U",
-          credit: "Words: Isaac Watts, 1719 · Music: arr. Lowell Mason, 1839",
+          credit: "Words: Isaac Watts; alt. William W. Phelps · Music: arr. Lowell Mason · As in Hymns no. 201",
           body: `
+> LDS hymnal text (Phelps), not the common “heaven and nature sing” wording.
+
 # Verse 1
-[C]Joy to the [F]world! The [G]Lord is [C]come;
-Let [F]earth re[G]ceive her [C]King;
-Let [C]every heart prepare Him room,
-And heaven and nature sing,
-And [G]heaven and nature sing,
-And [C]heaven, and [F]heaven, [C]and [G]nature [C]sing.
+[C]Joy to the [F]world, the [G]Lord is [C]come;
+Let [F]earth re[G]ceive her [C]King!
+Let [C]ev'ry heart prepare him room,
+And Saints and angels sing,
+And [G]Saints and angels sing,
+And [C]Saints, and [F]Saints [C]and [G]angels [C]sing.
 
 # Verse 2
-[C]Joy to the [F]earth! The [G]Savior [C]reigns;
-Let [F]men their [G]songs em[C]ploy;
+[C]Rejoice! Re[F]joice when [G]Jesus [C]reigns,
+And [F]Saints their [G]songs em[C]ploy,
 While [C]fields and floods, rocks, hills, and plains
 Repeat the sounding joy,
 Re[G]peat the sounding joy,
-Re[C]peat, re[F]peat, the [C]sound[G]ing [C]joy.
+Re[C]peat, re[F]peat the [C]sound[G]ing [C]joy.
 
 # Verse 3
-[C]No more let [F]sins and [G]sorrows [C]grow,
+[C]No more will [F]sin and [G]sorrow [C]grow,
 Nor [F]thorns in[G]fest the [C]ground;
-He [C]comes to make His blessings flow
-Far as the curse is found,
-Far [G]as the curse is found,
-Far [C]as, far [F]as, the [C]curse [G]is [C]found.
+He'll [C]come and make the blessings flow
+Far as the curse was found,
+Far [G]as the curse was found,
+Far [C]as, far [F]as, the [C]curse [G]was [C]found.
 
 # Verse 4
-[C]He rules the [F]world with [G]truth and [C]grace,
-And [F]makes the [G]nations [C]prove
-The [C]glories of His righteousness,
-And wonders of His love,
-And [G]wonders of His love,
-And [C]wonders, [F]wonders, [C]of [G]His [C]love.
+[C]Rejoice! Re[F]joice in the [G]Most [C]High,
+While [F]Israel [G]spreads a[C]broad
+Like [C]stars that glitter in the sky,
+And ever worship God,
+And [G]ever worship God,
+And [C]ever, and [F]ever [C]wor[G]ship [C]God.
 `,
         },
         {
           id: "o-come-all-ye-faithful",
-          title: "O Come, All Ye Faithful",
+          title: "Oh, Come, All Ye Faithful",
           key: "G",
           time: "4/4",
           strum: "D – D U (steady and strong)",
-          credit: "Latin hymn attr. John Francis Wade, c. 1743 · English: Frederick Oakeley, 1841",
+          credit: "Attr. John F. Wade · English: Frederick Oakeley · As in Hymns no. 202",
           body: `
+> Title and verse 3 follow Hymns no. 202 (“Son of the Father,” not “Word of the Father”).
+
 # Verse 1
-O [G]come, all ye [D]faithful, [G]joyful and [D]triumphant,
-O [Em]come ye, O [D]come ye to [A7]Bethle[D]hem;
-[G]Come and be[D]hold Him, [G]born the [C]King of [D]angels;
+Oh, [G]come, all ye [D]faithful, [G]joyful and [D]triumphant!
+Oh, [Em]come ye, oh [D]come ye to [A7]Bethle[D]hem.
+[G]Come and be[D]hold him, [G]born the [C]King of [D]angels;
 
 # Chorus
-O [G]come, let us adore Him,
-O [G]come, let us a[D]dore Him,
-O [G]come, let us a[C]dore [G]Him,
-[D]Christ [D7]the [G]Lord.
+Oh, [G]come, let us adore him;
+Oh, [G]come, let us a[D]dore him;
+Oh, [G]come, let us a[C]dore [G]him,
+[D]Christ, [D7]the [G]Lord.
 
 # Verse 2
 Sing, [G]choirs of [D]angels, [G]sing in [D]exultation;
-Sing, [Em]all ye cit[D]izens of [A7]heaven a[D]bove!
-[G]Glory to [D]God, all [G]glory [C]in the [D]highest;
+Sing, [Em]all ye cit[D]izens of [A7]heav'n a[D]bove!
+[G]Glory to [D]God, [G]glory [C]in the [D]highest;
 
 @Chorus
 
 # Verse 3
-Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
-[Em]Jesus, to [D]Thee be all [A7]glory giv[D]en;
-[G]Word of the [D]Father, [G]now in [C]flesh ap[D]pearing;
+Yea, [G]Lord, we [D]greet thee, [G]born this [D]happy morning;
+[Em]Jesus, to [D]thee be all [A7]glory giv[D]en.
+[G]Son of the [D]Father, [G]now in [C]flesh ap[D]pearing;
 
 @Chorus
 `,
@@ -156,10 +164,12 @@ Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
           key: "F",
           time: "4/4",
           strum: "D – D U – U D U",
-          credit: "Traditional French carol · English: James Chadwick, 1862",
+          credit: "French carol · As in Hymns no. 203",
           body: `
+> Three verses as in Hymns no. 203. Gloria chords follow the usual sung melisma.
+
 # Verse 1
-[F]Angels we have [C]heard on [F]high,
+[F]Angels we have [C]heard on [F]high
 [F]Sweetly singing [C]o'er the [F]plains,
 [F]And the mountains [C]in re[F]ply
 [F]Echoing their [C]joyous [F]strains.
@@ -174,7 +184,7 @@ Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
 [F]Shepherds, why this [C]jubi[F]lee?
 [F]Why your joyous [C]strains pro[F]long?
 [F]What the gladsome [C]tidings [F]be
-[F]Which inspire your [C]heavenly [F]song?
+[F]Which inspire your [C]heav'nly [F]song?
 
 @Chorus
 
@@ -185,14 +195,6 @@ Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
 [F]Christ the Lord, the [C]newborn [F]King.
 
 @Chorus
-
-# Verse 4
-[F]See Him in a [C]manger [F]laid,
-[F]Whom the choirs of [C]angels [F]praise;
-[F]Mary, Joseph, [C]lend your [F]aid,
-[F]While our hearts in [C]love we [F]raise.
-
-@Chorus
 `,
         },
         {
@@ -201,8 +203,10 @@ Yea, [G]Lord, we [D]greet Thee, [G]born this [D]happy morning;
           key: "G",
           time: "4/4",
           strum: "D – D U – U D U",
-          credit: "Anon., Laudis Corona, Boston, 1885",
+          credit: "Anon., Laudis Corona, Boston, 1885 · As in Hymns no. 210",
           body: `
+> Lyrics follow Hymns no. 210.
+
 # Verse 1
 With [G]wond'ring awe the [D]wisemen saw
 The [G]star in heaven [C]springing,
@@ -243,9 +247,9 @@ In [G]all the [D]earth is [G]growing.
           key: "C",
           time: "4/4",
           strum: "D – D U (steady)",
-          credit: "Words: Henry Wadsworth Longfellow, 1864 · Music: John Baptiste Calkin (WALTHAM), 1872",
+          credit: "Words: Henry Wadsworth Longfellow, 1864 · Music: John Baptiste Calkin (WALTHAM), 1872 · As in Hymns no. 214",
           body: `
-> These chords follow the older Calkin hymn tune (public domain), not the later Johnny Marks setting.
+> Follows the Calkin hymn tune used in Hymns no. 214 (not the later Johnny Marks setting).
 
 # Verse 1
 [C]I heard the bells on [G7]Christmas day
@@ -325,34 +329,50 @@ His [G]power and [C]glo[F]ry [C]ever[G7]more pro[C]claim!
         {
           id: "still-still-still",
           title: "Still, Still, Still",
-          key: "G",
-          time: "3/4",
-          strum: "D – D U D U (gentle waltz)",
-          credit: "Traditional Austrian carol · English words: various",
+          key: "C",
+          time: "4/4",
+          strum: "D – D U (gentle), or fingerpick",
+          credit: "Austrian carol, 1865 · English transl. & arr. © 2025 Intellectual Reserve · Hymns—For Home and Church no. 1207",
+          copyrighted: true,
           body: `
-# Verse 1
-[G]Still, still, [D]still,
-[G]One can hear the falling snow.
-For Jo[C]seph gathers [G]Joseph gathers
-[Am]Mary and her [D]child so [G]dear.
-[G]Still, still, [D]still,
-[G]One can hear the falling snow.
+> Chords follow Hymns—For Home and Church no. 1207 (key of C). English text is copyrighted — use Add lyrics, or restore from private/lyrics.json on localhost.
 
-# Verse 2
-[G]Sleep, sleep, [D]sleep,
-[G]Holy Infant gently sleep.
-While [C]angels in the [G]heavens keep
-Their [Am]loving watch a[D]round the [G]sheep.
-[G]Sleep, sleep, [D]sleep,
-[G]Holy Infant gently sleep.
+# Verse
+| C | G/B | Am | C/E |
+| Dm7 | G7 | C | C |
+| F6 | Dm7 | Em | Am7 |
+| F6 | Dm7 | Em | Am7 |
+| Em/G | C | G/B | Am |
+| C/E | Dm7 | G7 | C |
+
+> Same form for all three verses (Still / Sleep / Love).
+`,
+        },
+        {
+          id: "when-joseph-went-to-bethlehem",
+          title: "When Joseph Went to Bethlehem",
+          key: "F",
+          time: "4/4",
+          strum: "D – D U (thoughtful)",
+          credit: "Words: Bessie Saunders Spencer © 1960 IRI · Music: I. Reed Payne © 1977 IRI · Children's Songbook no. 38",
+          copyrighted: true,
+          body: `
+> Chords follow Children's Songbook no. 38 (key of F). Lyrics are copyrighted — use Add lyrics, or restore from private/lyrics.json on localhost.
+
+# Verses 1–2
+| F | C7 | F | C7 |
+| F | C7 | F | F |
+| Em | A7 | Dm | G7 |
+| C7 | F | A7 | A7 |
+| Dm | A7 | F | C7 |
+| F | Em | A7 | Dm |
+| C7 | F | F | F |
 
 # Verse 3
-[G]Dream, dream, [D]dream,
-[G]Of the joyous day to come.
-While [C]guardian angels [G]through the night
-Keep [Am]watch beside Thee [D]till the [G]light.
-[G]Dream, dream, [D]dream,
-[G]Of the joyous day to come.
+| F | Bb | F | C7 |
+| F | Dm | Gm | C7 |
+| F | Em | A7 | Dm |
+| C7 | F | F | F |
 `,
         },
         {
@@ -363,46 +383,48 @@ Keep [Am]watch beside Thee [D]till the [G]light.
           strum: "D – D U D U (steady waltz)",
           credit: "Words & music: John Henry Hopkins Jr., 1857",
           body: `
+> Verses stay in E minor; the chorus lifts into G major (relative major) and should resolve on G — not Em.
+
 # Verse 1
-[Em]We three kings of [D]Orient [Em]are;
-[Em]Bearing gifts we [D]traverse a[Em]far,
-Field and [G]fountain, [D]moor and [G]mountain,
+[Em]We three kings of [B7]Orient [Em]are;
+[Em]Bearing gifts we [B7]traverse a[Em]far,
+[Em]Field and [D]fountain, [G]moor and mountain,
 [Am]Following yon[B7]der [Em]star.
 
 # Chorus
-O [D]star of wonder, [G]star of [D]night,
-[G]Star with royal [D]beauty bright,
-[Em]Westward [D]leading, [C]still pro[G]ceeding,
-[Am]Guide us to thy [B7]perfect [Em]light.
+O [D7]star of wonder, [G]star of [C]night,
+[G]Star with royal [C]beauty [G]bright,
+[Em]Westward [D]leading, [C]still pro[D7]ceeding,
+[G]Guide us to thy [C]perfect [G]light.
 
 # Verse 2
-[Em]Born a King on [D]Bethlehem's [Em]plain,
-[Em]Gold I bring to [D]crown Him a[Em]gain,
-King for[G]ever, [D]ceasing [G]never
+[Em]Born a King on [B7]Bethlehem's [Em]plain,
+[Em]Gold I bring to [B7]crown Him a[Em]gain,
+[Em]King for[D]ever, [G]ceasing never
 [Am]Over us [B7]all to [Em]reign.
 
 @Chorus
 
 # Verse 3
-[Em]Frankincense to [D]offer have [Em]I;
-[Em]Incense owns a [D]Deity [Em]nigh;
-Prayer and [G]praising, [D]all men [G]raising,
+[Em]Frankincense to [B7]offer have [Em]I;
+[Em]Incense owns a [B7]Deity [Em]nigh;
+[Em]Prayer and [D]praising, [G]all men raising,
 [Am]Worship Him, [B7]God on [Em]high.
 
 @Chorus
 
 # Verse 4
-[Em]Myrrh is mine: its [D]bitter per[Em]fume
-[Em]Breathes a life of [D]gathering [Em]gloom;
-Sorrowing, [G]sighing, [D]bleeding, [G]dying,
+[Em]Myrrh is mine: its [B7]bitter per[Em]fume
+[Em]Breathes a life of [B7]gathering [Em]gloom;
+[Em]Sorrowing, [D]sighing, [G]bleeding, dying,
 [Am]Sealed in the [B7]stone-cold [Em]tomb.
 
 @Chorus
 
 # Verse 5
-[Em]Glorious now be[D]hold Him a[Em]rise,
-[Em]King and God and [D]sacri[Em]fice;
-Alle[G]luia, [D]Alle[G]luia!
+[Em]Glorious now be[B7]hold Him a[Em]rise,
+[Em]King and God and [B7]sacri[Em]fice;
+[Em]Alle[D]luia, [G]Alleluia!
 [Am]Sounds through the [B7]earth and [Em]skies.
 
 @Chorus
@@ -410,47 +432,39 @@ Alle[G]luia, [D]Alle[G]luia!
         },
         {
           id: "hark-the-herald-angels-sing",
-          title: "Hark! the Herald Angels Sing",
+          title: "Hark! The Herald Angels Sing",
           key: "G",
           time: "4/4",
           strum: "D – D U – U D U",
-          credit: "Words: Charles Wesley, 1739 · Music: Felix Mendelssohn, 1840 · Adapt. William H. Cummings",
+          credit: "Words: Charles Wesley · Music: Felix Mendelssohn · As in Hymns no. 209",
           body: `
+> Two verses as in Hymns no. 209 (includes “Son of Righteousness,” not the common “Sun”).
+
 # Verse 1
-[G]Hark! the herald [D]angels [G]sing,
-[C]"Glory [G]to the [D]newborn [G]King!
+[G]Hark! the herald [D]angels [G]sing
+[C]Glory [G]to the [D]newborn [G]King!
 [G]Peace on earth and [D]mercy [G]mild,
-[C]God and [G]sinners [D]recon[G]ciled!"
-[G]Joyful, all ye [C]nations, [G]rise,
+[C]God and [G]sinners [D]recon[G]ciled!
+[G]Joyful, all ye [C]nations, [G]rise;
 [G]Join the triumph [C]of the [G]skies;
-[C]With th'angelic [D]host pro[G]claim,
-[D]"Christ is [G]born in [D]Bethle[G]hem!"
-[C]Hark! the herald [D]angels [G]sing,
-[C]"Glory [G]to the [D]newborn [G]King!"
+[C]With th'angelic [D]host pro[G]claim
+[D]Christ is [G]born in [D]Bethle[G]hem!
+
+# Chorus
+[C]Hark! the herald [D]angels [G]sing
+[C]Glory [G]to the [D]newborn [G]King!
 
 # Verse 2
-[G]Christ, by highest [D]heaven a[G]dored;
-[C]Christ, the [G]ever[D]lasting [G]Lord!
-[G]Late in time be[D]hold Him [G]come,
-[C]Offspring [G]of the [D]virgin's [G]womb.
-[G]Veiled in flesh the [C]Godhead [G]see;
-[G]Hail th'incarnate [C]Dei[G]ty,
-[C]Pleased as man with [D]men to [G]dwell,
-[D]Jesus, [G]our Em[D]manu[G]el.
-[C]Hark! the herald [D]angels [G]sing,
-[C]"Glory [G]to the [D]newborn [G]King!"
-
-# Verse 3
-[G]Hail the heaven-born [D]Prince of [G]Peace!
-[C]Hail the [G]Sun of [D]Righteous[G]ness!
-[G]Light and life to [D]all He [G]brings,
-[C]Risen [G]with [D]healing in His [G]wings.
-[G]Mild He lays His [C]glory [G]by,
-[G]Born that man no [C]more may [G]die,
+[G]Hail the heav'n-born [D]Prince of [G]Peace!
+[C]Hail the [G]Son of [D]Righteous[G]ness!
+[G]Light and life to [D]all he [G]brings,
+[C]Ris'n with [G]heal[D]ing in his [G]wings.
+[G]Mild he lays his [C]glory [G]by,
+[G]Born that man no [C]more may [G]die;
 [C]Born to raise the [D]sons of [G]earth,
 [D]Born to [G]give them [D]second [G]birth.
-[C]Hark! the herald [D]angels [G]sing,
-[C]"Glory [G]to the [D]newborn [G]King!"
+
+@Chorus
 `,
         },
         {
@@ -739,39 +753,25 @@ So [C]bring some [D7]out [G]here!
           key: "C",
           time: "3/4",
           strum: "D – D U D U (waltz)",
-          credit: "Traditional English carol, published 1823",
+          credit: "Traditional English carol · As in Hymns no. 213",
           body: `
+> Two verses as in Hymns no. 213.
+
 # Verse 1
-The [C]first No[G]el, the [F]angel did [C]say,
-Was to [F]certain poor [C]shepherds in [F]fields as they [C]lay;
-In [C]fields where they [G]lay [F]keeping their [C]sheep,
+The [C]first No[G]el the [F]angel did [C]say
+Was to [F]certain poor [C]shepherds in [F]fields as they [C]lay,
+In [C]fields where they [G]lay [F]keeping their [C]sheep
 On a [F]cold winter's [C]night that [F]was [G]so [C]deep.
 
 # Chorus
-No[C]el, No[G]el, No[F]el, No[C]el,
-[F]Born is the [C]King of [F]Is[G]ra[C]el.
+No[C]el, No[G]el, No[F]el, No[C]el!
+[F]Born is the [C]King of [F]Is[G]ra[C]el!
 
 # Verse 2
 They [C]looked up [G]and [F]saw a [C]star
-[F]Shining in the [C]east, be[F]yond them [C]far;
+[F]Shining in the [C]East be[F]yond them [C]far,
 And [C]to the [G]earth it [F]gave great [C]light,
 And [F]so it con[C]tinued [F]both [G]day and [C]night.
-
-@Chorus
-
-# Verse 3
-And [C]by the [G]light of [F]that same [C]star
-Three [F]Wise Men [C]came from [F]country [C]far;
-To [C]seek for a [G]King was [F]their in[C]tent,
-And to [F]follow the [C]star wher[F]ev[G]er it [C]went.
-
-@Chorus
-
-# Verse 4
-Then [C]let us [G]all with [F]one ac[C]cord
-Sing [F]praises [C]to our [F]heavenly [C]Lord;
-That [C]hath made [G]heaven and [F]earth of [C]naught,
-And [F]with His [C]blood man[F]kind [G]hath [C]bought.
 
 @Chorus
 `,
@@ -811,7 +811,7 @@ And [F]with His [C]blood man[F]kind [G]hath [C]bought.
           key: "G",
           time: "4/4",
           strum: "D – D U – U D U (spirited)",
-          credit: "African American spiritual · Verses: John Wesley Work Jr., 1907",
+          credit: "African American spiritual · Verses: John Wesley Work Jr., 1907 · Also in Hymns—For Home and Church",
           body: `
 # Chorus
 [G]Go, tell it on the [C]moun[G]tain,
