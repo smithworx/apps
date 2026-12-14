@@ -815,6 +815,13 @@ select {
   flex-wrap: wrap;
 }
 
+.notice-edit {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
 /* ---------- Sheet (lyrics + chords) ---------- */
 .sheet {
   position: relative;
@@ -1145,6 +1152,7 @@ select {
   .song-sticky,
   .toolbar,
   .notice,
+  .notice-edit,
   .song-foot,
   .home-footer,
   .chord-rail,

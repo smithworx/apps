@@ -380,24 +380,24 @@
       .join("");
 
     let notice = "";
-    if (song.copyrighted && !ctx.chordsOn) {
-      notice = `<div class="notice">
-          <p>${ctx.userLyrics ? "Showing your lyrics, saved in this browser." : "Lyrics for this song aren't included because it's still under copyright. Add your own and they'll show here."}</p>
-          <div class="notice-actions"><button type="button" class="btn small" data-action="edit">${ctx.userLyrics ? "Edit my lyrics" : "Add lyrics"}</button></div>
+    if (song.copyrighted && ctx.userLyrics) {
+      notice = `<div class="notice-edit">
+          <button type="button" class="btn ghost small" data-action="edit">Edit lyrics</button>
+          ${
+            ctx.chordsOn
+              ? `<button type="button" class="btn ghost small" data-action="toggle-chart">${st.showChart ? "Show my lyrics" : "Show chord chart"}</button>`
+              : ""
+          }
         </div>`;
     } else if (song.copyrighted) {
-      notice = ctx.userLyrics
-        ? `<div class="notice">
-            <p>${st.showChart ? "Showing the chord chart." : "Showing your lyrics, saved in this browser."}</p>
-            <div class="notice-actions">
-              <button type="button" class="btn small" data-action="edit">Edit my lyrics</button>
-              <button type="button" class="btn ghost small" data-action="toggle-chart">${st.showChart ? "Show my lyrics" : "Show chord chart"}</button>
-            </div>
-          </div>`
-        : `<div class="notice">
-            <p>This song is still under copyright, so only the chords and song structure are here. Add your own lyrics and they'll be saved in this browser only.</p>
-            <div class="notice-actions"><button type="button" class="btn small" data-action="edit">Add lyrics</button></div>
-          </div>`;
+      notice = `<div class="notice">
+          <p>${
+            ctx.chordsOn
+              ? "This song is still under copyright, so only the chords and song structure are here. Add your own lyrics and they'll be saved in this browser only."
+              : "Lyrics for this song aren't included because it's still under copyright. Add your own and they'll show here."
+          }</p>
+          <div class="notice-actions"><button type="button" class="btn small" data-action="edit">Add lyrics</button></div>
+        </div>`;
     }
 
     const settingsSummary = [
