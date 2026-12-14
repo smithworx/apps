@@ -24,6 +24,26 @@
   const editorText = document.getElementById("editor-text");
   const restoreFile = document.getElementById("restore-file");
 
+  const ACCURACY = {
+    A: { label: "A", blurb: "High confidence — checked against an authoritative chart" },
+    B: { label: "B", blurb: "Good — standard arrangement; not syllable-checked against an official guitar sheet" },
+    C: { label: "C", blurb: "Fair — workable singalong; changes may be approximate or simplified" },
+  };
+
+  function accuracyMeta(song) {
+    const a = song.accuracy;
+    if (!a || !ACCURACY[a.grade]) return null;
+    return { ...ACCURACY[a.grade], note: a.note || ACCURACY[a.grade].blurb, grade: a.grade };
+  }
+
+  function accuracyBadge(song, { withNote = false } = {}) {
+    const meta = accuracyMeta(song);
+    if (!meta) return "";
+    const tip = meta.note;
+    const note = withNote ? `<span class="accuracy-note">${esc(meta.note)}</span>` : "";
+    return `<span class="accuracy accuracy-${meta.grade.toLowerCase()}" title="${esc(tip)}" aria-label="Chord accuracy ${meta.label}: ${esc(tip)}"><span class="accuracy-dot" aria-hidden="true"></span><span class="accuracy-grade">${meta.label}</span>${note}</span>`;
+  }
+
   function copyrightedSongs() {
     return songs.filter((s) => s.copyrighted);
   }
@@ -303,6 +323,7 @@
             return `<li><a href="#/song/${song.id}" class="song-link">
               <span class="num">${n}</span>
               <span class="song-title">${esc(song.title)}</span>
+              ${settings.chords ? accuracyBadge(song) : ""}
               ${badge}
               <span class="song-meta">${esc(song.key)} · ${esc(song.time)}</span>
             </a></li>`;
@@ -455,6 +476,7 @@
       <header class="song-head" id="song-head">
         <p class="eyebrow">${esc(song.section.title)}</p>
         <h1 class="song-name">${esc(song.title)}</h1>
+        ${settings.chords ? accuracyBadge(song, { withNote: true }) : ""}
         <p class="credit">${esc(song.credit)}</p>
         <p class="facts">
           <span>Key of <strong>${esc(key.name)}</strong>${st.transpose ? ` <span class="muted">(written in ${esc(song.key)})</span>` : ""}</span>
@@ -616,7 +638,8 @@
         const railBox = rail.getBoundingClientRect();
         const figBox = firstActive.getBoundingClientRect();
         if (figBox.top < railBox.top + 4 || figBox.bottom > railBox.bottom - 4) {
-          firstActive.scrollIntoView({ block: "nearest", inline: "nearest" });
+          // Scroll only inside the rail — never shift the page horizontally.
+          rail.scrollTop += figBox.top - railBox.top - (railBox.height - figBox.height) / 2;
         }
       }
     };
