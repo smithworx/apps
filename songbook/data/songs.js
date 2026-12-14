@@ -760,7 +760,7 @@ So [C]bring some [D7]out [G]here!
     },
     {
       id: "cozy",
-      title: "Warm & Cozy Acoustic Classics",
+      title: "Cozy Classics",
       blurb: "Slower songs that sound great on a single guitar or uke by the fire.",
       songs: [
         {
