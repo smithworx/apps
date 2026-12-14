@@ -1,8 +1,16 @@
 # Christmas Songbook
 
-Lyrics and chords for a family Christmas singalong with guitar, ukulele, banjo, or mandolin. Where a carol is in the LDS hymnbook, the app prefers that wording and (when possible) that harmony.
+Lyrics and chords for a family Christmas singalong with guitar, ukulele, banjo, or mandolin. Where a carol is in the hymnbook, the app prefers that wording and (when possible) that harmony.
 
 Live: <https://apps.smithworx.com/songbook>
+
+## Why this exists
+
+I built the Christmas Songbook so our family could sing from phones instead of juggling hymnals, printouts, and half-remembered chords. One shared book on every device: lyrics large enough to read across the room, optional chords and finger charts for whoever’s playing, and keys that can move to fit the group.
+
+Where a carol lives in the hymnbook (or Children’s Songbook / new hymnal), I wanted the words — and when possible the harmony — to match what we already know from church, not a random internet chart. Copyrighted favorites stay chords-only in the public site; lyrics load privately so we can still sing them together without putting protected text on GitHub Pages.
+
+It’s a small static app on purpose: open the link, pick a song, sing. No accounts, no app store, nothing to install before the first verse.
 
 ## Run it
 
@@ -45,7 +53,7 @@ Fallback: **Download lyrics file** / **Load from file** moves the same pack as `
 
 Your master copy can live in `songbook/private/lyrics.json` (gitignored). On `localhost`, the app loads that file automatically. On the live site, restore from file once (or open a share link), then use **Share lyrics link** for everyone else.
 
-The remaining songs are public-domain carols; several are aligned to LDS *Hymns* wording.
+The remaining songs are public-domain carols; several are aligned to *Hymns* wording.
 
 ## Song data
 

@@ -38,10 +38,11 @@
 
   function accuracyBadge(song, { withNote = false } = {}) {
     const meta = accuracyMeta(song);
-    if (!meta) return "";
+    // Keep A/B/C on the song data for discussion; only flag below-A charts in the UI.
+    if (!meta || meta.grade === "A") return "";
     const tip = meta.note;
     const note = withNote ? `<span class="accuracy-note">${esc(meta.note)}</span>` : "";
-    return `<span class="accuracy accuracy-${meta.grade.toLowerCase()}" title="${esc(tip)}" aria-label="Chord accuracy ${meta.label}: ${esc(tip)}"><span class="accuracy-dot" aria-hidden="true"></span><span class="accuracy-grade">${meta.label}</span>${note}</span>`;
+    return `<span class="accuracy accuracy-${meta.grade.toLowerCase()}" title="${esc(tip)}" aria-label="Chord chart needs review: ${esc(tip)}"><span class="accuracy-dot" aria-hidden="true"></span>${note}</span>`;
   }
 
   function copyrightedSongs() {
@@ -323,7 +324,6 @@
             return `<li><a href="#/song/${song.id}" class="song-link">
               <span class="num">${n}</span>
               <span class="song-title">${esc(song.title)}</span>
-              ${settings.chords ? accuracyBadge(song) : ""}
               ${badge}
               <span class="song-meta">${esc(song.key)} · ${esc(song.time)}</span>
             </a></li>`;
