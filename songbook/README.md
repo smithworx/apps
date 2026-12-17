@@ -39,7 +39,7 @@ Settings are saved in `localStorage`.
 
 These songs ship with chord charts and structure only (no lyrics in the public repo):
 
-- Feliz Navidad, Mele Kalikimaka, Blue Christmas, Breath of Heaven, White Christmas, Have Yourself a Merry Little Christmas
+- Feliz Navidad, Mele Kalikimaka, Must Be Santa, Frosty the Snowman, Santa Claus Is Coming to Town, Blue Christmas, Breath of Heaven, White Christmas, Have Yourself a Merry Little Christmas
 - **Still, Still, Still** (English transl. & arr. © 2025 IRI — *Hymns—For Home and Church* no. 1207)
 - **When Joseph Went to Bethlehem** (Children’s Songbook no. 38)
 

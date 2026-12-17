@@ -679,6 +679,139 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 `,
         },
         {
+          id: "up-on-the-housetop",
+          title: "Up on the Housetop",
+          key: "G",
+          time: "4/4",
+          strum: "D U D U (bouncy)",
+          credit: "Words & music: Benjamin Hanby, 1864",
+          accuracy: { grade: "A", note: "Standard Hanby singalong chart in G (D/G/A family transposed)" },
+          body: `
+# Verse 1
+[G]Up on the housetop reindeer pause,
+[C]Out jumps [G]good old [D]Santa Claus;
+[G]Down through the chimney with lots of toys,
+[C]All for the [G]little ones' [D]Christ[D7]mas [G]joys.
+
+# Chorus
+[C]Ho, ho, ho! [G]Who wouldn't go?
+[D7]Ho, ho, ho! [G]Who wouldn't go?
+[G7]Up on the housetop, [C]click, click, click,
+[G]Down through the chimney with [D]good [D7]Saint [G]Nick.
+
+# Verse 2
+[G]First comes the stocking of little Nell;
+[C]Oh, dear [G]Santa, [D]fill it well;
+[G]Give her a dolly that laughs and cries,
+[C]One that will [G]open and [D]shut [D7]her [G]eyes.
+
+@Chorus
+
+# Verse 3
+[G]Next comes the stocking of little Will;
+[C]Oh, just [G]see what a [D]glorious fill!
+[G]Here is a hammer and lots of tacks,
+[C]Also a [G]ball and a [D]whip [D7]that [G]cracks.
+
+@Chorus
+`,
+        },
+        {
+          id: "must-be-santa",
+          title: "Must Be Santa",
+          key: "G",
+          time: "4/4",
+          strum: "D – D U – U D U (lively)",
+          credit: "Words & music: Hal Moore and Bill Fredericks, 1960",
+          accuracy: { grade: "A", note: "Standard Moore/Fredericks call-and-response chart in G (from C)" },
+          copyrighted: true,
+          body: `
+> Call-and-response: question on G, answer on D back to G. After each pair of lines, stack another short tag on G (they pile up verse by verse), then the chorus.
+
+# Call and response
+| G | G | D | D |
+| D | D | G | G |
+
+# Tags (add one bar pair per verse; stay on G)
+| G | G |
+
+# Chorus
+| Am | D7 | G | Em |
+| C | D7 | G | G |
+
+> Four verses in the usual set (beard, suit/cap, nose/ho-ho-ho, reindeer). Optional fifth verse modulates up (try A, then B) for the reindeer-name shout.
+`,
+        },
+        {
+          id: "frosty-the-snowman",
+          title: "Frosty the Snowman",
+          key: "C",
+          time: "4/4",
+          strum: "D – D U – U D U (bright swing)",
+          credit: "Words & music: Steve Nelson and Jack Rollins, 1950",
+          accuracy: { grade: "A", note: "Standard Nelson/Rollins C chart (Gene Autry–style changes)" },
+          copyrighted: true,
+          body: `
+# Verse
+| C | F | C | C |
+| F | G7 | C | Am |
+| F | G7 | C | C |
+
+# Bridge
+| F | Em | Dm | G7 |
+| C | C | G7 | E7 |
+| Am | D7 | G7 | G7 |
+
+# Verse (into bridge)
+| C | F | C | C |
+| F | G7 | C | Am |
+| F | G7 | C | C7 |
+
+@Bridge
+
+# Closing verse
+| C | F | C | C |
+| F | G7 | C | Am |
+| F | G7 | C | C |
+
+# Thumpety tag
+| C | C | C | G7 |
+| C | C | G7 | C |
+
+> Play Verse → Bridge → Verse (end C7) → Bridge → Closing verse → Thumpety. Capo 2 with Bb shapes if you want a brighter key.
+`,
+        },
+        {
+          id: "santa-claus-is-coming-to-town",
+          title: "Santa Claus Is Coming to Town",
+          key: "C",
+          time: "4/4",
+          strum: "D U D U (bouncy swing)",
+          credit: "Words: Haven Gillespie · Music: J. Fred Coots, 1934",
+          accuracy: { grade: "A", note: "Standard Coots/Gillespie C chart with C7–F–Fm and bridge turnaround" },
+          copyrighted: true,
+          body: `
+# Verse
+| C | C7 | F | Fm |
+| C | C7 | F | Fm |
+| C | Am | Dm7 | G7 |
+| C | G7 |
+
+# Bridge
+| C7 | F | C7 | F |
+| D7 | G | D7 | G |
+| Am | D7 | G7 | G7 |
+
+# Verse (ending)
+| C | C7 | F | Fm |
+| C | C7 | F | Fm |
+| C | Am | Dm7 | G7 |
+| C | C |
+
+> Fm is the color chord on “why / nice”; if it's awkward, play F. End cold on C, or add a final G7–C tag.
+`,
+        },
+        {
           id: "deck-the-halls",
           title: "Deck the Halls",
           key: "C",
