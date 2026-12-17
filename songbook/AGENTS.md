@@ -1,0 +1,63 @@
+# Christmas Songbook — Agent Notes
+
+Live: https://apps.smithworx.com/songbook  
+Data: [`data/songs.js`](data/songs.js) · validate with `node tools/validate.mjs`  
+Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
+
+## Rules
+
+- Prefer LDS *Hymns* / Children’s Songbook / HH&C wording when the carol is in those books.
+- Copyrighted songs stay chords-only in the public repo; lyrics live in `private/lyrics.json` (gitignored). Do not commit that folder.
+- After editing `data/songs.js`, bump the `?v=` on its `<script>` in `index.html`, run validate, then commit/deploy only when asked.
+- When Matt corrects ChordPro, apply his exact hits and propagate the same map to other verses that share the melody.
+
+## Chord certification
+
+**Certified** means Matt painstakingly verified syllable chord hits against how the family actually sings the song. Do not “improve” a certified chart from a generic internet sheet without his go-ahead.
+
+Ordering below matches `songs.js` (section order, then song order).
+
+### Christ-Centered Carols
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 1 | `silent-night` | Silent Night | **certified** |
+| 2 | `away-in-a-manger` | Away in a Manger | **certified** |
+| 3 | `joy-to-the-world` | Joy to the World | **certified** |
+| 4 | `o-come-all-ye-faithful` | Oh, Come, All Ye Faithful | **certified** |
+| 5 | `angels-we-have-heard-on-high` | Angels We Have Heard on High | **certified** |
+| 6 | `with-wondering-awe` | With Wondering Awe | **certified** |
+| 7 | `i-heard-the-bells-on-christmas-day` | I Heard the Bells on Christmas Day | **certified** |
+| 8 | `o-holy-night` | O Holy Night | **certified** |
+| 9 | `still-still-still` | Still, Still, Still | pending |
+| 10 | `when-joseph-went-to-bethlehem` | When Joseph Went to Bethlehem | pending |
+| 11 | `we-three-kings` | We Three Kings | pending |
+| 12 | `hark-the-herald-angels-sing` | Hark! The Herald Angels Sing | pending |
+| 13 | `god-rest-you-merry-gentlemen` | God Rest You Merry, Gentlemen | pending |
+| 14 | `the-first-noel` | The First Noel | pending |
+| 15 | `go-tell-it-on-the-mountain` | Go Tell It on the Mountain | pending |
+
+### Festive Family Favorites
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 16 | `feliz-navidad` | Feliz Navidad | pending |
+| 17 | `mele-kalikimaka` | Mele Kalikimaka | pending |
+| 18 | `jingle-bells` | Jingle Bells | pending |
+| 19 | `up-on-the-housetop` | Up on the Housetop | pending |
+| 20 | `must-be-santa` | Must Be Santa | pending |
+| 21 | `frosty-the-snowman` | Frosty the Snowman | pending |
+| 22 | `santa-claus-is-coming-to-town` | Santa Claus Is Coming to Town | pending |
+| 23 | `deck-the-halls` | Deck the Halls | pending |
+| 24 | `we-wish-you-a-merry-christmas` | We Wish You a Merry Christmas | pending |
+
+### Cozy Classics
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 25 | `blue-christmas` | Blue Christmas | pending |
+| 26 | `breath-of-heaven` | Breath of Heaven | pending |
+| 27 | `white-christmas` | White Christmas | pending |
+| 28 | `have-yourself-a-merry-little-christmas` | Have Yourself a Merry Little Christmas | pending |
+
+When Matt certifies another song, flip its row to **certified** in this file (and only then treat the chart as locked).
