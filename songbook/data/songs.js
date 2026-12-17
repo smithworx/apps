@@ -59,75 +59,75 @@ window.SONGBOOK = {
         {
           id: "away-in-a-manger",
           title: "Away in a Manger",
-          key: "F",
+          key: "D",
           time: "3/4",
           strum: "D – D U D U (waltz)",
-          credit: "Words: Anon., ca. 1883 · Music: William J. Kirkpatrick (Cradle Song) · As in Hymns no. 206 / Hymns Made Easy",
-          accuracy: { grade: "A", note: "Matched Hymns Made Easy (Cradle Song)" },
+          credit: "Words: Anon., ca. 1883 · Music: William J. Kirkpatrick (Cradle Song) · Hymns no. 206 wording",
+          accuracy: { grade: "A", note: "Kirkpatrick Cradle Song guitar chart in D (Em on “bed”); LDS Hymns wording" },
           body: `
-> Cradle Song tune and guitar chords as in Hymns Made Easy (Hymns no. 206). Capo 3 with D shapes if F is awkward.
+> Cradle Song (Kirkpatrick), the tune in Hymns no. 206 — guitar chart in D. Capo 3 with B shapes if you want hymnal F pitch.
 
 # Verse 1
-A[F]way in a manger, no crib for his bed,
-The [Gm]little Lord Jesus laid [C7]down his sweet [F]head;
-The [Bb]stars in the [C]heavens looked [F]down where he lay,
-The [Gm]little Lord Jesus, a[C7]sleep on the [F]hay. [Gm] [C7] [F]
+[D]Away in [A]a [D]manger, no crib for [B7]his [Em]bed,
+The [A7]little Lord [D]Jesus laid [E7]down his sweet [A]head;
+The [D]stars in the [A]heavens looked [D]down where [B7]he [Em]lay,
+The [A7]little Lord [D]Jesus, a[A7]sleep on the [D]hay.
 
 # Verse 2
-The [F]cattle are lowing; the poor baby wakes,
-But [Gm]little Lord Jesus, no [C7]crying he [F]makes.
-I [Bb]love thee, Lord [C]Jesus; look [F]down from the sky
-And [Gm]stay by my cradle till [C7]morning is [F]nigh. [Gm] [C7] [F]
+The [D]cattle are [A]low[D]ing; the poor ba[B7]by [Em]wakes,
+But [A7]little Lord [D]Jesus, no [E7]crying he [A]makes.
+I [D]love thee, Lord [A]Je[D]sus; look down from [B7]the [Em]sky
+And [A7]stay by my [D]cradle till [A7]morning is [D]nigh.
 
 # Verse 3
-Be [F]near me, Lord Jesus; I ask thee to stay
-Close [Gm]by me forever, and [C7]love me, I [F]pray.
-Bless [Bb]all the dear [C]children in [F]thy tender care,
-And [Gm]fit us for heaven to [C7]live with thee [F]there. [Gm] [C7] [F]
+Be [D]near me, Lord [A]Je[D]sus; I ask thee [B7]to [Em]stay
+Close [A7]by me for[D]ever, and [E7]love me, I [A]pray.
+Bless [D]all the dear [A]chil[D]dren in thy ten[B7]der [Em]care,
+And [A7]fit us for [D]heaven to [A7]live with thee [D]there.
 `,
         },
         {
           id: "joy-to-the-world",
           title: "Joy to the World",
-          key: "C",
-          time: "4/4",
+          key: "D",
+          time: "2/4",
           strum: "D – D U – U D U",
-          credit: "Words: Isaac Watts; alt. William W. Phelps · Music: arr. Lowell Mason · As in Hymns no. 201 / Hymns Made Easy",
-          accuracy: { grade: "A", note: "Matched Hymns Made Easy (Phelps text)" },
+          credit: "Words: Isaac Watts; alt. William W. Phelps · Music: Antioch, arr. Lowell Mason · Hymns no. 201 wording",
+          accuracy: { grade: "A", note: "Standard Antioch guitar chart in D (D/G/A7); LDS Hymns / Phelps wording" },
           body: `
-> Phelps text and guitar chords as in Hymns Made Easy (Hymns no. 201).
+> Antioch (Mason), guitar chart in D — the usual I / IV / V7 carol map. Capo 3 with C shapes for hymnal C pitch. LDS Hymns no. 201 (Phelps) wording.
 
 # Verse 1
-[C]Joy to the [G]world, the [F]Lord is [C]come;
-Let earth re[G7]ceive her [C]King!
-Let [C]ev'ry heart prepare him room,
-And Saints and angels sing,
-And [G]Saints and angels sing,
-And [C]Saints, and [F]Saints [C]and [F]an[G7]gels [C]sing.
+[D]Joy to the world, the Lord [A7]is [D]come;
+Let [G]earth re[A7]ceive her [D]King!
+Let [D]ev'ry heart prepare him room,
+And [D]Saints and angels sing,
+And [A7]Saints and angels sing,
+And [D]Saints, and [G]Saints, and [D]an[A7]gels [D]sing.
 
 # Verse 2
-[C]Rejoice! Re[G]joice when [F]Jesus [C]reigns,
-And Saints their [G7]songs em[C]ploy,
-While [C]fields and floods, rocks, hills, and plains
-Repeat the sounding joy,
-Re[G]peat the sounding joy,
-Re[C]peat, re[F]peat the [C]sound[F]ing [G7]joy. [C]
+[D]Rejoice! Rejoice when [A7]Jesus [D]reigns,
+And [G]Saints their [A7]songs em[D]ploy,
+While [D]fields and floods, rocks, hills, and plains
+Re[D]peat the sounding joy,
+Re[A7]peat the sounding joy,
+Re[D]peat, re[G]peat the [D]sound[A7]ing [D]joy.
 
 # Verse 3
-[C]No more will [G]sin and [F]sorrow [C]grow,
-Nor thorns in[G7]fest the [C]ground;
-He'll [C]come and make the blessings flow
-Far as the curse was found,
-Far [G]as the curse was found,
-Far [C]as, far [F]as, the [C]curse [F]was [G7]found. [C]
+[D]No more will sin and [A7]sorrow [D]grow,
+Nor [G]thorns in[A7]fest the [D]ground;
+He'll [D]come and make the blessings flow
+Far [D]as the curse was found,
+Far [A7]as the curse was found,
+Far [D]as, far [G]as, the [D]curse [A7]was [D]found.
 
 # Verse 4
-[C]Rejoice! Re[G]joice in the [F]Most [C]High,
-While Israel [G7]spreads a[C]broad
-Like [C]stars that glitter in the sky,
-And ever worship God,
-And [G]ever worship God,
-And [C]ever, and [F]ever [C]wor[F]ship [G7]God. [C]
+[D]Rejoice! Rejoice in the [A7]Most [D]High,
+While [G]Israel [A7]spreads a[D]broad
+Like [D]stars that glitter in the sky,
+And [D]ever worship God,
+And [A7]ever worship God,
+And [D]ever, and [G]ever [D]wor[A7]ship [D]God.
 `,
         },
         {
@@ -136,33 +136,33 @@ And [C]ever, and [F]ever [C]wor[F]ship [G7]God. [C]
           key: "G",
           time: "4/4",
           strum: "D – D U (steady and strong)",
-          credit: "Attr. John F. Wade · English: Frederick Oakeley · As in Hymns no. 202 / Hymns Made Easy",
-          accuracy: { grade: "A", note: "Matched Hymns Made Easy" },
+          credit: "Attr. John F. Wade · English: Frederick Oakeley · Hymns no. 202 wording",
+          accuracy: { grade: "A", note: "Matt’s Adeste Fideles hits in G; same map on all verses; LDS Hymns wording" },
           body: `
-> Lyrics and guitar chords as in Hymns Made Easy (Hymns no. 202).
+> Adeste Fideles in G — chord hits per Matt’s correction. LDS Hymns no. 202 wording (incl. “Son of the Father”).
 
 # Verse 1
-Oh, [G]come, all ye [D7]faithful, [G]joyful and [C]triumphant! Oh,
-[Em]come ye, oh, [A7]come ye to [D]Beth[G]lehem.
-[D]Come and be[G]hold him, [D]born the [G]King of [D]angels; [A] [D]
+Oh, [G]come, all ye [D]faithful, [G]joyful and [D]triumphant!
+Oh, [Em]come ye, oh, [D]come ye to [A7]Bethle[D]hem.
+[G]Come and be[D7]hold [G]him, [D]born the King of angels;
 
 # Chorus
 Oh, [G]come, let us adore him;
-Oh, [G]come, let us adore him;
-Oh, [C]come, let us a[Am]dore him,
-[D]Christ, [G]the [Am]Lord. [G] [D7] [G]
+Oh, [G]come, let us a[D]dore him;
+Oh, [C]come, let us a[D]dore [C]him,
+[G]Christ [D]the [G]Lord.
 
 # Verse 2
-Sing, [G]choirs of [D7]angels, [G]sing in [C]exultation;
-Sing, [Em]all ye cit[A7]izens of [D]heav'n a[G]bove!
-[D]Glory to [G]God, [D]glory [G]in the [D]highest; [A] [D]
+Sing, [G]choirs of [D]angels, [G]sing in [D]exultation;
+Sing, [Em]all ye [D]citizens of [A7]heav'n a[D]bove!
+[G]Glory to [D7]God, [G]glory [D]in the highest;
 
 @Chorus
 
 # Verse 3
-Yea, [G]Lord, we [D7]greet thee, [G]born this [C]happy morning;
-[Em]Jesus, to [A7]thee be all [D]glory giv[G]en.
-[D]Son of the [G]Father, [D]now in [G]flesh ap[D]pearing; [A] [D]
+Yea, [G]Lord, we [D]greet thee, [G]born this happy [D]morning;
+[Em]Jesus, to [D]thee be all [A7]glory [D]giv'n.
+[G]Son of the [D7]Fa[G]ther, [D]now in flesh appearing;
 
 @Chorus
 `,
@@ -173,36 +173,36 @@ Yea, [G]Lord, we [D7]greet thee, [G]born this [C]happy morning;
           key: "F",
           time: "4/4",
           strum: "D – D U – U D U",
-          credit: "French carol · As in Hymns no. 203",
-          accuracy: { grade: "A", note: "Gloria hymn-harmony guitar map (Am verses; Bells/HymnKey-style)" },
+          credit: "French carol · English: James Chadwick · Hymns no. 203 wording",
+          accuracy: { grade: "A", note: "Bells-style F hymn chart (Am verses; Gloria F–Dm–Gm–C7–F–Bb–C)" },
           body: `
-> Three verses as in Hymns no. 203. Gloria chords follow the usual sung melisma.
+> Gloria (French carol) in F — Bells Christmas Music guitar map. Three verses as in Hymns no. 203.
 
 # Verse 1
-[F]Angels we have [Am]heard on [C]high
-[F]Sweetly singing [Am]o'er the [C7]plains,
-[F]And the mountains [Am]in re[C]ply
-[F]Echoing their [Am]joyous [C7]strains.
+[F]Angels [Am]we have [C]heard on [F]high
+[F]Sweetly [Am]singing [C7]o'er the [F]plains,
+[F]And the [Am]mountains [C]in re[F]ply
+[F]Echoing [Am]their [C7]joyous [F]strains.
 
 # Chorus
-[F]Glo - [Dm]o - [Gm]o - [C]o - [F]o - [Bb]o - [C]o - ria,
-[F]In ex[C]cel[F]sis [Bb]De - [C]o!
-[F]Glo - [Dm]o - [Gm]o - [C]o - [F]o - [Bb]o - [C]o - ria,
-[F]In ex[C]cel[F]sis [Bb]De - [C]o! [F]
+[F]Glo - [Dm]o - [Gm]o - [C7]o - [F]o - [Bb]o - [C]o - ria,
+[F]In [C]ex[F]cel[Gm]sis [F]De - [C]o!
+[F]Glo - [Dm]o - [Gm]o - [C7]o - [F]o - [Bb]o - [C]o - ria,
+[F]In [C]ex[F]cel[Gm]sis [F]De - [C]o! [F]
 
 # Verse 2
-[F]Shepherds, why this [Am]jubi[C]lee?
-[F]Why your joyous [Am]strains pro[C7]long?
-[F]What the gladsome [Am]tidings [C]be
-[F]Which inspire your [Am]heav'nly [C7]song?
+[F]Shepherds [Am]why this [C]jubi[F]lee?
+[F]Why your [Am]joyous [C7]strains pro[F]long?
+[F]What the [Am]gladsome [C]tidings [F]be
+[F]Which in[Am]spire your [C7]heav'nly [F]song?
 
 @Chorus
 
 # Verse 3
-[F]Come to Bethle[Am]hem and [C]see
-[F]Him whose birth the [Am]angels [C7]sing;
-[F]Come, adore on [Am]bended [C]knee
-[F]Christ the Lord, the [Am]newborn [C7]King.
+[F]Come to [Am]Bethle[C]hem and [F]see
+[F]Him whose [Am]birth the [C7]angels [F]sing;
+[F]Come, a[Am]dore on [C]bended [F]knee
+[F]Christ the [Am]Lord, the [C7]newborn [F]King.
 
 @Chorus
 `,
@@ -213,40 +213,40 @@ Yea, [G]Lord, we [D7]greet thee, [G]born this [C]happy morning;
           key: "G",
           time: "4/4",
           strum: "D – D U – U D U",
-          credit: "Anon., Laudis Corona, Boston, 1885 · As in Hymns no. 210",
-          accuracy: { grade: "B", note: "Hymnal lyrics; common I–V–IV guitar map (no official guitar sheet)" },
+          credit: "Anon., Laudis Corona, Boston, 1885 · Hymns no. 210 wording",
+          accuracy: { grade: "A", note: "Matt’s G chart (D7 pickups; line 3 → C–Am); same map all verses; LDS Hymns wording" },
           body: `
-> Lyrics follow Hymns no. 210.
+> Laudis Corona tune in G (Hymns no. 210). Chord hits per Matt’s correction.
 
 # Verse 1
-With [G]wond'ring awe the [D]wisemen saw
-The [G]star in heaven [C]springing,
-And [G]with delight, in [D]peaceful night,
+[D7]With [G]wond'ring awe [D7]the [G]wisemen saw
+The [C]star in heaven [G]springing,
+[D7]And [G]with delight, in [C]peaceful [Am]night,
 They [G]heard the [D]angels [G]singing:
 
 # Chorus
 [G]Hosanna, ho[C]sanna, ho[G]sanna [D]to his [G]name!
 
 # Verse 2
-By [G]light of star they [D]traveled far
-To [G]seek the lowly [C]manger,
-A [G]humble bed wherein was [D]laid
+[D7]By [G]light of star [D7]they [G]traveled far
+To [C]seek the lowly [G]manger,
+[D7]A [G]humble bed wherein [C]was [Am]laid
 The [G]wondrous [D]little [G]Stranger.
 
 @Chorus
 
 # Verse 3
-And [G]still is found, the [D]world around,
-The [G]old and hallowed [C]story,
-And [G]still is sung in [D]ev'ry tongue
+[D7]And [G]still is found, [D7]the [G]world around,
+The [C]old and hallowed [G]story,
+[D7]And [G]still is sung in [C]ev'ry [Am]tongue
 The [G]angels' [D]song of [G]glory:
 
 @Chorus
 
 # Verse 4
-The [G]heav'nly star its [D]rays afar
-On [G]ev'ry land is [C]throwing,
-And [G]shall not cease till [D]holy peace
+[D7]The [G]heav'nly star [D7]its [G]rays afar
+On [C]ev'ry land is [G]throwing,
+[D7]And [G]shall not cease till [C]holy [Am]peace
 In [G]all the [D]earth is [G]growing.
 
 @Chorus
@@ -259,39 +259,39 @@ In [G]all the [D]earth is [G]growing.
           time: "4/4",
           strum: "D – D U (steady)",
           credit: "Words: Henry Wadsworth Longfellow, 1864 · Music: John Baptiste Calkin (WALTHAM), 1872 · As in Hymns no. 214",
-          accuracy: { grade: "A", note: "WALTHAM hymn-harmony guitar map in C (HymnKey-derived, dims simplified)" },
+          accuracy: { grade: "A", note: "Matt’s WALTHAM hits in C (line 3 F–C–E–Am; refrain C–G7–C); Hymns no. 214 wording" },
           body: `
-> Follows the Calkin hymn tune used in Hymns no. 214 (not the later Johnny Marks setting).
+> Follows the Calkin hymn tune used in Hymns no. 214 (not the later Johnny Marks setting). Chord hits per Matt’s correction.
 
 # Verse 1
 [C]I heard the bells on [G7]Christmas day
 Their [C]old fa[Am]miliar [Dm]carols [G7]play,
-And [C]wild and [F]sweet the [E]words re[Am]peat
-Of [F]peace on [C]earth, good [G7]will to [C]men.
+And [F]wild and [C]sweet the [E]words re[Am]peat
+Of [C]peace on earth, good [G7]will to [C]men.
 
 # Verse 2
 I [C]thought how, as the [G7]day had come,
 The [C]belfries [Am]of all [Dm]Christen[G7]dom
-Had [C]rolled a[F]long the [E]unbroken [Am]song
-Of [F]peace on [C]earth, good [G7]will to [C]men.
+Had [F]rolled a[C]long the [E]unbroken [Am]song
+Of [C]peace on earth, good [G7]will to [C]men.
 
 # Verse 3
 And [C]in despair I [G7]bowed my head:
 “There [C]is no [Am]peace on [Dm]earth,” I [G7]said,
-“For [C]hate is [F]strong, and [E]mocks the [Am]song
-Of [F]peace on [C]earth, good [G7]will to [C]men.”
+“For [F]hate is [C]strong, and [E]mocks the [Am]song
+Of [C]peace on earth, good [G7]will to [C]men.”
 
 # Verse 4
 Then [C]pealed the bells more [G7]loud and deep:
 “God [C]is not [Am]dead, nor [Dm]doth He [G7]sleep;
-The [C]wrong shall [F]fail, the [E]right pre[Am]vail,
-With [F]peace on [C]earth, good [G7]will to [C]men.”
+The [F]wrong shall [C]fail, the [E]right pre[Am]vail,
+With [C]peace on earth, good [G7]will to [C]men.”
 
 # Verse 5
 Till, [C]ringing, singing [G7]on its way,
 The [C]world re[Am]volved from [Dm]night to [G7]day,
-A [C]voice, a [F]chime, a [E]chant sub[Am]lime,
-Of [F]peace on [C]earth, good [G7]will to [C]men.
+A [F]voice, a [C]chime, a [E]chant sub[Am]lime,
+Of [C]peace on earth, good [G7]will to [C]men.
 `,
         },
         {
@@ -301,9 +301,9 @@ Of [F]peace on [C]earth, good [G7]will to [C]men.
           time: "12/8",
           strum: "Slow arpeggios or D – – D U – (two per bar)",
           credit: "Words: Placide Cappeau, 1847 · Music: Adolphe Adam · English: John Sullivan Dwight, 1855",
-          accuracy: { grade: "A", note: "Standard Dwight/Adam guitar chart in C (Jamwise / Lauren Bateman)" },
+          accuracy: { grade: "A", note: "Matt’s Dwight/Adam hits in C; closing cadence C–G7–C–F / G7–C–F–C–G7–C on all verses" },
           body: `
-> The high note on "O night divine" is a big reach in C. Use Transpose if it's too high for the group.
+> The high note on "O night divine" is a big reach in C. Use Transpose if it's too high for the group. Chord hits per Matt’s correction.
 
 # Verse 1
 O [C]holy night! The [F]stars are brightly [C]shining,
@@ -313,8 +313,8 @@ Till He ap[Em]peared and the [B7]soul felt its [Em]worth.
 A [G7]thrill of hope, the [C]weary world rejoices,
 For [G7]yonder breaks a [C]new and glorious morn.
 [Am]Fall on your [Em]knees! O [Dm]hear the angel [Am]voices!
-O [C]night di[G7]vine, O [C]night [F]when Christ was [C]born;
-O [G7]night di[C]vine, O [F]night, O [C]night di[G7]vine! [C]
+O [C]ni[G7]ght di[C]vine[F], O [C]night [G7]when Christ was [C]born;
+O [G7]night di[C]vine[F], O [C]night[G7], O night di[C]vine!
 
 # Verse 2
 [C]Led by the light of [F]faith serenely [C]beaming,
@@ -324,8 +324,8 @@ Here came the [Em]wise men from [B7]Orient [Em]land.
 The [G7]King of kings lay [C]thus in lowly manger,
 In [G7]all our trials [C]born to be our friend.
 [Am]He knows our [Em]need, to our [Dm]weakness is no [Am]stranger;
-Be[C]hold [G7]your King! Be[C]fore Him [F]lowly [C]bend!
-Be[G7]hold your [C]King! Be[F]fore Him [C]low[G7]ly [C]bend!
+Be[C]ho[G7]ld your [C]King[F]! Be[C]fore Him [G7]lowly [C]bend!
+Be[G7]hold your [C]King[F]! Be[C]fore[G7] Him, lowly [C]bend!
 
 # Verse 3
 [C]Truly He taught us to [F]love one an[C]other;
@@ -335,8 +335,8 @@ And in His [Em]name all op[B7]pression shall [Em]cease.
 Sweet [G7]hymns of joy in [C]grateful chorus raise we,
 Let [G7]all within us [C]praise His holy name.
 [Am]Christ is the [Em]Lord! O [Dm]praise His name for[Am]ever!
-His [C]pow'r and [G7]glory [C]ever[F]more pro[C]claim!
-His [G7]pow'r and [C]glory [F]ever[C]more [G7]pro[C]claim!
+His [C]pow'[G7]r and [C]glory[F], [C]ever [G7]more pro[C]claim!
+His [G7]pow'r and [C]glory[F], [C]ever[G7]more, pro[C]claim!
 `,
         },
         {
