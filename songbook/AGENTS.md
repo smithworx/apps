@@ -35,7 +35,7 @@ Ordering below matches `songs.js` (section order, then song order).
 | 12 | `hark-the-herald-angels-sing` | Hark! The Herald Angels Sing | pending |
 | 13 | `god-rest-you-merry-gentlemen` | God Rest You Merry, Gentlemen | pending |
 | 14 | `the-first-noel` | The First Noel | pending |
-| 15 | `go-tell-it-on-the-mountain` | Go Tell It on the Mountain | pending |
+| 15 | `go-tell-it-on-the-mountain` | Go Tell It on the Mountain | **certified** |
 
 ### Festive Family Favorites
 

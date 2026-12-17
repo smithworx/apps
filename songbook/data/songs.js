@@ -562,37 +562,37 @@ And [F]so it con[C]tinued [G7]both day and [C]night.
           time: "4/4",
           strum: "D – D U – U D U (spirited)",
           credit: "African American spiritual; vv. John W. Work II · As in Hymns—For Home and Church no. 1208",
-          accuracy: { grade: "A", note: "Matches HH&C / Work guitar harmony in F (capo 3 = D shapes)" },
+          accuracy: { grade: "A", note: "Work/Brad F hymnal map; verses Bb on penultimate foot then F; ends Gm–C7; HH&C wording" },
           body: `
-> Concert key F as in Hymns—For Home and Church no. 1208 (guitar capo sheet is capo 3 / D shapes).
+> Concert key F as in Hymns—For Home and Church no. 1208. Capo 3 with D shapes for the same pitch (chorus C = A shape). Verse hits follow Work / Brad Warden F harmony.
 
 # Chorus
 [F]Go, tell it on the [Bb]moun[F]tain,
-[C7]Over the hills and [F]ev'rywhere;
+[C]Over the hills and [F]ev'rywhere;
 [F]Go, tell it on the [Bb]moun[F]tain
-That [Dm]Jesus Christ is [C7]born. [F]
+That [C]Jesus Christ [C7]is [F]born.
 
 # Verse 1
-While [F]shepherds kept their [Bb]watching
-[C7]O'er silent flocks by [F]night,
-Be[F]hold, throughout the [Bb]heavens
-There [Dm]shone a holy [C7]light.
+[F]While shepherds kept [Bb]their [F]watching
+[C]O'er silent flocks by [F]night,
+[F]Behold, throughout [Bb]the [F]heavens
+There [Gm]shone a holy [C7]light.
 
 @Chorus
 
 # Verse 2
-The [F]shepherds feared and [Bb]trembled
-[C7]When lo! above the [F]earth
-Rang [F]out the angel [Bb]chorus
-That [Dm]hailed our Savior's [C7]birth.
+[F]The shepherds feared [Bb]and [F]trembled
+[C]When lo! above the [F]earth
+[F]Rang out the [Bb]angel [F]chorus
+That [Gm]hailed our Savior's [C7]birth.
 
 @Chorus
 
 # Verse 3
-Down [F]in a lowly [Bb]manger
-The [C7]humble Christ was [F]born,
-And [F]God sent us sal[Bb]vation
-That [Dm]blessed Christmas [C7]morn.
+[F]Down in a [Bb]lowly [F]manger
+The [C]humble Christ was [F]born,
+[F]And God sent [Bb]us [F]salvation
+That [Gm]blessed Christmas [C7]morn.
 
 @Chorus
 `,
