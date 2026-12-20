@@ -32,7 +32,7 @@
         radial-gradient(ellipse 50% 30% at 20% 90%, rgba(212, 168, 83, 0.06) 0%, transparent 40%);
       --value-bg: linear-gradient(180deg, #faf8f5 0%, #a8a8a8 100%);
       --value-filter: none;
-      --value-size: clamp(2.6rem, 12vw, 5rem);
+      --value-size: clamp(2.6rem, 12vw, 9rem);
       --value-weight: 400;
       --display-font: 'Bebas Neue', sans-serif;
       --body-font: 'Space Grotesk', sans-serif;
@@ -61,7 +61,7 @@
         linear-gradient(180deg, #0b0220 0%, #1a0538 100%);
       --value-bg: linear-gradient(180deg, #ffffff 0%, #7df9ff 45%, #ff5de0 100%);
       --value-filter: drop-shadow(0 0 6px rgba(53, 242, 255, 0.7)) drop-shadow(0 0 18px rgba(255, 43, 214, 0.55));
-      --value-size: clamp(2rem, 9.5vw, 3.9rem);
+      --value-size: clamp(2rem, 9.5vw, 7rem);
       --value-weight: 800;
       --display-font: 'Orbitron', sans-serif;
       --radius: 18px;
@@ -88,7 +88,7 @@
       --radius-sm: 4px;
       --ambient: radial-gradient(circle at 1px 1px, rgba(21, 19, 15, 0.1) 1px, transparent 0) 0 0 / 22px 22px;
       --value-bg: linear-gradient(#15130f, #15130f);
-      --value-size: clamp(2.8rem, 12.5vw, 5.4rem);
+      --value-size: clamp(2.8rem, 12.5vw, 9.5rem);
       --display-font: 'DM Serif Display', serif;
       --colon-opacity: 1;
     }
@@ -112,7 +112,7 @@
       --ambient: radial-gradient(ellipse 90% 70% at 50% 40%, rgba(51, 255, 102, 0.07) 0%, transparent 70%);
       --value-bg: linear-gradient(#33ff66, #33ff66);
       --value-filter: drop-shadow(0 0 8px rgba(51, 255, 102, 0.6));
-      --value-size: clamp(3.4rem, 15vw, 6.4rem);
+      --value-size: clamp(3.4rem, 15vw, 11rem);
       --display-font: 'VT323', monospace;
       --body-font: 'IBM Plex Mono', monospace;
       --canvas-opacity: 0.45;
@@ -140,7 +140,7 @@
       --value-filter: drop-shadow(0 4px 18px rgba(124, 240, 224, 0.35));
       --value-weight: 300;
       --display-font: 'Space Grotesk', sans-serif;
-      --value-size: clamp(2.6rem, 11vw, 4.6rem);
+      --value-size: clamp(2.6rem, 11vw, 8.5rem);
       --colon-opacity: 0.5;
     }
 
@@ -206,11 +206,11 @@
       align-items: center;
       justify-content: center;
       gap: 1.25rem;
-      padding: 2rem 1rem;
+      padding: clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 3vw, 2.5rem);
     }
 
     .card {
-      width: min(640px, 100%);
+      width: min(1180px, 100%);
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -231,13 +231,13 @@
       pointer-events: none;
     }
 
-    .timer-card { padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 5vw, 3rem); }
+    .timer-card { padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1rem, 5vw, 4rem); }
 
     /* Header */
-    .event-title { text-align: center; margin-bottom: 2rem; }
+    .event-title { text-align: center; margin-bottom: clamp(1.5rem, 4vw, 3.5rem); }
 
     .event-name {
-      font-size: clamp(1.1rem, 4vw, 1.5rem);
+      font-size: clamp(1.1rem, 3.4vw, 2.4rem);
       font-weight: 600;
       letter-spacing: 0.1em;
       color: var(--accent);
@@ -248,7 +248,7 @@
 
     .event-name.placeholder { opacity: 0.45; }
 
-    .target-date { font-size: 0.85rem; color: var(--muted); }
+    .target-date { font-size: clamp(0.85rem, 1.5vw, 1.2rem); color: var(--muted); }
 
     /* Timer */
     .timer-display {
@@ -257,6 +257,12 @@
       gap: 0.25rem;
       align-items: start;
     }
+
+    .timer-display.no-seconds { grid-template-columns: repeat(3, 1fr); }
+    .timer-display.no-seconds #secondsUnit { display: none; }
+
+    .check { display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1.1rem; user-select: none; }
+    .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); cursor: pointer; }
 
     .timer-unit {
       display: flex;
@@ -298,7 +304,7 @@
     }
 
     .timer-label {
-      font-size: 0.7rem;
+      font-size: clamp(0.7rem, 1.2vw, 1.05rem);
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--muted);
@@ -306,7 +312,7 @@
     }
 
     /* Progress */
-    .progress-wrap { margin-top: 2rem; }
+    .progress-wrap { margin-top: clamp(1.5rem, 4vw, 3rem); }
 
     .progress-container {
       width: 100%;
@@ -353,7 +359,7 @@
     .complete-message p { color: var(--muted); margin-top: 0.25rem; }
 
     /* Controls panel */
-    .panel { padding: 1.5rem; }
+    .panel { padding: clamp(1.25rem, 3vw, 2rem); }
 
     .panel-title {
       font-size: 0.75rem;
@@ -695,7 +701,7 @@
               <span class="timer-value font-display" id="minutes">00</span>
               <span class="timer-label">Minutes</span>
             </div>
-            <div class="timer-unit">
+            <div class="timer-unit" id="secondsUnit">
               <span class="timer-value font-display" id="seconds">00</span>
               <span class="timer-label">Seconds</span>
             </div>
@@ -759,6 +765,10 @@
             <legend>Look</legend>
             <div class="theme-grid" id="themeGrid"></div>
           </fieldset>
+          <label class="check">
+            <input type="checkbox" id="hideSecondsInput">
+            <span>Hide seconds</span>
+          </label>
           <div class="field-row">
             <div class="field">
               <label for="startInput">Start of period (optional)</label>
@@ -795,7 +805,7 @@
         eventName: $('eventName'), targetDate: $('targetDateDisplay'),
         timerDisplay: $('timerDisplay'), complete: $('completeMessage'), completeSub: $('completeSub'),
         progressBar: $('progressBar'), progressTrack: $('progressTrack'), progressCaption: $('progressCaption'), progressWrap: $('progressWrap'),
-        startInput: $('startInput'), startError: $('startError'), clearStartBtn: $('clearStartBtn'), advanced: $('advanced'),
+        startInput: $('startInput'), hideSecondsInput: $('hideSecondsInput'), timerGrid: document.querySelector('.timer-display'), startError: $('startError'), clearStartBtn: $('clearStartBtn'), advanced: $('advanced'),
         srTime: $('srTime'),
         editor: $('editor'), nameInput: $('eventNameInput'), dateInput: $('dateInput'), dateError: $('dateError'),
         copyBtn: $('copyBtn'), shareBtn: $('shareBtn'), calBtn: $('calBtn'), doneBtn: $('doneBtn'),
@@ -814,6 +824,7 @@
         editing: true,
         last: {},
         theme: 'gold',
+        hideSeconds: false,
       };
 
       /* ---------- Themes ---------- */
@@ -887,7 +898,7 @@
         const url = new URL(location.href);
         url.search = '';
         url.hash = '';
-        url.searchParams.set('d', encode({ t: state.target.getTime(), n: state.name, ...(state.start ? { s: state.start.getTime() } : {}), ...(state.theme !== 'gold' ? { th: state.theme } : {}) }));
+        url.searchParams.set('d', encode({ t: state.target.getTime(), n: state.name, ...(state.start ? { s: state.start.getTime() } : {}), ...(state.theme !== 'gold' ? { th: state.theme } : {}), ...(state.hideSeconds ? { hs: 1 } : {}) }));
         return url.toString();
       }
 
@@ -1033,7 +1044,7 @@
         const srText = `${d} days, ${h} hours, ${m} minutes remaining`;
         if (state.last.sr !== srText) { el.srTime.textContent = srText; state.last.sr = srText; }
 
-        document.title = `${d}d ${pad(h)}:${pad(m)}:${pad(sec)} · ${state.name.trim() || baseTitle}`;
+        document.title = `${d}d ${pad(h)}:${pad(m)}${state.hideSeconds ? '' : ':' + pad(sec)} · ${state.name.trim() || baseTitle}`;
       }
 
       /* ---------- Editor logic ---------- */
@@ -1101,12 +1112,19 @@
         setTargetFromInput();
       }
 
+      function applyHideSeconds(hide, { sync = false } = {}) {
+        state.hideSeconds = hide;
+        el.hideSecondsInput.checked = hide;
+        el.timerGrid.classList.toggle('no-seconds', hide);
+        if (sync) { syncUrl(); tick(); }
+      }
+
       function enterEditor() {
         state.editing = true;
         el.nameInput.value = state.name;
         if (state.target) el.dateInput.value = toLocalInputValue(state.target);
         el.startInput.value = state.start ? toLocalInputValue(state.start) : '';
-        el.advanced.open = Boolean(state.start) || state.theme !== 'gold';
+        el.advanced.open = Boolean(state.start) || state.theme !== 'gold' || state.hideSeconds;
         renderMode();
         el.nameInput.focus({ preventScroll: false });
       }
@@ -1125,6 +1143,7 @@
       });
       el.dateInput.addEventListener('input', () => setTargetFromInput());
       el.dateInput.addEventListener('change', () => setTargetFromInput());
+      el.hideSecondsInput.addEventListener('change', () => applyHideSeconds(el.hideSecondsInput.checked, { sync: true }));
       el.startInput.addEventListener('input', () => { readStart(); syncUrl(); tick(); });
       el.clearStartBtn.addEventListener('click', () => {
         el.startInput.value = '';
@@ -1168,6 +1187,7 @@
         if (state.name === 'Countdown') state.name = '';
         state.start = Number.isFinite(data.s) ? new Date(data.s) : null;
         state.theme = THEMES[data.th] ? data.th : 'gold';
+        state.hideSeconds = data.hs === 1 || data.hs === true;
         state.editing = false;
         el.nameInput.value = state.name;
         el.dateInput.value = toLocalInputValue(state.target);
@@ -1188,7 +1208,8 @@
 
       renderThemePicker();
       applyTheme(state.theme);
-      if (state.theme !== 'gold') el.advanced.open = true;
+      applyHideSeconds(state.hideSeconds);
+      if (state.theme !== 'gold' || state.hideSeconds) el.advanced.open = true;
 
       document.title = baseTitle;
       renderMode();
