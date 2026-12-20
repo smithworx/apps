@@ -11,6 +11,7 @@ This repository contains lightweight apps, each in its own folder.
 
 - `countdown`: shareable countdown timer with live editing, quick picks, themes, optional progress bar, and calendar export
 - `feud`: family survey game (TV board, host panel, printable answers)
+- `fuse`: Short Fuse, a hot-potato party game for any size group (one device is the bomb; twist cards, dares, no server)
 - `hunch`: Wits & Wagers-style family game (TV board, phones as controllers, printable mat and sheets)
 - `metronome`: practice metronome with accents, subdivisions, tap tempo, speed trainer, silent bars, and session timer
 - `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)

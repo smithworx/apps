@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0f1e" />
+    <meta name="description" content="Short Fuse: a hot-potato party game for any size family. Name something, pass the bomb, and don't be holding it when it blows." />
+    <meta property="og:title" content="Short Fuse" />
+    <meta property="og:description" content="A hot-potato party game for any size group. One device is the bomb. Pass it before it blows." />
+    <title>Short Fuse</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A3%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=1" />
+  </head>
+  <body data-screen="setup" data-face="calm" style="--heat: 0">
+    <!-- Shared gradients for every bomb drawing -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="sf-body" cx="34%" cy="28%" r="80%">
+          <stop offset="0" stop-color="#6b7590" />
+          <stop offset="0.42" stop-color="#2a3042" />
+          <stop offset="1" stop-color="#0a0c14" />
+        </radialGradient>
+        <radialGradient id="sf-heat" cx="50%" cy="55%" r="60%">
+          <stop offset="0" stop-color="#ff6a1a" stop-opacity="0.95" />
+          <stop offset="1" stop-color="#ff2e2e" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <div class="bg" aria-hidden="true"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <main id="app">
+      <!-- ============ SETUP ============ -->
+      <section id="s-setup" class="screen setup" aria-label="Game setup">
+        <header class="hero">
+          <div class="bomb-wrap small" data-bomb></div>
+          <h1 class="logo">Short<br />Fuse</h1>
+          <p class="tag">Name something. Pass the bomb.<br />Don't be holding it when it blows.</p>
+        </header>
+
+        <details class="how">
+          <summary>How to play</summary>
+          <ol>
+            <li><b>Sit in a circle.</b> This device is the bomb. Hand it from person to person.</li>
+            <li>When it lands in your hands, read the prompt and <b>say something that fits</b>, out loud and fast. Then tap <b>PASS</b> and hand it on.</li>
+            <li><b>The group is the judge.</b> A repeat or a miss? Yell <b>NOPE!</b> and tap it. The fuse gets shorter and you try again.</li>
+            <li>The fuse length is a <b>secret</b>. Whoever is holding it when it blows takes the hit.</li>
+            <li><b>Twist cards</b> reverse the circle, skip people, or make you answer in a silly voice.</li>
+          </ol>
+          <p class="note">Works for 2 to 40 people. For a big group, put it on a tablet and pass it across the room.</p>
+        </details>
+
+        <div class="card">
+          <h2>Who's playing? <span class="badge" id="player-count">0</span></h2>
+          <form id="add-form" class="add" autocomplete="off">
+            <input id="add-name" type="text" maxlength="18" placeholder="Add a name" enterkeyhint="done" aria-label="Player name" />
+            <button type="submit" class="btn-small">Add</button>
+          </form>
+          <div id="chips" class="chips" aria-live="polite"></div>
+          <div class="quick">
+            <span>Skip the names:</span>
+            <button type="button" data-n="4">4</button>
+            <button type="button" data-n="6">6</button>
+            <button type="button" data-n="8">8</button>
+            <button type="button" data-n="12">12</button>
+            <button type="button" data-n="20">20</button>
+          </div>
+          <div class="row-actions">
+            <button type="button" id="shuffle-seats" class="link">🔀 Shuffle seats</button>
+            <button type="button" id="clear-players" class="link">Clear all</button>
+          </div>
+          <p class="hint">The bomb travels in the order listed, so add names in the order you're sitting.</p>
+        </div>
+
+        <div class="card">
+          <h2>The game</h2>
+          <div class="seg" id="seg-mode" role="group" aria-label="Game mode">
+            <button type="button" data-v="last">Last one standing</button>
+            <button type="button" data-v="party">Party rounds</button>
+          </div>
+          <p class="desc" id="mode-desc"></p>
+          <div class="stepper-row">
+            <span id="step-label">Lives each</span>
+            <div class="stepper">
+              <button type="button" id="step-down" aria-label="Fewer">−</button>
+              <output id="step-val">3</output>
+              <button type="button" id="step-up" aria-label="More">+</button>
+            </div>
+          </div>
+          <p class="estimate" id="estimate"></p>
+        </div>
+
+        <div class="card">
+          <h2>The fuse</h2>
+          <div class="seg three" id="seg-fuse" role="group" aria-label="Fuse length">
+            <button type="button" data-v="short">Short</button>
+            <button type="button" data-v="medium">Medium</button>
+            <button type="button" data-v="long">Long</button>
+          </div>
+          <div class="seg" id="seg-tense" role="group" aria-label="Ticking style">
+            <button type="button" data-v="tense">Tense ticking</button>
+            <button type="button" data-v="sneaky">Sneaky ticking</button>
+          </div>
+          <p class="desc" id="fuse-desc"></p>
+        </div>
+
+        <div class="card">
+          <h2>Spice</h2>
+          <label class="switch"><input type="checkbox" id="opt-twists" /><span class="track"></span><span class="sw-text"><b>Twist cards</b><small>Reverse, skip, wild pass, overheat, silly voices</small></span></label>
+          <label class="switch"><input type="checkbox" id="opt-dares" /><span class="track"></span><span class="sw-text"><b>Dares</b><small>A silly (family-friendly) dare after every boom</small></span></label>
+          <label class="switch"><input type="checkbox" id="opt-sound" /><span class="track"></span><span class="sw-text"><b>Sound</b><small>Ticking, booms, and buzzers</small></span></label>
+        </div>
+
+        <div class="card">
+          <h2>Prompt packs <button type="button" id="packs-all" class="link inline">all</button><button type="button" id="packs-none" class="link inline">none</button></h2>
+          <div id="packs" class="packs"></div>
+        </div>
+
+        <div class="start-bar">
+          <button type="button" id="start" class="btn-big">🔥 Light the fuse</button>
+        </div>
+      </section>
+
+      <!-- ============ READY ============ -->
+      <section id="s-ready" class="screen center" aria-label="Get ready">
+        <div class="eyebrow" id="ready-round">Round 1</div>
+        <div class="bomb-wrap" data-bomb></div>
+        <p class="lead">The bomb starts with</p>
+        <div class="bigname" id="ready-name"></div>
+        <div id="ready-pills" class="pills wrap"></div>
+        <button type="button" id="light" class="btn-big">🔥 Light the fuse</button>
+        <button type="button" id="ready-quit" class="link">End game</button>
+      </section>
+
+      <!-- ============ PLAY ============ -->
+      <section id="s-play" class="screen play" data-twist="" aria-label="Game">
+        <div class="topbar">
+          <button type="button" id="pause" class="icon-btn" aria-label="Pause">⏸</button>
+          <div class="meta" id="play-meta"></div>
+          <button type="button" id="mute" class="icon-btn" aria-label="Sound">🔊</button>
+        </div>
+        <div id="strip" class="pills strip" aria-hidden="true"></div>
+        <div class="stage">
+          <div class="holder">
+            <span class="holding">Holding the bomb</span>
+            <div class="bigname" id="holder-name"></div>
+          </div>
+          <div class="bomb-wrap" id="play-bomb" data-bomb></div>
+          <div class="prompt" id="prompt">
+            <div class="twist" id="twist" hidden></div>
+            <div class="eyebrow">Name…</div>
+            <div class="prompt-text" id="prompt-text"></div>
+            <div class="prompt-pack" id="prompt-pack"></div>
+            <div class="stamp" id="stamp" aria-hidden="true">NOPE!</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="nope" class="btn-nope"><span>✋</span>Nope!</button>
+          <button type="button" id="pass" class="btn-pass"><span class="lbl">PASS</span><span class="to" id="pass-to"></span></button>
+        </div>
+      </section>
+
+      <!-- ============ BOOM ============ -->
+      <section id="s-boom" class="screen center boom" aria-label="Boom">
+        <div class="burst" aria-hidden="true">💥</div>
+        <h1 class="boom-title">BOOM!</h1>
+        <div class="bigname" id="boom-who"></div>
+        <div class="hearts" id="boom-hearts" aria-hidden="true"></div>
+        <p class="lead" id="boom-sub"></p>
+        <div class="dare" id="dare" hidden>
+          <div class="eyebrow">🎯 Dare</div>
+          <p id="dare-text"></p>
+          <button type="button" id="dare-new" class="link">Different dare</button>
+        </div>
+        <button type="button" id="boom-next" class="btn-big">Next round</button>
+      </section>
+
+      <!-- ============ RESULTS ============ -->
+      <section id="s-over" class="screen center over" aria-label="Results">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <div class="eyebrow" id="win-label">Winner</div>
+        <div class="bigname win" id="win-name"></div>
+        <p class="lead" id="win-sub"></p>
+        <ol id="board" class="board"></ol>
+        <div id="stats" class="stats"></div>
+        <button type="button" id="again" class="btn-big">Play again</button>
+        <button type="button" id="to-setup" class="link">Change setup</button>
+      </section>
+    </main>
+
+    <!-- Overlays -->
+    <div class="overlay" id="paused" hidden>
+      <div class="sheet">
+        <h2>⏸ Paused</h2>
+        <p>The fuse is on hold.</p>
+        <button type="button" id="resume" class="btn-big">Resume</button>
+        <button type="button" id="quit" class="link">End game</button>
+      </div>
+    </div>
+    <div class="overlay" id="wild" hidden>
+      <div class="sheet">
+        <h2>🎯 Hand it to…</h2>
+        <p>The fuse is still burning!</p>
+        <div id="wild-grid" class="wild-grid"></div>
+      </div>
+    </div>
+    <div class="overlay count" id="countdown" hidden><div id="count-n">3</div></div>
+
+    <script src="js/logic.js?v=1"></script>
+    <script src="data/prompts.js?v=1"></script>
+    <script src="js/audio.js?v=1"></script>
+    <script src="js/fx.js?v=1"></script>
+    <script src="js/app.js?v=1"></script>
+  </body>
+</html>
