@@ -1,5 +1,5 @@
 # Moved
 
-This app was renamed to **Sharkboard**.
+This app was renamed to **Scoreboard**.
 
 - https://apps.smithworx.com/sharkboard/

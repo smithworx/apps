@@ -1,4 +1,4 @@
-# Sharkboard
+# Scoreboard
 
 Scoreboard-first ref console for kids arena games (Nerf parties and beyond), with a synced player display.
 

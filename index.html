@@ -160,6 +160,12 @@
       }
 
       .card {
+        --mx: 50%;
+        --my: 50%;
+        --rx: 0deg;
+        --ry: 0deg;
+        position: relative;
+        overflow: hidden;
         display: block;
         text-decoration: none;
         color: inherit;
@@ -173,21 +179,104 @@
         box-shadow:
           0 12px 30px rgba(2, 6, 23, 0.45),
           inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        transform: translateY(14px);
-        opacity: 0;
-        animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-        animation-delay: 280ms;
-        transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+        transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
+        will-change: transform;
+        animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        animation-delay: calc(240ms + var(--i, 0) * 70ms);
+        transition:
+          transform 140ms ease-out,
+          opacity 180ms ease,
+          filter 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease;
       }
 
-      .card:hover,
+      /* Cursor-following spotlight */
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background:
+          radial-gradient(
+            220px circle at var(--mx) var(--my),
+            rgba(52, 211, 153, 0.28),
+            transparent 70%
+          );
+        transition: opacity 180ms ease;
+      }
+
+      /* One-time light sweep on hover */
+      .card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -60%;
+        width: 40%;
+        pointer-events: none;
+        background: linear-gradient(
+          100deg,
+          transparent,
+          rgba(255, 255, 255, 0.16),
+          transparent
+        );
+        transform: skewX(-18deg);
+        opacity: 0;
+      }
+
+      .card > * {
+        position: relative;
+      }
+
+      .card.hot,
       .card:focus-visible {
-        transform: translateY(-3px) scale(1.01);
-        border-color: #059669;
+        transform: perspective(800px) translateY(-4px) scale(1.02) rotateX(var(--rx)) rotateY(var(--ry));
+        border-color: #34d399;
         box-shadow:
-          0 18px 38px rgba(2, 6, 23, 0.6),
-          0 0 0 1px #059669;
+          0 20px 40px rgba(2, 6, 23, 0.6),
+          0 0 0 1px #34d399,
+          0 0 28px rgba(16, 185, 129, 0.25);
         outline: none;
+      }
+
+      .card.hot::before,
+      .card:focus-visible::before {
+        opacity: 1;
+      }
+
+      .card.hot::after,
+      .card:focus-visible::after {
+        animation: sweep 650ms ease-out;
+      }
+
+      .card:active {
+        transform: perspective(800px) scale(0.98);
+        transition-duration: 80ms;
+      }
+
+      /* Dim the rest while one is highlighted */
+      .grid:has(.card.hot, .card:focus-visible) .card:not(.hot, :focus-visible) {
+        opacity: 0.55;
+        filter: saturate(0.7);
+      }
+
+      /* Launch: quick zoom + fade before navigating */
+      .card.launching {
+        z-index: 2;
+        transform: perspective(800px) scale(1.06);
+        border-color: #6ee7b7;
+        box-shadow:
+          0 0 0 2px #6ee7b7,
+          0 0 60px rgba(52, 211, 153, 0.55);
+        transition-duration: 220ms;
+      }
+
+      .grid.launching-grid .card:not(.launching) {
+        opacity: 0;
+        transform: scale(0.94);
+        transition: opacity 200ms ease, transform 200ms ease;
       }
 
       .card h2 {
@@ -195,6 +284,24 @@
         font-family: "Roboto", sans-serif;
         font-size: 1.35rem;
         letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      /* Arrow slides in on hover */
+      .card h2::after {
+        content: "\2192";
+        color: #6ee7b7;
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      .card.hot h2::after,
+      .card:focus-visible h2::after {
+        opacity: 1;
+        transform: translateX(0);
       }
 
       .card p {
@@ -224,6 +331,44 @@
         color: #bbf7d0;
         background: rgba(16, 185, 129, 0.38);
         border: 1px solid rgba(16, 185, 129, 0.45);
+      }
+
+      .pill::before {
+        content: "";
+        width: 0.42rem;
+        height: 0.42rem;
+        margin-right: 0.4rem;
+        border-radius: 50%;
+        background: #6ee7b7;
+        animation: pulse 2.4s ease-out infinite;
+      }
+
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0.6); }
+        70%, 100% { box-shadow: 0 0 0 6px rgba(110, 231, 183, 0); }
+      }
+
+      @keyframes sweep {
+        0% { left: -60%; opacity: 1; }
+        100% { left: 130%; opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card,
+        .card::before,
+        .card h2::after {
+          transition: none;
+        }
+        .card,
+        .pill::before,
+        .card.hot::after,
+        .card:focus-visible::after {
+          animation: none;
+        }
+        .card.hot,
+        .card:focus-visible {
+          transform: none;
+        }
       }
 
       @keyframes rise {
@@ -273,31 +418,31 @@
       </div>
 
       <section class="grid" aria-label="App list">
-        <a class="card" href="./songbook/">
+        <a class="card" style="--i: 0" href="./songbook/">
           <span class="pill">Available</span>
           <h2>Christmas Songbook</h2>
-          <p>Lyrics and chords, with optional guitar, ukulele, banjo, or mandolin finger charts.</p>
+          <p>Lyrics and chords, with optional finger charts for popular string instruments.</p>
           <time class="released" datetime="2026-12-12">Released Dec 12, 2026</time>
         </a>
-        <a class="card" href="./tuner/">
+        <a class="card" style="--i: 1" href="./tuner/">
           <span class="pill">Available</span>
           <h2>Tuner</h2>
-          <p>Mic-based tuner for guitar, banjo, and ukulele.</p>
+          <p>Mic-based tuner for string instruments.</p>
           <time class="released" datetime="2026-12-05">Released Dec 5, 2026</time>
         </a>
-        <a class="card" href="./sharkboard/">
+        <a class="card" style="--i: 2" href="./sharkboard/">
           <span class="pill">Available</span>
-          <h2>Sharkboard</h2>
+          <h2>Scoreboard</h2>
           <p>Big scoreboard, game presets, and a synced player display.</p>
           <time class="released" datetime="2026-12-05">Released Dec 5, 2026</time>
         </a>
-        <a class="card" href="./feud/">
+        <a class="card" style="--i: 3" href="./feud/">
           <span class="pill">Available</span>
           <h2>Feud!</h2>
           <p>Family survey game with a TV board, host panel, and printable answers.</p>
           <time class="released" datetime="2026-11-26">Released Nov 26, 2026</time>
         </a>
-        <a class="card" href="./countdown/">
+        <a class="card" style="--i: 4" href="./countdown/">
           <span class="pill">Available</span>
           <h2>Countdown</h2>
           <p>Simple countdown app.</p>
@@ -305,5 +450,64 @@
         </a>
       </section>
     </main>
+    <script>
+      (() => {
+        const grid = document.querySelector(".grid");
+        const cards = [...grid.querySelectorAll(".card")];
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const MAX_TILT = reduce ? 0 : 6;
+
+        {
+          cards.forEach((card) => {
+            card.addEventListener("pointermove", (e) => {
+              if (e.pointerType !== "mouse") return;
+              const r = card.getBoundingClientRect();
+              const x = (e.clientX - r.left) / r.width;
+              const y = (e.clientY - r.top) / r.height;
+              card.style.setProperty("--mx", x * 100 + "%");
+              card.style.setProperty("--my", y * 100 + "%");
+              card.style.setProperty("--ry", (x - 0.5) * 2 * MAX_TILT + "deg");
+              card.style.setProperty("--rx", (0.5 - y) * 2 * MAX_TILT + "deg");
+            });
+            card.addEventListener("pointerenter", (e) => {
+              if (e.pointerType === "mouse") card.classList.add("hot");
+            });
+            card.addEventListener("pointerleave", () => {
+              card.classList.remove("hot");
+              card.style.setProperty("--rx", "0deg");
+              card.style.setProperty("--ry", "0deg");
+            });
+          });
+        }
+
+        // Quick launch transition, then navigate.
+        grid.addEventListener("click", (e) => {
+          const card = e.target.closest(".card");
+          if (!card || reduce) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          card.classList.add("launching");
+          grid.classList.add("launching-grid");
+          setTimeout(() => { location.href = card.href; }, 240);
+        });
+
+        // Restore state when returning via back/forward cache.
+        addEventListener("pageshow", () => {
+          grid.classList.remove("launching-grid");
+          cards.forEach((c) => c.classList.remove("launching", "hot"));
+        });
+
+        // Arrow-key navigation between cards.
+        addEventListener("keydown", (e) => {
+          const next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+          if (!next) return;
+          const i = cards.indexOf(document.activeElement);
+          const target = cards[(i + next + cards.length) % cards.length];
+          if (i === -1 && next === -1) return;
+          e.preventDefault();
+          (i === -1 ? cards[0] : target).focus();
+        });
+      })();
+    </script>
   </body>
 </html>

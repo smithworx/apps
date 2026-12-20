@@ -11,7 +11,7 @@ This repository contains lightweight apps, each in its own folder.
 
 - `countdown`
 - `feud`: family survey game (TV board, host panel, printable answers)
-- `sharkboard`: scoreboard-first ref console + player display (formerly nerf-battle)
+- `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)
 - `songbook`: Christmas songbook with lyrics and chords for guitar, ukulele, banjo, and mandolin
 - `tuner`: mic pitch tuner for guitar, banjo, ukulele, and chromatic
 

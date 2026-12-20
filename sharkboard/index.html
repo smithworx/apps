@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sharkboard</title>
+  <title>Scoreboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -156,7 +156,7 @@
   <div id="displayRoot" class="hidden display-screen fixed inset-0 z-[60] overflow-hidden">
     <div class="h-full min-h-0 flex flex-col px-5 sm:px-10 py-5 sm:py-6 max-w-[1600px] mx-auto w-full">
       <div class="flex items-center justify-between gap-4 mb-4 sm:mb-5 shrink-0">
-        <div class="font-display text-base sm:text-lg font-bold uppercase tracking-[0.18em] text-fin">Sharkboard</div>
+        <div class="font-display text-base sm:text-lg font-bold uppercase tracking-[0.18em] text-fin">Scoreboard</div>
         <div class="flex items-center gap-2">
           <div id="dispModeBadge" class="px-3 py-1 rounded-lg border border-ink-700 bg-ink-900/80 text-[11px] font-bold uppercase tracking-wider text-flare">Scoreboard</div>
           <button type="button" id="dispFullscreenBtn" onclick="toggleDisplayFullscreen()" class="min-h-[40px] px-3 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 border border-ink-700 text-sm font-bold uppercase tracking-wide">Fullscreen</button>
@@ -207,7 +207,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-fin/20 border border-fin/40 flex items-center justify-center font-display text-fin text-lg font-bold shrink-0">S</div>
-          <div class="font-display text-xl font-bold uppercase tracking-wide text-white leading-none">Sharkboard</div>
+          <div class="font-display text-xl font-bold uppercase tracking-wide text-white leading-none">Scoreboard</div>
           <div id="displayLinkStatus" class="hidden sm:inline-flex items-center gap-1.5 ml-1 px-2.5 py-1 rounded-full border border-ink-700 bg-ink-900/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <span id="displayLinkDot" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
             <span id="displayLinkLabel">No display</span>
@@ -1759,7 +1759,7 @@
     }
 
     function bootDisplayWindow() {
-      document.title = 'Sharkboard — Display';
+      document.title = 'Scoreboard — Display';
       document.getElementById('commandRoot').classList.add('hidden');
       document.getElementById('displayRoot').classList.remove('hidden');
       document.body.classList.remove('command-skin');
