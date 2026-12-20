@@ -9,6 +9,7 @@ This repository contains lightweight apps, each in its own folder.
 
 ## Current apps
 
+- `closest-call`: Wits & Wagers-style family game (TV board, phones as controllers, printable mat and sheets)
 - `countdown`: shareable countdown timer with live editing, quick picks, themes, optional progress bar, and calendar export
 - `feud`: family survey game (TV board, host panel, printable answers)
 - `metronome`: practice metronome with accents, subdivisions, tap tempo, speed trainer, silent bars, and session timer

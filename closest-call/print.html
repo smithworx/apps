@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Closest Call - printables</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #e9e9e9; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; background: #0b3d2e; color: #fff; }
+      nav a, nav button, nav select { font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: 0; background: #ffd04d; color: #111; text-decoration: none; cursor: pointer; }
+      nav a.on { background: #fff; }
+      nav .sp { flex: 1; }
+      .sheet { background: #fff; margin: 16px auto; padding: 0.4in; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); }
+      .land { width: 11in; height: 8.5in; }
+      .port { width: 8.5in; min-height: 11in; }
+      h1 { margin: 0; font-size: 30px; letter-spacing: -0.01em; }
+      .sub { margin: 2px 0 0; font-size: 14px; color: #444; }
+
+      /* betting mat */
+      .mat { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.1in; margin-top: 0.2in; height: 4.3in; }
+      .col { border: 4px solid #111; border-radius: 14px; display: flex; flex-direction: column; text-align: center; overflow: hidden; }
+      .col .odds { font-size: 44px; font-weight: 900; padding: 8px 0 0; line-height: 1; }
+      .col .lbl { font-size: 11px; font-weight: 700; padding: 2px 4px 8px; border-bottom: 3px dashed #111; min-height: 34px; }
+      .col .zone { flex: 1; display: grid; place-items: end center; padding: 8px; color: #888; font-size: 11px; }
+      .col.low { background: #eee; }
+      .col.mid { background: #fff3c4; }
+      .tips { margin-top: 0.15in; display: grid; grid-template-columns: 1.3fr 1fr; gap: 0.3in; font-size: 12px; line-height: 1.35; }
+
+      /* score sheet */
+      table { width: 100%; border-collapse: collapse; margin-top: 0.15in; }
+      th, td { border: 2px solid #111; padding: 0; height: 0.42in; text-align: center; font-weight: 700; }
+      th { background: #ffd04d; font-size: 13px; height: 0.5in; }
+      th small { display: block; font-weight: 800; color: #a5172b; }
+      td.n { width: 1.6in; }
+      td.t, th.t { width: 0.9in; background: #fff3c4; }
+      .rules { margin-top: 0.2in; font-size: 13px; line-height: 1.4; border: 2px solid #111; border-radius: 10px; padding: 10px 14px; }
+      .rules b { font-weight: 800; }
+
+      /* questions */
+      .pk { margin-top: 0.22in; break-inside: avoid; }
+      .pk h2 { margin: 0 0 6px; font-size: 20px; border-bottom: 3px solid #111; padding-bottom: 2px; }
+      ol { margin: 0; padding-left: 26px; font-size: 14px; line-height: 1.35; }
+      li { margin-bottom: 5px; break-inside: avoid; }
+      li .a { float: right; font-weight: 900; padding-left: 12px; font-variant-numeric: tabular-nums; }
+      .note { font-size: 12px; color: #444; margin-top: 4px; }
+
+      @media print {
+        body { background: #fff; }
+        nav { display: none; }
+        .sheet { margin: 0; padding: 0.4in; box-shadow: none; }
+        .land { width: auto; height: auto; }
+        .port { width: auto; min-height: 0; }
+      }
+    </style>
+    <style id="pagesize"></style>
+  </head>
+  <body>
+    <nav>
+      <a href="?view=mat" data-v="mat">Betting mat</a>
+      <a href="?view=score" data-v="score">Scoring sheet</a>
+      <a href="?view=questions" data-v="questions">Host question sheet</a>
+      <select id="pack" aria-label="Question pack" hidden></select>
+      <span class="sp"></span>
+      <button onclick="window.print()">Print</button>
+    </nav>
+    <div id="out"></div>
+    <script src="data/questions.js"></script>
+    <script src="js/logic.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const view = ["mat", "score", "questions"].includes(params.get("view")) ? params.get("view") : "mat";
+      const out = document.getElementById("out");
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === view));
+      document.getElementById("pagesize").textContent = "@page { size: " + (view === "questions" ? "letter portrait" : "letter landscape") + "; margin: 0.25in; }";
+
+      const RULES = `<b>How to play:</b> Everyone writes a guess to the question (nobody has to know it). Line the guesses up low to high.
+        Each player places <b>2 chips</b> on the guess they think is <b>closest without going over</b> - their own or anyone else's.
+        Odds: the middle guess is <b>2:1</b>, and each step outward adds 1 (up to 5:1). If every guess is too high, the "all guesses too high" slot wins at <b>6:1</b>.
+        Each winning chip scores <b>100 x the odds</b>. Whoever made the winning guess gets a <b>200 bonus</b>. The last two rounds score <b>double</b>.`;
+
+      function mat() {
+        const cols = [["low", "6:1", "ALL GUESSES<br>TOO HIGH"], ["", "5:1", "lowest"], ["", "4:1", ""], ["", "3:1", ""], ["mid", "2:1", "middle"], ["", "3:1", ""], ["", "4:1", ""], ["", "5:1", "highest"]];
+        return `<section class="sheet land"><h1>Closest Call - Betting Mat</h1>
+          <p class="sub">Set each guess in a column, lowest to highest. Place your 2 chips on the guess you think is closest without going over.</p>
+          <div class="mat">${cols.map((c) => `<div class="col ${c[0]}"><div class="odds">${c[1]}</div><div class="lbl">${c[2]}</div><div class="zone">guess + chips</div></div>`).join("")}</div>
+          <div class="tips"><div>${RULES}</div><div><b>Fewer guesses?</b> Use only the middle columns so that 2:1 stays in the center (with an even number of guesses, the two middle ones are both 2:1). Equal guesses share one column.<br><br><b>No chips?</b> Use coins, candy, or buttons - 2 per player.</div></div></section>`;
+      }
+
+      function score() {
+        const rounds = 7;
+        const head = Array.from({ length: rounds }, (_, i) => `<th>R${i + 1}${CC.multiplier(i, rounds) > 1 ? "<small>x2</small>" : ""}</th>`).join("");
+        const rows = Array.from({ length: 12 }, () => `<tr><td class="n"></td>${"<td></td>".repeat(rounds)}<td class="t"></td></tr>`).join("");
+        return `<section class="sheet land"><h1>Closest Call - Scoring Sheet</h1>
+          <p class="sub">Write each player's points after every round. Chips pay 100 x odds; the winning guesser gets 200 more.</p>
+          <table><thead><tr><th>Player</th>${head}<th class="t">Total</th></tr></thead><tbody>${rows}</tbody></table>
+          <div class="rules">${RULES}</div></section>`;
+      }
+
+      function questions() {
+        const sel = document.getElementById("pack");
+        sel.hidden = false;
+        sel.innerHTML = '<option value="all">All packs</option>' + CC_PACKS.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join("");
+        sel.value = params.get("pack") || "all";
+        sel.onchange = () => { params.set("pack", sel.value); location.search = params.toString(); };
+        const packs = sel.value === "all" ? CC_PACKS : CC_PACKS.filter((p) => p.id === sel.value);
+        return `<section class="sheet port"><h1>Closest Call - Host Question Sheet</h1>
+          <p class="sub">Read each question aloud. The answer is on the right - keep this sheet to yourself!</p>
+          ${packs.map((p) => `<div class="pk"><h2>${esc(p.title)}</h2><ol>${p.questions.map((q) => `<li><span class="a">${esc(CC.fmt(q.a, q))}</span>${esc(q.q)}</li>`).join("")}</ol></div>`).join("")}
+          <p class="note">Tip: pick 7 questions, with the last two worth double points.</p></section>`;
+      }
+
+      out.innerHTML = { mat, score, questions }[view]();
+    </script>
+  </body>
+</html>

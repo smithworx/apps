@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Closest Call</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <style>
+      body { min-height: 100dvh; }
+      main { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 32px 20px 60px; display: grid; gap: 22px; }
+      h1 { margin: 0; font-size: clamp(40px, 9vw, 72px); font-weight: 900; color: var(--gold); text-shadow: 0 4px 0 var(--red-d); letter-spacing: -0.02em; }
+      .lead { font-size: 19px; opacity: 0.9; margin: 6px 0 0; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+      .card { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+      .card h2 { margin: 0; font-size: 22px; }
+      .card p { margin: 0; opacity: 0.85; }
+      .btn { display: block; text-align: center; text-decoration: none; border: 0; border-radius: 14px; padding: 14px; font-size: 19px; font-weight: 900; background: var(--gold); color: var(--ink); box-shadow: 0 4px 0 var(--gold-d); margin-top: auto; }
+      .btn.ghost { background: rgba(255, 255, 255, 0.1); color: var(--cream); box-shadow: none; border: 1px solid rgba(255, 255, 255, 0.25); }
+      input { width: 100%; font: inherit; font-size: 26px; font-weight: 800; text-align: center; letter-spacing: 0.3em; text-transform: uppercase; padding: 12px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.4); color: var(--cream); }
+      ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 17px; }
+      .small { font-size: 15px; opacity: 0.75; }
+      a { color: var(--gold); }
+    </style>
+  </head>
+  <body>
+    <div class="snow"></div>
+    <main>
+      <div>
+        <h1>Closest Call</h1>
+        <p class="lead">A family guessing-and-betting game. Put the board on the TV, everyone plays on their phone.</p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h2>Host on the TV</h2>
+          <p>Open this on the screen everyone can see. It shows the code and runs the game.</p>
+          <a class="btn" href="tv.html">Open the TV board</a>
+        </div>
+        <form class="card" id="jf">
+          <h2>Join on your phone</h2>
+          <input id="code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code" />
+          <button class="btn" type="submit">Join</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>How to play</h2>
+        <ol>
+          <li><b>Guess.</b> A number question appears on the TV. Everyone types a guess on their phone. Nobody has to know the answer.</li>
+          <li><b>Line up.</b> The guesses are sorted low to high on the board. Slots in the middle pay 2:1, slots on the ends pay more, and "all guesses too high" pays 6:1.</li>
+          <li><b>Bet.</b> Place 2 chips on the guess you think is <b>closest without going over</b>. You can bet on anyone's guess, including your own.</li>
+          <li><b>Score.</b> Each winning chip pays 100 x the odds. Whoever made the winning guess gets a 200 bonus. The last two rounds are worth double.</li>
+        </ol>
+      </div>
+
+      <p class="small">Playing without screens? <a href="print.html?view=mat">Print the betting mat</a>, <a href="print.html?view=score">scoring sheet</a>, and <a href="print.html?view=questions">host question sheet</a>.</p>
+    </main>
+    <script>
+      document.getElementById("jf").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const c = document.getElementById("code").value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+        location.href = "play.html" + (c ? "?c=" + c : "");
+      });
+    </script>
+  </body>
+</html>

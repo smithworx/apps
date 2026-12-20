@@ -1,0 +1,60 @@
+:root {
+  --green-1: #0b3d2e;
+  --green-2: #06231a;
+  --red: #d7263d;
+  --red-d: #a5172b;
+  --gold: #ffd04d;
+  --gold-d: #e0a91a;
+  --cream: #fff7e0;
+  --ink: #15231c;
+  --good: #3ddc84;
+  --font: "Avenir Next", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  color: var(--cream);
+  background: radial-gradient(120% 120% at 50% 0%, var(--green-1), var(--green-2) 70%) fixed;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gentle falling snow, shared by every screen */
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image: radial-gradient(circle, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle, #fff 0 1px, transparent 2px);
+  background-size: 140px 160px, 90px 110px;
+  background-position: 0 0, 40px 60px;
+  animation: snow 18s linear infinite;
+}
+
+@keyframes snow {
+  to {
+    background-position: 30px 160px, 10px 170px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    animation: none;
+  }
+}
