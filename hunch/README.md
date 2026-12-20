@@ -2,7 +2,7 @@
 
 A family guessing-and-betting game in the style of Wits & Wagers. The TV shows the board, and everyone plays on their own phone. There are no accounts and no server of ours: the TV page is the game, and the phones connect to it directly over WebRTC.
 
-Live: <https://apps.smithworx.com/call>
+Live: <https://apps.smithworx.com/hunch>
 
 ## Play
 
@@ -40,7 +40,7 @@ The round also moves on by itself when everyone has answered, or when the timer 
 
 ## How it connects
 
-- The TV page opens a [PeerJS](https://peerjs.com) room named `smithworx-call-<CODE>`. Phones dial that room by code. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
+- The TV page opens a [PeerJS](https://peerjs.com) room named `smithworx-hunch-<CODE>`. Phones dial that room by code. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
 - Everyone needs internet, but they do not have to be on the same Wi-Fi.
 - Refreshing the TV page resumes the game (state is saved in `localStorage`). Phones that lose connection or go to sleep rejoin on their own and keep their score.
 - `lib/peerjs.min.js` (PeerJS 1.5.4) and `lib/qrcode.js` (qrcode-generator 1.4.4, MIT) are vendored, so there is nothing to install.
@@ -81,12 +81,12 @@ How many cousins are here? | 14
 ```bash
 cd apps
 python3 -m http.server 8000
-# TV:    http://localhost:8000/call/tv.html
+# TV:    http://localhost:8000/hunch/tv.html
 # Phone: the QR code points at the same host, so use your laptop's LAN IP or the live site
 ```
 
 Tests for the scoring rules and question data:
 
 ```bash
-node --test call/test/
+node --test hunch/test/
 ```

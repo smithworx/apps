@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const KEY = "cc.tv.v1";
-  const ID_PREFIX = "smithworx-call-";
+  const ID_PREFIX = "smithworx-hunch-";
   const MAX_PLAYERS = 12;
   const STALE_MS = 25000; // a phone that has been silent this long is treated as away
   const $ = (s) => document.querySelector(s);
