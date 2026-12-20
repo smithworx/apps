@@ -3,433 +3,515 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
   <title>Countdown Timer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0a0a0a;
       --fg: #faf8f5;
-      --muted: #6b6b6b;
+      --muted: #8a8a8a;
       --accent: #d4a853;
       --accent-light: #f0d78c;
-      --card: rgba(255, 255, 255, 0.03);
+      --accent-dark: #b8923f;
+      --accent-rgb: 212, 168, 83;
+      --ink-rgb: 255, 255, 255;
       --border: rgba(212, 168, 83, 0.2);
-      --glow: rgba(212, 168, 83, 0.4);
+      --danger: #f08a7c;
+      --primary-fg: #0a0a0a;
+      --card-bg: linear-gradient(145deg, rgba(20, 20, 20, 0.9), rgba(10, 10, 10, 0.95));
+      --card-shadow: 0 4px 60px rgba(0, 0, 0, 0.5), 0 0 100px rgba(212, 168, 83, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --card-blur: 20px;
+      --radius: 24px;
+      --radius-sm: 12px;
+      --ambient:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212, 168, 83, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(212, 168, 83, 0.08) 0%, transparent 40%),
+        radial-gradient(ellipse 50% 30% at 20% 90%, rgba(212, 168, 83, 0.06) 0%, transparent 40%);
+      --value-bg: linear-gradient(180deg, #faf8f5 0%, #a8a8a8 100%);
+      --value-filter: none;
+      --value-size: clamp(2.6rem, 12vw, 5rem);
+      --value-weight: 400;
+      --display-font: 'Bebas Neue', sans-serif;
+      --body-font: 'Space Grotesk', sans-serif;
+      --canvas-opacity: 1;
+      --colon-opacity: 0.4;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    /* ---------- Themes ---------- */
+
+    /* Neon: synthwave, glowing digits over a perspective grid */
+    :root[data-theme="neon"] {
+      --bg: #0b0220;
+      --fg: #ffffff;
+      --muted: #a78bd0;
+      --accent: #ff2bd6;
+      --accent-light: #35f2ff;
+      --accent-dark: #a100ff;
+      --accent-rgb: 255, 43, 214;
+      --border: rgba(255, 43, 214, 0.55);
+      --primary-fg: #ffffff;
+      --card-bg: linear-gradient(160deg, rgba(34, 6, 64, 0.82), rgba(14, 2, 34, 0.9));
+      --card-shadow: 0 0 0 1px rgba(53, 242, 255, 0.25), 0 0 40px rgba(255, 43, 214, 0.28), 0 0 120px rgba(120, 40, 255, 0.25);
+      --ambient:
+        radial-gradient(ellipse 70% 45% at 50% 105%, rgba(255, 43, 214, 0.55) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(53, 242, 255, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, #0b0220 0%, #1a0538 100%);
+      --value-bg: linear-gradient(180deg, #ffffff 0%, #7df9ff 45%, #ff5de0 100%);
+      --value-filter: drop-shadow(0 0 6px rgba(53, 242, 255, 0.7)) drop-shadow(0 0 18px rgba(255, 43, 214, 0.55));
+      --value-size: clamp(2rem, 9.5vw, 3.9rem);
+      --value-weight: 800;
+      --display-font: 'Orbitron', sans-serif;
+      --radius: 18px;
+      --colon-opacity: 0.8;
     }
+
+    /* Paper: light, flat, editorial with hard shadows */
+    :root[data-theme="paper"] {
+      --bg: #f3ecdf;
+      --fg: #15130f;
+      --muted: #6f675a;
+      --accent: #e0361b;
+      --accent-light: #ff6a4d;
+      --accent-dark: #b52a14;
+      --accent-rgb: 224, 54, 27;
+      --ink-rgb: 21, 19, 15;
+      --border: #15130f;
+      --danger: #b52a14;
+      --primary-fg: #ffffff;
+      --card-bg: #fffaf0;
+      --card-shadow: 7px 7px 0 #15130f;
+      --card-blur: 0px;
+      --radius: 6px;
+      --radius-sm: 4px;
+      --ambient: radial-gradient(circle at 1px 1px, rgba(21, 19, 15, 0.1) 1px, transparent 0) 0 0 / 22px 22px;
+      --value-bg: linear-gradient(#15130f, #15130f);
+      --value-size: clamp(2.8rem, 12.5vw, 5.4rem);
+      --display-font: 'DM Serif Display', serif;
+      --colon-opacity: 1;
+    }
+
+    /* Terminal: phosphor green with matrix rain */
+    :root[data-theme="terminal"] {
+      --bg: #020a04;
+      --fg: #b9ffc9;
+      --muted: #3f9a58;
+      --accent: #33ff66;
+      --accent-light: #9dffb5;
+      --accent-dark: #1ca843;
+      --accent-rgb: 51, 255, 102;
+      --border: rgba(51, 255, 102, 0.45);
+      --primary-fg: #02130a;
+      --card-bg: rgba(2, 14, 6, 0.86);
+      --card-shadow: 0 0 0 1px rgba(51, 255, 102, 0.12), 0 0 40px rgba(51, 255, 102, 0.16);
+      --card-blur: 4px;
+      --radius: 4px;
+      --radius-sm: 2px;
+      --ambient: radial-gradient(ellipse 90% 70% at 50% 40%, rgba(51, 255, 102, 0.07) 0%, transparent 70%);
+      --value-bg: linear-gradient(#33ff66, #33ff66);
+      --value-filter: drop-shadow(0 0 8px rgba(51, 255, 102, 0.6));
+      --value-size: clamp(3.4rem, 15vw, 6.4rem);
+      --display-font: 'VT323', monospace;
+      --body-font: 'IBM Plex Mono', monospace;
+      --canvas-opacity: 0.45;
+      --colon-opacity: 0.9;
+    }
+
+    /* Aurora: soft glass over drifting northern lights */
+    :root[data-theme="aurora"] {
+      --bg: #060a1c;
+      --fg: #f2f7ff;
+      --muted: #8ea0c9;
+      --accent: #7cf0e0;
+      --accent-light: #c7b5ff;
+      --accent-dark: #6a5cff;
+      --accent-rgb: 124, 240, 224;
+      --border: rgba(255, 255, 255, 0.18);
+      --primary-fg: #04101c;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-shadow: 0 8px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      --card-blur: 28px;
+      --radius: 32px;
+      --radius-sm: 16px;
+      --ambient: linear-gradient(180deg, #060a1c 0%, #0a1030 100%);
+      --value-bg: linear-gradient(180deg, #ffffff 0%, #bfe9ff 100%);
+      --value-filter: drop-shadow(0 4px 18px rgba(124, 240, 224, 0.35));
+      --value-weight: 300;
+      --display-font: 'Space Grotesk', sans-serif;
+      --value-size: clamp(2.6rem, 11vw, 4.6rem);
+      --colon-opacity: 0.5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: var(--body-font);
       background: var(--bg);
       color: var(--fg);
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
     }
 
-    .font-display {
-      font-family: 'Bebas Neue', sans-serif;
+    .font-display { font-family: var(--display-font); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
-    /* Particle Canvas */
-    #particles {
+    .hidden { display: none !important; }
+
+    /* Background */
+    #particles, .ambient-bg {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 0;
     }
 
-    /* Ambient Background */
-    .ambient-bg {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: 
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212, 168, 83, 0.15) 0%, transparent 50%),
-        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(212, 168, 83, 0.08) 0%, transparent 40%),
-        radial-gradient(ellipse 50% 30% at 20% 90%, rgba(180, 140, 60, 0.06) 0%, transparent 40%);
-      z-index: 0;
-    }
+    #particles { opacity: var(--canvas-opacity); }
 
-    /* Mouse Glow */
+    .ambient-bg { background: var(--ambient); overflow: hidden; }
+
     .mouse-glow {
       position: fixed;
       width: 400px;
       height: 400px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(212, 168, 83, 0.12) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.12) 0%, transparent 70%);
       pointer-events: none;
       transform: translate(-50%, -50%);
       z-index: 1;
+      opacity: 0;
       transition: opacity 0.3s ease;
     }
 
-    /* Main Container */
+    /* Layout */
     .main-container {
       position: relative;
       z-index: 10;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
+      gap: 1.25rem;
+      padding: 2rem 1rem;
     }
 
-    /* Timer Card */
-    .timer-card {
-      background: linear-gradient(145deg, rgba(20, 20, 20, 0.9), rgba(10, 10, 10, 0.95));
+    .card {
+      width: min(640px, 100%);
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 3rem 4rem;
-      backdrop-filter: blur(20px);
-      box-shadow: 
-        0 4px 60px rgba(0, 0, 0, 0.5),
-        0 0 100px rgba(212, 168, 83, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius);
+      backdrop-filter: blur(var(--card-blur));
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      box-shadow: var(--card-shadow);
       position: relative;
       overflow: hidden;
     }
 
-    .timer-card::before {
+    .card::before {
       content: '';
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 1px;
       background: linear-gradient(90deg, transparent, var(--accent), transparent);
       opacity: 0.5;
-    }
-
-    /* Pulsing Rings */
-    .pulse-ring {
-      position: absolute;
-      border: 1px solid var(--accent);
-      border-radius: 50%;
-      opacity: 0;
       pointer-events: none;
-      animation: pulse-ring 3s ease-out infinite;
     }
 
-    .pulse-ring:nth-child(1) { animation-delay: 0s; }
-    .pulse-ring:nth-child(2) { animation-delay: 1s; }
-    .pulse-ring:nth-child(3) { animation-delay: 2s; }
+    .timer-card { padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 5vw, 3rem); }
 
-    @keyframes pulse-ring {
-      0% {
-        width: 100%;
-        height: 100%;
-        opacity: 0.4;
-        transform: scale(1);
-      }
-      100% {
-        width: 200%;
-        height: 200%;
-        opacity: 0;
-        transform: scale(1.5);
-      }
+    /* Header */
+    .event-title { text-align: center; margin-bottom: 2rem; }
+
+    .event-name {
+      font-size: clamp(1.1rem, 4vw, 1.5rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      overflow-wrap: anywhere;
     }
 
-    /* Timer Units */
+    .event-name.placeholder { opacity: 0.45; }
+
+    .target-date { font-size: 0.85rem; color: var(--muted); }
+
+    /* Timer */
+    .timer-display {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      align-items: start;
+    }
+
     .timer-unit {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 120px;
+      position: relative;
+    }
+
+    .timer-unit + .timer-unit::before {
+      content: ':';
+      position: absolute;
+      left: 0;
+      top: 0.1em;
+      transform: translateX(-50%);
+      font-family: var(--display-font);
+      font-size: calc(var(--value-size) * 0.8);
+      color: var(--accent);
+      opacity: var(--colon-opacity);
+      line-height: 1;
     }
 
     .timer-value {
-      font-size: 5rem;
+      font-size: var(--value-size);
+      font-weight: var(--value-weight);
       line-height: 1;
-      font-weight: 700;
-      background: linear-gradient(180deg, var(--fg) 0%, var(--muted) 100%);
+      font-variant-numeric: tabular-nums;
+      background: var(--value-bg);
+      filter: var(--value-filter);
       -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
       background-clip: text;
-      position: relative;
-      transition: transform 0.3s ease;
+      -webkit-text-fill-color: transparent;
     }
 
-    .timer-value.updating {
-      animation: value-update 0.5s ease;
-    }
+    .timer-value.updating { animation: value-update 0.4s ease; }
 
     @keyframes value-update {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
+      0% { transform: translateY(-4px); opacity: 0.5; }
+      100% { transform: translateY(0); opacity: 1; }
     }
 
     .timer-label {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--muted);
       margin-top: 0.5rem;
     }
 
-    /* Separator */
-    .separator {
-      font-size: 4rem;
-      color: var(--accent);
-      opacity: 0.6;
-      animation: blink 1s ease-in-out infinite;
-      margin: 0 0.5rem;
-      align-self: flex-start;
-      padding-top: 0.5rem;
-    }
+    /* Progress */
+    .progress-wrap { margin-top: 2rem; }
 
-    @keyframes blink {
-      0%, 100% { opacity: 0.6; }
-      50% { opacity: 0.2; }
-    }
-
-    /* Progress Bar */
     .progress-container {
       width: 100%;
       height: 4px;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(var(--ink-rgb), 0.06);
       border-radius: 2px;
-      margin-top: 2rem;
       overflow: hidden;
     }
 
     .progress-bar {
       height: 100%;
+      width: 0;
       background: linear-gradient(90deg, var(--accent), var(--accent-light));
       border-radius: 2px;
       transition: width 1s linear;
-      position: relative;
     }
 
-    .progress-bar::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      top: 0;
-      width: 20px;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4));
-      animation: progress-shine 2s ease-in-out infinite;
+    .progress-caption {
+      margin-top: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
     }
 
-    @keyframes progress-shine {
-      0%, 100% { opacity: 0; }
-      50% { opacity: 1; }
+    /* Complete */
+    .complete-message { text-align: center; padding: 1rem 0 0.5rem; }
+
+    .complete-message h2 {
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      font-weight: 400;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: celebrate 0.6s ease;
     }
 
-    /* Date Picker */
-    .date-picker-container {
-      margin-top: 2rem;
-      display: flex;
-      gap: 1rem;
+    @keyframes celebrate {
+      0% { transform: scale(0.8); opacity: 0; }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .complete-message p { color: var(--muted); margin-top: 0.25rem; }
+
+    /* Controls panel */
+    .panel { padding: 1.5rem; }
+
+    .panel-title {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+
+    .field label { font-size: 0.8rem; color: var(--muted); }
+
+    .date-input {
+      width: 100%;
+      background: rgba(var(--ink-rgb), 0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      color: var(--fg);
+      color-scheme: dark;
+      font-family: inherit;
+      font-size: 1rem; /* 16px prevents iOS zoom on focus */
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      min-width: 0;
+    }
+
+    .date-input::placeholder { color: #666; }
+    .date-input:hover { border-color: rgba(var(--accent-rgb), 0.5); background: rgba(var(--ink-rgb), 0.08); }
+    .date-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2); }
+    .date-input[aria-invalid="true"] { border-color: var(--danger); }
+
+    .field-error {
+      min-height: 1.1rem;
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+
+    .advanced { margin-top: 1rem; border-top: 1px solid rgba(var(--ink-rgb), 0.06); padding-top: 0.9rem; }
+
+    .advanced summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--muted);
+      list-style: none;
+      display: inline-flex;
       align-items: center;
+      gap: 0.4rem;
+      user-select: none;
+    }
+
+    .advanced summary::-webkit-details-marker { display: none; }
+    .advanced summary::before { content: '\25B8'; transition: transform 0.2s ease; }
+    .advanced[open] summary::before { transform: rotate(90deg); }
+    .advanced summary:hover { color: var(--fg); }
+
+    .advanced-body { margin-top: 0.9rem; }
+    .advanced-body .field-row { align-items: end; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.5rem; }
+
+    .btn-small { padding: 0.5rem 0.9rem; font-size: 0.8rem; justify-self: start; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+
+    .chip {
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(var(--ink-rgb), 0.04);
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .chip:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
+    .chip:active { transform: scale(0.96); }
+
+    /* Buttons */
+    .actions {
+      display: flex;
       flex-wrap: wrap;
+      gap: 0.6rem;
       justify-content: center;
     }
 
-    .date-input {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.75rem 1rem;
-      color: var(--fg);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.9rem;
-      transition: all 0.3s ease;
-      outline: none;
-    }
-
-    .date-input:hover {
-      border-color: var(--accent);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .date-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 20px rgba(212, 168, 83, 0.2);
-    }
+    .panel .actions { margin-top: 1.25rem; justify-content: flex-start; }
 
     .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 0.75rem 1.5rem;
-      font-family: 'Space Grotesk', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1.2rem;
+      font-family: inherit;
       font-weight: 600;
       font-size: 0.9rem;
       cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-set {
-      background: linear-gradient(135deg, var(--accent), #b8923f);
-      color: var(--bg);
-    }
-
-    .btn-share {
-      background: rgba(255, 255, 255, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      border: 1px solid var(--border);
+      background: rgba(var(--ink-rgb), 0.06);
       color: var(--fg);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      text-decoration: none;
     }
 
-    .btn::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-      transition: left 0.5s ease;
+    .btn:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.1); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--primary-fg);
+      border-color: transparent;
     }
 
-    .btn:hover {
-      transform: translateY(-2px);
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.3);
     }
 
-    .btn-set:hover {
-      box-shadow: 0 10px 30px rgba(212, 168, 83, 0.3);
-    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
-    .btn-share:hover {
-      border-color: var(--accent);
-      background: rgba(212, 168, 83, 0.1);
-      box-shadow: 0 10px 30px rgba(212, 168, 83, 0.15);
-    }
+    .btn svg { flex-shrink: 0; }
 
-    .btn:hover::before {
-      left: 100%;
-    }
+    .view-actions { padding: 0 1.5rem 1.5rem; }
 
-    .btn:active {
-      transform: translateY(0);
-    }
+    :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
 
-    /* Share Section */
-    .share-section {
-      margin-top: 1.5rem;
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .share-url {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.6rem 1rem;
-      font-size: 0.8rem;
-      color: var(--muted);
-      max-width: 280px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-family: monospace;
-    }
-
-    /* Toast Notification */
+    /* Toast */
     .toast {
       position: fixed;
       bottom: 2rem;
       left: 50%;
       transform: translateX(-50%) translateY(100px);
-      background: linear-gradient(135deg, var(--accent), #b8923f);
-      color: var(--bg);
-      padding: 1rem 2rem;
-      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--primary-fg);
+      padding: 0.9rem 1.6rem;
+      border-radius: var(--radius-sm);
       font-weight: 600;
-      box-shadow: 0 10px 40px rgba(212, 168, 83, 0.4);
+      box-shadow: 0 10px 40px rgba(var(--accent-rgb), 0.4);
       z-index: 1000;
       opacity: 0;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    /* View Only Mode */
-    .view-only-message {
-      margin-top: 1.5rem;
-      padding: 0.75rem 1.5rem;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .view-only-message a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.3s ease;
-    }
-
-    .view-only-message a:hover {
-      color: var(--accent-light);
-      text-decoration: underline;
-    }
-
-    /* Event Title */
-    .event-title {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    .event-name {
-      font-size: 1rem;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-
-    .target-date {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Complete State */
-    .complete-message {
-      text-align: center;
-      padding: 2rem;
-    }
-
-    .complete-message h2 {
-      font-size: 3rem;
-      background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      animation: celebrate 0.5s ease;
-    }
-
-    @keyframes celebrate {
-      0% { transform: scale(0.8); opacity: 0; }
-      50% { transform: scale(1.1); }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    /* Floating Elements */
+    /* Decorative (never block input) */
     .floating-element {
       position: absolute;
       width: 6px;
@@ -442,61 +524,17 @@
     }
 
     @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-20px) rotate(180deg); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
     }
 
-    /* Responsive */
-    @media (max-width: 768px) {
-      .timer-card {
-        padding: 2rem 1.5rem;
-      }
-      
-      .timer-unit {
-        min-width: 70px;
-      }
-      
-      .timer-value {
-        font-size: 3rem;
-      }
-      
-      .separator {
-        font-size: 2.5rem;
-      }
-      
-      .timer-label {
-        font-size: 0.65rem;
-      }
-
-      .share-url {
-        max-width: 200px;
-      }
+    @media (max-width: 520px) {
+      .field-row { grid-template-columns: 1fr; }
+      .timer-label { font-size: 0.62rem; letter-spacing: 0.1em; }
+      .panel .actions .btn { flex: 1 1 100%; }
+      .view-actions .btn { flex: 1 1 calc(50% - 0.3rem); }
     }
 
-    @media (max-width: 480px) {
-      .timer-unit {
-        min-width: 60px;
-      }
-      
-      .timer-value {
-        font-size: 2.5rem;
-      }
-      
-      .separator {
-        font-size: 2rem;
-        margin: 0 0.25rem;
-      }
-
-      .share-section {
-        flex-direction: column;
-      }
-
-      .share-url {
-        max-width: 100%;
-      }
-    }
-
-    /* Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -504,454 +542,785 @@
         transition-duration: 0.01ms !important;
       }
     }
+  
+    /* ---------- Theme decorations ---------- */
+    .ambient-bg::before, .ambient-bg::after { content: none; position: absolute; pointer-events: none; }
 
-    /* Hidden utility */
-    .hidden {
-      display: none !important;
+    /* Neon: perspective grid floor + sun */
+    :root[data-theme="neon"] .ambient-bg::before {
+      content: '';
+      left: -50%; right: -50%; bottom: 0; height: 55%;
+      background:
+        linear-gradient(rgba(53, 242, 255, 0.55) 1px, transparent 1px) 0 0 / 100% 48px,
+        linear-gradient(90deg, rgba(255, 43, 214, 0.5) 1px, transparent 1px) 0 0 / 64px 100%;
+      transform: perspective(380px) rotateX(62deg);
+      transform-origin: 50% 100%;
+      -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+      mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+      animation: grid-scroll 1.6s linear infinite;
     }
-  </style>
+
+    @keyframes grid-scroll { to { background-position: 0 48px, 0 0; } }
+
+    :root[data-theme="neon"] .event-name,
+    :root[data-theme="neon"] .timer-label { text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+    :root[data-theme="neon"] .timer-label { text-shadow: none; color: #c9a8ff; }
+    :root[data-theme="neon"] .timer-unit + .timer-unit::before { color: #35f2ff; text-shadow: 0 0 12px #35f2ff; }
+
+    /* Paper: no atmosphere, just ink */
+    :root[data-theme="paper"] .mouse-glow,
+    :root[data-theme="paper"] .floating-element,
+    :root[data-theme="terminal"] .mouse-glow,
+    :root[data-theme="terminal"] .floating-element,
+    :root[data-theme="neon"] .floating-element { display: none; }
+    :root[data-theme="paper"] .card::before,
+    :root[data-theme="terminal"] .card::before { display: none; }
+    :root[data-theme="paper"] .event-name { font-weight: 700; letter-spacing: 0.14em; }
+    :root[data-theme="paper"] .btn { border-width: 2px; }
+    :root[data-theme="paper"] .btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #15130f; }
+    :root[data-theme="paper"] .btn-primary { background: var(--accent); }
+    :root[data-theme="paper"] .btn-primary:hover { background: var(--accent); }
+    :root[data-theme="paper"] .date-input { background: #fff; border-width: 2px; color-scheme: light; }
+    :root[data-theme="paper"] .chip { border-width: 2px; background: #fff; }
+    :root[data-theme="paper"] .progress-container { height: 8px; border: 2px solid #15130f; border-radius: 0; background: #fff; }
+    :root[data-theme="paper"] .progress-bar { background: var(--accent); border-radius: 0; }
+    :root[data-theme="paper"] .toast { box-shadow: 4px 4px 0 #15130f; }
+    :root[data-theme="paper"] .timer-label { color: var(--fg); font-weight: 600; }
+
+    /* Terminal: scanlines + shell prompt */
+    :root[data-theme="terminal"] body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.18) 3px);
+    }
+    :root[data-theme="terminal"] .event-name::before { content: '> '; }
+    :root[data-theme="terminal"] .event-name::after { content: '_'; animation: blink 1s steps(1) infinite; }
+    :root[data-theme="terminal"] .timer-unit + .timer-unit::before { animation: blink 1s steps(1) infinite; }
+    :root[data-theme="terminal"] .timer-label { text-transform: lowercase; letter-spacing: 0.08em; font-size: 0.8rem; }
+    :root[data-theme="terminal"] .date-input { color-scheme: dark; }
+    :root[data-theme="terminal"] .progress-container { border-radius: 0; }
+    :root[data-theme="terminal"] .progress-bar { border-radius: 0; }
+    :root[data-theme="terminal"] .btn-primary { background: var(--accent); }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Aurora: drifting colour fields */
+    :root[data-theme="aurora"] .ambient-bg::before,
+    :root[data-theme="aurora"] .ambient-bg::after {
+      content: '';
+      width: 70vmax; height: 70vmax;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.55;
+    }
+    :root[data-theme="aurora"] .ambient-bg::before {
+      top: -25vmax; left: -15vmax;
+      background: radial-gradient(circle, #19e6c1, transparent 65%);
+      animation: aurora-a 16s ease-in-out infinite alternate;
+    }
+    :root[data-theme="aurora"] .ambient-bg::after {
+      bottom: -30vmax; right: -20vmax;
+      background: radial-gradient(circle, #7a5cff, transparent 65%);
+      animation: aurora-b 20s ease-in-out infinite alternate;
+    }
+    @keyframes aurora-a { to { transform: translate(30vmax, 20vmax) scale(1.2); } }
+    @keyframes aurora-b { to { transform: translate(-25vmax, -18vmax) scale(1.15); } }
+    :root[data-theme="aurora"] .floating-element { display: none; }
+    :root[data-theme="aurora"] .event-name { letter-spacing: 0.22em; font-weight: 500; }
+
+    /* Theme picker */
+    .themes { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .themes legend { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.6rem; padding: 0; }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.6rem; }
+    .theme-opt { position: relative; display: flex; flex-direction: column; gap: 0.4rem; cursor: pointer; font-size: 0.75rem; color: var(--muted); }
+    .theme-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .theme-opt .swatch {
+      display: grid;
+      place-items: center;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid rgba(var(--ink-rgb), 0.12);
+      background: var(--s-bg);
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-opt .swatch b {
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--s-fg);
+      font-family: var(--s-font);
+      letter-spacing: 0.02em;
+    }
+    .theme-opt .swatch i { display: block; width: 60%; height: 3px; margin-top: 5px; background: var(--s-accent); border-radius: 2px; }
+    .theme-opt:hover .swatch { transform: translateY(-2px); }
+    .theme-opt input:checked + .swatch { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35); }
+    .theme-opt input:checked ~ .theme-name { color: var(--fg); }
+    .theme-opt input:focus-visible + .swatch { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    .advanced-body .themes { margin-bottom: 1.1rem; }
+</style>
 </head>
 <body>
-  <canvas id="particles"></canvas>
-  <div class="ambient-bg"></div>
-  <div class="mouse-glow" id="mouseGlow"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="mouse-glow" id="mouseGlow" aria-hidden="true"></div>
 
   <main class="main-container">
-    <!-- Floating Decorative Elements -->
-    <div class="floating-element" style="top: 10%; left: 10%; animation-delay: 0s;"></div>
-    <div class="floating-element" style="top: 20%; right: 15%; animation-delay: 1s;"></div>
-    <div class="floating-element" style="bottom: 30%; left: 20%; animation-delay: 2s;"></div>
-    <div class="floating-element" style="bottom: 20%; right: 10%; animation-delay: 3s;"></div>
+    <div class="floating-element" style="top: 10%; left: 10%; animation-delay: 0s;" aria-hidden="true"></div>
+    <div class="floating-element" style="top: 20%; right: 15%; animation-delay: 1s;" aria-hidden="true"></div>
+    <div class="floating-element" style="bottom: 30%; left: 20%; animation-delay: 2s;" aria-hidden="true"></div>
+    <div class="floating-element" style="bottom: 20%; right: 10%; animation-delay: 3s;" aria-hidden="true"></div>
 
-    <div class="timer-card" id="timerCard">
-      <!-- Pulse Rings -->
-      <div class="pulse-ring" style="top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
-      <div class="pulse-ring" style="top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
-      <div class="pulse-ring" style="top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
-
-      <!-- Event Info -->
-      <div class="event-title">
-        <p class="event-name" id="eventName">Counting Down To</p>
-        <p class="target-date" id="targetDateDisplay">Select a future date</p>
-      </div>
-
-      <!-- Timer Display -->
-      <div class="flex items-start justify-center" id="timerDisplay">
-        <div class="timer-unit">
-          <span class="timer-value font-display" id="days">00</span>
-          <span class="timer-label">Days</span>
+    <!-- Countdown -->
+    <section class="card" aria-label="Countdown">
+      <div class="timer-card" id="timerCard">
+        <div class="event-title">
+          <h1 class="event-name" id="eventName">Your countdown</h1>
+          <p class="target-date" id="targetDateDisplay"></p>
         </div>
-        <span class="separator font-display">:</span>
-        <div class="timer-unit">
-          <span class="timer-value font-display" id="hours">00</span>
-          <span class="timer-label">Hours</span>
+
+        <div id="timerDisplay">
+          <div class="timer-display" role="timer" aria-hidden="true">
+            <div class="timer-unit">
+              <span class="timer-value font-display" id="days">00</span>
+              <span class="timer-label">Days</span>
+            </div>
+            <div class="timer-unit">
+              <span class="timer-value font-display" id="hours">00</span>
+              <span class="timer-label">Hours</span>
+            </div>
+            <div class="timer-unit">
+              <span class="timer-value font-display" id="minutes">00</span>
+              <span class="timer-label">Minutes</span>
+            </div>
+            <div class="timer-unit">
+              <span class="timer-value font-display" id="seconds">00</span>
+              <span class="timer-label">Seconds</span>
+            </div>
+          </div>
+          <p class="sr-only" id="srTime" aria-live="polite"></p>
+
+          <div class="progress-wrap hidden" id="progressWrap">
+            <div class="progress-container" role="progressbar" aria-label="Time elapsed" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p class="progress-caption" id="progressCaption"></p>
+          </div>
         </div>
-        <span class="separator font-display">:</span>
-        <div class="timer-unit">
-          <span class="timer-value font-display" id="minutes">00</span>
-          <span class="timer-label">Minutes</span>
-        </div>
-        <span class="separator font-display">:</span>
-        <div class="timer-unit">
-          <span class="timer-value font-display" id="seconds">00</span>
-          <span class="timer-label">Seconds</span>
+
+        <div class="complete-message hidden" id="completeMessage">
+          <h2 class="font-display">Time's up</h2>
+          <p id="completeSub">The countdown has finished.</p>
         </div>
       </div>
 
-      <!-- Complete Message (Hidden by default) -->
-      <div class="complete-message hidden" id="completeMessage">
-        <h2 class="font-display">Time Is Up</h2>
-        <p style="color: var(--muted); margin-top: 0.5rem;">The countdown has finished</p>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="progress-container">
-        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
-      </div>
-
-      <!-- Date Picker (Creator Mode) -->
-      <div class="date-picker-container" id="datePickerContainer">
-        <input type="datetime-local" class="date-input" id="dateInput">
-        <input type="text" class="date-input" id="eventNameInput" placeholder="Event name" maxlength="30">
-        <button class="btn btn-set" id="setBtn">Set Countdown</button>
-      </div>
-
-      <!-- Share Section (Creator Mode - appears after setting) -->
-      <div class="share-section hidden" id="shareSection">
-        <div class="share-url" id="shareUrl"></div>
-        <button class="btn btn-share" id="copyBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          Copy Link
+      <!-- View mode actions -->
+      <div class="actions view-actions hidden" id="viewActions">
+        <button class="btn btn-primary" id="viewCopyBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copy link
         </button>
+        <button class="btn" id="viewCalBtn" type="button">Add to calendar</button>
+        <button class="btn" id="editBtn" type="button">Edit</button>
+        <button class="btn" id="newBtn" type="button">New countdown</button>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <form class="card panel" id="editor" novalidate>
+      <h2 class="panel-title">Set up your countdown</h2>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="eventNameInput">What are you counting down to?</label>
+          <input type="text" class="date-input" id="eventNameInput" placeholder="e.g. Summer vacation" maxlength="40" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="field">
+          <label for="dateInput">When?</label>
+          <input type="datetime-local" class="date-input" id="dateInput" aria-describedby="dateError">
+        </div>
+      </div>
+      <p class="field-error" id="dateError" role="alert"></p>
+
+      <div class="chips" role="group" aria-label="Quick picks">
+        <button type="button" class="chip" data-preset="tomorrow">Tomorrow</button>
+        <button type="button" class="chip" data-preset="week">In a week</button>
+        <button type="button" class="chip" data-preset="month">In a month</button>
+        <button type="button" class="chip" data-preset="christmas">Christmas</button>
+        <button type="button" class="chip" data-preset="newyear">New Year</button>
       </div>
 
-      <!-- View Only Message (View Mode) -->
-      <div class="view-only-message hidden" id="viewOnlyMessage">
-        <span style="color: var(--muted);">Want to create your own countdown?</span>
-        <a href="#" id="createOwnLink">Start fresh</a>
+      <details class="advanced" id="advanced">
+        <summary>Advanced</summary>
+        <div class="advanced-body">
+          <fieldset class="themes">
+            <legend>Look</legend>
+            <div class="theme-grid" id="themeGrid"></div>
+          </fieldset>
+          <div class="field-row">
+            <div class="field">
+              <label for="startInput">Start of period (optional)</label>
+              <input type="datetime-local" class="date-input" id="startInput" aria-describedby="startError">
+            </div>
+            <button type="button" class="btn btn-small" id="clearStartBtn">Clear</button>
+          </div>
+          <p class="hint">Adds a progress bar showing how far along you are, from this date to the countdown.</p>
+          <p class="field-error" id="startError" role="alert"></p>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="copyBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copy share link
+        </button>
+        <button class="btn hidden" id="shareBtn" type="button">Share…</button>
+        <button class="btn" id="calBtn" type="button">Add to calendar</button>
+        <button class="btn" id="doneBtn" type="button">Done</button>
       </div>
-    </div>
+    </form>
   </main>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast">Link copied to clipboard</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Initialize variables first
-    let targetDate = null;
-    let startDate = null;
-    let animationFrame = null;
-    let lastValues = { days: '', hours: '', minutes: '', seconds: '' };
-    let isViewMode = false;
+    (() => {
+      'use strict';
 
-    // DOM Elements
-    const daysEl = document.getElementById('days');
-    const hoursEl = document.getElementById('hours');
-    const minutesEl = document.getElementById('minutes');
-    const secondsEl = document.getElementById('seconds');
-    const progressBar = document.getElementById('progressBar');
-    const dateInput = document.getElementById('dateInput');
-    const eventNameInput = document.getElementById('eventNameInput');
-    const setBtn = document.getElementById('setBtn');
-    const targetDateDisplay = document.getElementById('targetDateDisplay');
-    const eventName = document.getElementById('eventName');
-    const timerDisplay = document.getElementById('timerDisplay');
-    const completeMessage = document.getElementById('completeMessage');
-    const mouseGlow = document.getElementById('mouseGlow');
-    const datePickerContainer = document.getElementById('datePickerContainer');
-    const shareSection = document.getElementById('shareSection');
-    const shareUrl = document.getElementById('shareUrl');
-    const copyBtn = document.getElementById('copyBtn');
-    const viewOnlyMessage = document.getElementById('viewOnlyMessage');
-    const createOwnLink = document.getElementById('createOwnLink');
-    const toast = document.getElementById('toast');
-
-    // Utility: Base64 URL encode/decode
-    function encodeData(data) {
-      return btoa(encodeURIComponent(JSON.stringify(data)));
-    }
-
-    function decodeData(str) {
-      try {
-        return JSON.parse(decodeURIComponent(atob(str)));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    // Parse URL parameters
-    function getUrlParams() {
-      const params = new URLSearchParams(window.location.search);
-      const data = params.get('d');
-      return data ? decodeData(data) : null;
-    }
-
-    // Update URL with countdown data
-    function updateUrl(date, name) {
-      const data = {
-        t: new Date(date).getTime(),
-        n: name || 'Countdown',
-        s: new Date().getTime()
+      const $ = (id) => document.getElementById(id);
+      const el = {
+        days: $('days'), hours: $('hours'), minutes: $('minutes'), seconds: $('seconds'),
+        eventName: $('eventName'), targetDate: $('targetDateDisplay'),
+        timerDisplay: $('timerDisplay'), complete: $('completeMessage'), completeSub: $('completeSub'),
+        progressBar: $('progressBar'), progressTrack: $('progressTrack'), progressCaption: $('progressCaption'), progressWrap: $('progressWrap'),
+        startInput: $('startInput'), startError: $('startError'), clearStartBtn: $('clearStartBtn'), advanced: $('advanced'),
+        srTime: $('srTime'),
+        editor: $('editor'), nameInput: $('eventNameInput'), dateInput: $('dateInput'), dateError: $('dateError'),
+        copyBtn: $('copyBtn'), shareBtn: $('shareBtn'), calBtn: $('calBtn'), doneBtn: $('doneBtn'),
+        viewActions: $('viewActions'), viewCopyBtn: $('viewCopyBtn'), viewCalBtn: $('viewCalBtn'),
+        editBtn: $('editBtn'), newBtn: $('newBtn'),
+        toast: $('toast'), mouseGlow: $('mouseGlow'),
       };
-      const encoded = encodeData(data);
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.set('d', encoded);
-      window.history.replaceState({}, '', newUrl);
-      return newUrl.toString();
-    }
 
-    // Check for shared countdown in URL
-    function checkSharedCountdown() {
-      const data = getUrlParams();
-      if (data && data.t) {
-        isViewMode = true;
-        const target = new Date(data.t);
-        const name = data.n || 'Countdown';
-        startDate = data.s ? new Date(data.s) : new Date();
-        
-        // Hide creator controls, show view-only message
-        datePickerContainer.classList.add('hidden');
-        viewOnlyMessage.classList.remove('hidden');
-        
-        setCountdown(target, name, false);
-        return true;
-      }
-      return false;
-    }
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const baseTitle = 'Countdown Timer';
 
-    // Set minimum date to now
-    const now = new Date();
-    const isoNow = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    dateInput.min = isoNow;
+      const state = {
+        target: null,   // Date | null (valid target)
+        start: null,    // Date | null: optional start of period; progress bar only shown when set
+        name: '',
+        editing: true,
+        last: {},
+        theme: 'gold',
+      };
 
-    // Set default date
-    const defaultDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    dateInput.value = defaultDate.toISOString().slice(0, 16);
+      /* ---------- Themes ---------- */
+      const FONT_BASE = 'https://fonts.googleapis.com/css2?';
+      const THEMES = {
+        gold:     { name: 'Midnight Gold', canvas: 'particles', rgb: '212, 168, 83', color: '#0a0a0a',
+                    swatch: { bg: 'radial-gradient(circle at 50% -20%, #5a4519, #0a0a0a 70%)', fg: '#faf8f5', accent: '#d4a853', font: "'Bebas Neue', sans-serif" } },
+        neon:     { name: 'Neon Nights', canvas: 'none', rgb: '255, 43, 214', color: '#0b0220',
+                    font: 'family=Orbitron:wght@500;800',
+                    swatch: { bg: 'linear-gradient(180deg, #1a0538, #ff2bd6)', fg: '#7df9ff', accent: '#35f2ff', font: "'Orbitron', sans-serif" } },
+        paper:    { name: 'Paper', canvas: 'none', rgb: '224, 54, 27', color: '#f3ecdf',
+                    font: 'family=DM+Serif+Display',
+                    swatch: { bg: '#f3ecdf', fg: '#15130f', accent: '#e0361b', font: "'DM Serif Display', serif" } },
+        terminal: { name: 'Terminal', canvas: 'rain', rgb: '51, 255, 102', color: '#020a04',
+                    font: 'family=VT323&family=IBM+Plex+Mono:wght@400;600',
+                    swatch: { bg: '#020a04', fg: '#33ff66', accent: '#33ff66', font: "'VT323', monospace" } },
+        aurora:   { name: 'Aurora', canvas: 'none', rgb: '124, 240, 224', color: '#060a1c',
+                    swatch: { bg: 'linear-gradient(135deg, #19e6c1, #7a5cff)', fg: '#ffffff', accent: '#ffffff', font: "'Space Grotesk', sans-serif" } },
+      };
+      const loadedFonts = new Set();
+      let bgReady = false;
 
-    // Check for shared countdown first
-    if (!checkSharedCountdown()) {
-      // No shared countdown, show default
-      setCountdown(defaultDate, 'Future Event', false);
-    }
-
-    // Particle System
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    const particleCount = 60;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    class Particle {
-      constructor() {
-        this.reset();
+      function loadThemeFont(key) {
+        const f = THEMES[key].font;
+        if (!f || loadedFonts.has(key)) return;
+        loadedFonts.add(key);
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = `${FONT_BASE}${f}&display=swap`;
+        document.head.appendChild(link);
       }
 
-      reset() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 2 + 0.5;
-        this.speedX = (Math.random() - 0.5) * 0.3;
-        this.speedY = (Math.random() - 0.5) * 0.3;
-        this.opacity = Math.random() * 0.5 + 0.1;
-        this.pulse = Math.random() * Math.PI * 2;
-        this.pulseSpeed = Math.random() * 0.02 + 0.01;
-      }
-
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        this.pulse += this.pulseSpeed;
-
-        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-      }
-
-      draw() {
-        const pulseFactor = Math.sin(this.pulse) * 0.3 + 0.7;
-        const currentOpacity = this.opacity * pulseFactor;
-        const currentSize = Math.max(0.1, this.size * pulseFactor);
-        
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, currentSize, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212, 168, 83, ${currentOpacity})`;
-        ctx.fill();
-
-        // Glow effect
-        const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, currentSize * 3);
-        gradient.addColorStop(0, `rgba(212, 168, 83, ${currentOpacity * 0.3})`);
-        gradient.addColorStop(1, 'rgba(212, 168, 83, 0)');
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, currentSize * 3, 0, Math.PI * 2);
-        ctx.fillStyle = gradient;
-        ctx.fill();
-      }
-    }
-
-    function initParticles() {
-      particles = [];
-      for (let i = 0; i < particleCount; i++) {
-        particles.push(new Particle());
-      }
-    }
-
-    function animateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      particles.forEach(particle => {
-        particle.update();
-        particle.draw();
-      });
-
-      // Draw connections
-      particles.forEach((p1, i) => {
-        particles.slice(i + 1).forEach(p2 => {
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < 150) {
-            const opacity = (1 - distance / 150) * 0.15;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(212, 168, 83, ${opacity})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
+      function renderThemePicker() {
+        const grid = $('themeGrid');
+        Object.entries(THEMES).forEach(([key, t]) => {
+          const label = document.createElement('label');
+          label.className = 'theme-opt';
+          label.innerHTML =
+            `<input type="radio" name="theme" value="${key}">` +
+            `<span class="swatch" style="--s-bg:${t.swatch.bg};--s-fg:${t.swatch.fg};--s-accent:${t.swatch.accent};--s-font:${t.swatch.font}"><span><b>12</b><i></i></span></span>` +
+            `<span class="theme-name">${t.name}</span>`;
+          label.querySelector('input').addEventListener('change', () => applyTheme(key, { sync: true }));
+          grid.appendChild(label);
         });
+        // Preload fonts on first open of Advanced so swatches render in their typefaces.
+        el.advanced.addEventListener('toggle', () => {
+          if (el.advanced.open) Object.keys(THEMES).forEach(loadThemeFont);
+        });
+      }
+
+      function applyTheme(key, { sync = false } = {}) {
+        if (!THEMES[key]) key = 'gold';
+        state.theme = key;
+        loadThemeFont(key);
+        document.documentElement.dataset.theme = key;
+        document.querySelector('meta[name="theme-color"]').content = THEMES[key].color;
+        const radio = document.querySelector(`input[name="theme"][value="${key}"]`);
+        if (radio) radio.checked = true;
+        if (bgReady) startBackground();
+        if (sync) syncUrl();
+      }
+
+      /* ---------- URL encoding (format: ?d=base64(json{t,n,s})) ---------- */
+      const encode = (data) => btoa(encodeURIComponent(JSON.stringify(data)));
+      const decode = (str) => {
+        try { return JSON.parse(decodeURIComponent(atob(str))); } catch { return null; }
+      };
+
+      function shareLink() {
+        if (!state.target) return location.href;
+        const url = new URL(location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('d', encode({ t: state.target.getTime(), n: state.name, ...(state.start ? { s: state.start.getTime() } : {}), ...(state.theme !== 'gold' ? { th: state.theme } : {}) }));
+        return url.toString();
+      }
+
+      function syncUrl() {
+        if (!state.target) return;
+        history.replaceState({}, '', shareLink());
+      }
+
+      /* ---------- Helpers ---------- */
+      const pad = (n) => String(n).padStart(2, '0');
+
+      function toLocalInputValue(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function formatTarget(date) {
+        return date.toLocaleString(undefined, {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+          hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+        });
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add('show');
+        clearTimeout(showToast.t);
+        showToast.t = setTimeout(() => el.toast.classList.remove('show'), 2200);
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;opacity:0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('Link copied to clipboard');
+      }
+
+      function downloadCalendar() {
+        if (!state.target) return;
+        const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        const title = (state.name || 'Countdown').replace(/[\\;,]/g, (c) => '\\' + c);
+        const ics = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SMX//Countdown//EN',
+          'BEGIN:VEVENT',
+          `UID:${state.target.getTime()}@apps.smithworx.com`,
+          `DTSTAMP:${stamp(new Date())}`,
+          `DTSTART:${stamp(state.target)}`,
+          `DTEND:${stamp(new Date(state.target.getTime() + 60 * 60 * 1000))}`,
+          `SUMMARY:${title}`,
+          'END:VEVENT', 'END:VCALENDAR',
+        ].join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+        a.download = 'countdown.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Calendar file downloaded');
+      }
+
+      /* ---------- Rendering ---------- */
+      function setValue(node, key, value) {
+        if (state.last[key] === value) return;
+        node.textContent = value;
+        if (state.last[key] !== undefined && !reducedMotion) {
+          node.classList.remove('updating');
+          void node.offsetWidth;
+          node.classList.add('updating');
+        }
+        state.last[key] = value;
+      }
+
+      function renderHeader() {
+        const name = state.name.trim();
+        el.eventName.textContent = name || (state.editing ? 'Your countdown' : 'Countdown');
+        el.eventName.classList.toggle('placeholder', !name && state.editing);
+        el.targetDate.textContent = state.target ? formatTarget(state.target) : 'Pick a date and time below';
+      }
+
+      function renderMode() {
+        el.editor.classList.toggle('hidden', !state.editing);
+        el.viewActions.classList.toggle('hidden', state.editing);
+        renderHeader();
+      }
+
+      function tick() {
+        if (!state.target) {
+          el.timerDisplay.classList.remove('hidden');
+          el.complete.classList.add('hidden');
+          ['days', 'hours', 'minutes', 'seconds'].forEach((k) => setValue(el[k], k, '00'));
+          el.progressWrap.classList.add('hidden');
+          document.title = baseTitle;
+          return;
+        }
+
+        const now = Date.now();
+        const diff = state.target.getTime() - now;
+
+        if (diff <= 0) {
+          el.timerDisplay.classList.add('hidden');
+          el.complete.classList.remove('hidden');
+          el.completeSub.textContent = state.name.trim()
+            ? `${state.name.trim()} has arrived.`
+            : 'The countdown has finished.';
+          document.title = `Time's up · ${state.name.trim() || baseTitle}`;
+          return;
+        }
+
+        el.timerDisplay.classList.remove('hidden');
+        el.complete.classList.add('hidden');
+
+        const s = Math.floor(diff / 1000);
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+
+        setValue(el.days, 'days', pad(d));
+        setValue(el.hours, 'hours', pad(h));
+        setValue(el.minutes, 'minutes', pad(m));
+        setValue(el.seconds, 'seconds', pad(sec));
+
+        if (state.start) {
+          const total = state.target - state.start;
+          const pct = total > 0 ? Math.min(100, Math.max(0, ((now - state.start) / total) * 100)) : 0;
+          el.progressWrap.classList.remove('hidden');
+          el.progressBar.style.width = pct + '%';
+          el.progressTrack.setAttribute('aria-valuenow', Math.round(pct));
+          el.progressCaption.textContent =
+            `${Math.floor(pct)}% elapsed since ${state.start.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        } else {
+          el.progressWrap.classList.add('hidden');
+        }
+
+        // Screen readers: announce once a minute, not every second.
+        const srText = `${d} days, ${h} hours, ${m} minutes remaining`;
+        if (state.last.sr !== srText) { el.srTime.textContent = srText; state.last.sr = srText; }
+
+        document.title = `${d}d ${pad(h)}:${pad(m)}:${pad(sec)} · ${state.name.trim() || baseTitle}`;
+      }
+
+      /* ---------- Editor logic ---------- */
+      function setTargetFromInput() {
+        const value = el.dateInput.value;
+        if (!value) {
+          state.target = null;
+          el.dateInput.setAttribute('aria-invalid', 'true');
+          el.dateError.textContent = 'Choose a date and time.';
+          renderHeader();
+          tick();
+          return;
+        }
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime()) || date <= new Date()) {
+          el.dateInput.setAttribute('aria-invalid', 'true');
+          el.dateError.textContent = 'Pick a time in the future.';
+          return; // keep the last valid countdown running
+        }
+        el.dateInput.removeAttribute('aria-invalid');
+        el.dateError.textContent = '';
+        state.target = date;
+        readStart();
+        syncUrl();
+        renderHeader();
+        tick();
+      }
+
+      // Optional start of period (advanced). Empty or invalid means no progress bar.
+      function readStart() {
+        const value = el.startInput.value;
+        el.startInput.removeAttribute('aria-invalid');
+        el.startError.textContent = '';
+        state.start = null;
+        if (!value) return;
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return;
+        if (state.target && date >= state.target) {
+          el.startInput.setAttribute('aria-invalid', 'true');
+          el.startError.textContent = 'The start must be before the countdown date.';
+          return;
+        }
+        state.start = date;
+      }
+
+      function applyPreset(kind) {
+        const now = new Date();
+        let d;
+        if (kind === 'tomorrow') {
+          d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0);
+        } else if (kind === 'week') {
+          d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7, now.getHours(), 0);
+        } else if (kind === 'month') {
+          d = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), 0);
+        } else if (kind === 'christmas') {
+          d = new Date(now.getFullYear(), 11, 25, 0, 0);
+          if (d <= now) d = new Date(now.getFullYear() + 1, 11, 25, 0, 0);
+          if (!state.name.trim()) { state.name = 'Christmas'; el.nameInput.value = 'Christmas'; }
+        } else if (kind === 'newyear') {
+          d = new Date(now.getFullYear() + 1, 0, 1, 0, 0);
+          if (!state.name.trim()) { state.name = 'New Year'; el.nameInput.value = 'New Year'; }
+        }
+        if (d <= now) d = new Date(now.getTime() + 3600 * 1000);
+        el.dateInput.value = toLocalInputValue(d);
+        setTargetFromInput();
+      }
+
+      function enterEditor() {
+        state.editing = true;
+        el.nameInput.value = state.name;
+        if (state.target) el.dateInput.value = toLocalInputValue(state.target);
+        el.startInput.value = state.start ? toLocalInputValue(state.start) : '';
+        el.advanced.open = Boolean(state.start) || state.theme !== 'gold';
+        renderMode();
+        el.nameInput.focus({ preventScroll: false });
+      }
+
+      function enterView() {
+        state.editing = false;
+        renderMode();
+        tick();
+      }
+
+      el.nameInput.addEventListener('input', () => {
+        state.name = el.nameInput.value;
+        syncUrl();
+        renderHeader();
+        tick();
       });
+      el.dateInput.addEventListener('input', () => setTargetFromInput());
+      el.dateInput.addEventListener('change', () => setTargetFromInput());
+      el.startInput.addEventListener('input', () => { readStart(); syncUrl(); tick(); });
+      el.clearStartBtn.addEventListener('click', () => {
+        el.startInput.value = '';
+        readStart(); syncUrl(); tick();
+      });
+      document.querySelectorAll('[data-preset]').forEach((b) =>
+        b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+      el.editor.addEventListener('submit', (e) => e.preventDefault());
 
-      animationFrame = requestAnimationFrame(animateParticles);
-    }
+      const copy = () => {
+        if (!state.target) { el.dateInput.focus(); return; }
+        copyText(shareLink());
+      };
+      el.copyBtn.addEventListener('click', copy);
+      el.viewCopyBtn.addEventListener('click', copy);
+      el.calBtn.addEventListener('click', downloadCalendar);
+      el.viewCalBtn.addEventListener('click', downloadCalendar);
+      el.editBtn.addEventListener('click', enterEditor);
+      el.doneBtn.addEventListener('click', enterView);
+      el.newBtn.addEventListener('click', () => { location.href = location.pathname; });
 
-    // Mouse tracking
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      mouseGlow.style.left = mouseX + 'px';
-      mouseGlow.style.top = mouseY + 'px';
-    });
-
-    // Countdown Logic
-    function setCountdown(date, name, updateShare = true) {
-      targetDate = new Date(date);
-      if (!startDate) {
-        startDate = new Date();
-      }
-      
-      eventName.textContent = name || 'Counting Down To';
-      targetDateDisplay.textContent = formatDate(targetDate);
-      
-      timerDisplay.classList.remove('hidden');
-      completeMessage.classList.add('hidden');
-      
-      // Only update URL and show share section in creator mode
-      if (!isViewMode && updateShare) {
-        const url = updateUrl(targetDate, name);
-        shareUrl.textContent = url;
-        shareSection.classList.remove('hidden');
-      }
-      
-      updateCountdown();
-    }
-
-    function formatDate(date) {
-      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-      return date.toLocaleDateString('en-US', options);
-    }
-
-    function updateCountdown() {
-      if (!targetDate) return;
-
-      const currentTime = new Date();
-      const diff = targetDate - currentTime;
-
-      if (diff <= 0) {
-        // Countdown complete
-        timerDisplay.classList.add('hidden');
-        completeMessage.classList.remove('hidden');
-        progressBar.style.width = '100%';
-        return;
+      if (navigator.share) {
+        el.shareBtn.classList.remove('hidden');
+        el.shareBtn.addEventListener('click', async () => {
+          if (!state.target) { el.dateInput.focus(); return; }
+          try {
+            await navigator.share({ title: state.name.trim() || 'Countdown', url: shareLink() });
+          } catch { /* dismissed */ }
+        });
       }
 
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      /* ---------- Init ---------- */
+      el.dateInput.min = toLocalInputValue(new Date());
 
-      // Update with animation
-      updateValue(daysEl, days.toString().padStart(2, '0'), 'days');
-      updateValue(hoursEl, hours.toString().padStart(2, '0'), 'hours');
-      updateValue(minutesEl, minutes.toString().padStart(2, '0'), 'minutes');
-      updateValue(secondsEl, seconds.toString().padStart(2, '0'), 'seconds');
+      const shared = new URLSearchParams(location.search).get('d');
+      const data = shared ? decode(shared) : null;
 
-      // Update progress
-      if (startDate) {
-        const totalDuration = targetDate - startDate;
-        const elapsed = currentTime - startDate;
-        const progress = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
-        progressBar.style.width = progress + '%';
+      if (data && Number.isFinite(data.t)) {
+        state.target = new Date(data.t);
+        state.name = String(data.n || '').slice(0, 40);
+        if (state.name === 'Countdown') state.name = '';
+        state.start = Number.isFinite(data.s) ? new Date(data.s) : null;
+        state.theme = THEMES[data.th] ? data.th : 'gold';
+        state.editing = false;
+        el.nameInput.value = state.name;
+        el.dateInput.value = toLocalInputValue(state.target);
+        if (state.start) {
+          el.startInput.value = toLocalInputValue(state.start);
+          el.advanced.open = true;
+        }
+      } else {
+        // Fresh start: default to a month from now, on the hour.
+        const d = new Date();
+        d.setMonth(d.getMonth() + 1, d.getDate());
+        d.setMinutes(0, 0, 0);
+        el.dateInput.value = toLocalInputValue(d);
+        state.target = d;
+        state.start = null;
+        state.editing = true;
       }
 
-      requestAnimationFrame(updateCountdown);
-    }
+      renderThemePicker();
+      applyTheme(state.theme);
+      if (state.theme !== 'gold') el.advanced.open = true;
 
-    function updateValue(element, newValue, key) {
-      if (lastValues[key] !== newValue) {
-        element.textContent = newValue;
-        element.classList.add('updating');
-        setTimeout(() => element.classList.remove('updating'), 500);
-        lastValues[key] = newValue;
+      document.title = baseTitle;
+      renderMode();
+      tick();
+      setInterval(tick, 250);
+      document.addEventListener('visibilitychange', tick);
+
+      /* ---------- Ambient background (per theme) ---------- */
+      const canvas = $('particles');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let drops = [];
+      let raf = null;
+      let mode = 'particles';
+      let rgb = '212, 168, 83';
+      const GLYPHS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789'.split('');
+      const RAIN_SIZE = 16;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = innerWidth * dpr;
+        canvas.height = innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-    }
 
-    // Show toast notification
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2500);
-    }
-
-    // Copy to clipboard
-    async function copyToClipboard(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('Link copied to clipboard');
-      } catch (err) {
-        // Fallback for older browsers
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('Link copied to clipboard');
+      function makeParticle() {
+        return {
+          x: Math.random() * innerWidth,
+          y: Math.random() * innerHeight,
+          size: Math.random() * 2 + 0.5,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          opacity: Math.random() * 0.5 + 0.1,
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: Math.random() * 0.02 + 0.01,
+        };
       }
-    }
 
-    // Event Listeners
-    setBtn.addEventListener('click', () => {
-      const dateValue = dateInput.value;
-      const nameValue = eventNameInput.value.trim() || 'Countdown';
-      
-      if (dateValue) {
-        const selectedDate = new Date(dateValue);
-        if (selectedDate > new Date()) {
-          startDate = new Date(); // Reset start date when user sets new countdown
-          setCountdown(selectedDate, nameValue);
-          
-          // Button feedback
-          const originalText = setBtn.textContent;
-          setBtn.textContent = 'Countdown Set';
-          setTimeout(() => {
-            setBtn.textContent = originalText;
-          }, 2000);
+      function drawParticles(animate) {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (const p of particles) {
+          if (animate) {
+            p.x += p.vx; p.y += p.vy; p.pulse += p.pulseSpeed;
+            if (p.x < 0 || p.x > innerWidth) p.vx *= -1;
+            if (p.y < 0 || p.y > innerHeight) p.vy *= -1;
+          }
+          const f = Math.sin(p.pulse) * 0.3 + 0.7;
+          const a = p.opacity * f;
+          const r = Math.max(0.1, p.size * f);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${a})`;
+          ctx.fill();
+        }
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 150) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / 150) * 0.15})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
         }
       }
-    });
 
-    copyBtn.addEventListener('click', () => {
-      copyToClipboard(shareUrl.textContent);
-    });
-
-    // Create own countdown link
-    createOwnLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      window.location.href = window.location.pathname;
-    });
-
-    // Keyboard support
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (document.activeElement === dateInput || document.activeElement === eventNameInput)) {
-        setBtn.click();
+      // Matrix-style rain: fade previous frame, then draw one glyph per column.
+      let lastRain = 0;
+      function drawRain(now) {
+        if (now - lastRain < 55) return; // ~18fps keeps it calm and cheap
+        lastRain = now;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+        ctx.fillRect(0, 0, innerWidth, innerHeight);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.font = `${RAIN_SIZE}px monospace`;
+        drops.forEach((d, i) => {
+          const ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          ctx.fillStyle = `rgba(${rgb}, 0.9)`;
+          ctx.fillText(ch, i * RAIN_SIZE, d * RAIN_SIZE);
+          if (d * RAIN_SIZE > innerHeight && Math.random() > 0.975) drops[i] = 0;
+          else drops[i] = d + 1;
+        });
       }
-    });
 
-    // Initialize
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    initParticles();
-    animateParticles();
+      function loop(now = 0) {
+        if (mode === 'particles') drawParticles(true);
+        else if (mode === 'rain') drawRain(now);
+        raf = requestAnimationFrame(loop);
+      }
 
-    // Hide mouse glow initially until mouse moves
-    mouseGlow.style.opacity = '0';
-    document.addEventListener('mouseenter', () => {
-      mouseGlow.style.opacity = '1';
-    });
+      function startBackground() {
+        cancelAnimationFrame(raf);
+        const t = THEMES[state.theme];
+        mode = t.canvas;
+        rgb = t.rgb;
+        resizeCanvas();
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        if (mode === 'none') return;
+        if (mode === 'particles') {
+          const count = innerWidth < 600 ? 30 : 60;
+          particles = Array.from({ length: count }, makeParticle);
+          if (reducedMotion) { drawParticles(false); return; }
+        } else if (mode === 'rain') {
+          if (reducedMotion) return;
+          drops = Array.from({ length: Math.ceil(innerWidth / RAIN_SIZE) }, () => -Math.random() * 50);
+        }
+        loop();
+      }
+
+      addEventListener('resize', startBackground);
+      document.addEventListener('visibilitychange', () => {
+        if (reducedMotion || mode === 'none') return;
+        if (document.hidden) cancelAnimationFrame(raf); else { cancelAnimationFrame(raf); loop(); }
+      });
+      bgReady = true;
+      startBackground();
+
+      // Cursor glow (mouse only)
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        el.mouseGlow.style.opacity = '1';
+        el.mouseGlow.style.left = e.clientX + 'px';
+        el.mouseGlow.style.top = e.clientY + 'px';
+      });
+      document.documentElement.addEventListener('mouseleave', () => { el.mouseGlow.style.opacity = '0'; });
+    })();
   </script>
 </body>
 </html>

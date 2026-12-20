@@ -9,7 +9,7 @@ This repository contains lightweight apps, each in its own folder.
 
 ## Current apps
 
-- `countdown`
+- `countdown`: shareable countdown timer with live editing, quick picks, themes, optional progress bar, and calendar export
 - `feud`: family survey game (TV board, host panel, printable answers)
 - `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)
 - `songbook`: Christmas songbook with lyrics and chords for guitar, ukulele, banjo, and mandolin
