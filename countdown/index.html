@@ -1222,10 +1222,17 @@
       const ctx = canvas.getContext('2d');
       let particles = [];
       let drops = [];
+      let streams = [];
       let raf = null;
       let mode = 'particles';
       let rgb = '212, 168, 83';
-      const GLYPHS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789'.split('');
+      // Language-neutral "machine" streams: each column sticks to one flavor.
+      const STREAMS = [
+        '01',                                   // binary
+        '0123456789ABCDEF',                     // hex
+        '{}[]()<>/\\|=+-*#$%&;:~^_.',            // code punctuation
+        '01',                                   // binary again (most common)
+      ].map((chars) => chars.split(''));
       const RAIN_SIZE = 16;
 
       function resizeCanvas() {
@@ -1290,9 +1297,10 @@
         ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
         ctx.fillRect(0, 0, innerWidth, innerHeight);
         ctx.globalCompositeOperation = 'source-over';
-        ctx.font = `${RAIN_SIZE}px monospace`;
+        ctx.font = `${RAIN_SIZE}px 'IBM Plex Mono', monospace`;
         drops.forEach((d, i) => {
-          const ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          const set = streams[i];
+          const ch = set[Math.floor(Math.random() * set.length)];
           ctx.fillStyle = `rgba(${rgb}, 0.9)`;
           ctx.fillText(ch, i * RAIN_SIZE, d * RAIN_SIZE);
           if (d * RAIN_SIZE > innerHeight && Math.random() > 0.975) drops[i] = 0;
@@ -1320,7 +1328,9 @@
           if (reducedMotion) { drawParticles(false); return; }
         } else if (mode === 'rain') {
           if (reducedMotion) return;
-          drops = Array.from({ length: Math.ceil(innerWidth / RAIN_SIZE) }, () => -Math.random() * 50);
+          const cols = Math.ceil(innerWidth / RAIN_SIZE);
+          drops = Array.from({ length: cols }, () => -Math.random() * 50);
+          streams = Array.from({ length: cols }, () => STREAMS[Math.floor(Math.random() * STREAMS.length)]);
         }
         loop();
       }
