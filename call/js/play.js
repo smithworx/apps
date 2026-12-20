@@ -1,8 +1,8 @@
-/* Closest Call - phone controller. Connects to the TV page over WebRTC (PeerJS). */
+/* Hunch - phone controller. Connects to the TV page over WebRTC (PeerJS). */
 (() => {
   "use strict";
   const KEY = "cc.play.v1";
-  const ID_PREFIX = "closestcall-";
+  const ID_PREFIX = "smithworx-call-";
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const app = $("#app");
@@ -134,7 +134,7 @@
   function joinHtml() {
     const params = new URLSearchParams(location.search);
     const code = CC.cleanCode(params.get("c") || (saved && saved.code) || "");
-    return `<div class="center" style="margin-top:6vh"><h1>Closest Call</h1><p class="muted">Guess. Bet. Win the round.</p></div>
+    return `<div class="center" style="margin-top:6vh"><h1>Hunch</h1><p class="muted">Guess. Bet. Win the round.</p></div>
       <form class="card" id="jf" style="display:flex;flex-direction:column;gap:14px" autocomplete="off">
         <div><label for="nm">Your name</label><input id="nm" maxlength="14" value="${esc((saved && saved.name) || "")}" placeholder="e.g. Grandma" /></div>
         <div><label for="cd">Game code</label><input id="cd" class="code" maxlength="4" value="${code}" placeholder="ABCD" autocapitalize="characters" autocorrect="off" spellcheck="false" /></div>

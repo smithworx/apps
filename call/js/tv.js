@@ -1,8 +1,8 @@
-/* Closest Call - TV host. This page is the game: phones connect to it over WebRTC (PeerJS). */
+/* Hunch - TV host. This page is the game: phones connect to it over WebRTC (PeerJS). */
 (() => {
   "use strict";
   const KEY = "cc.tv.v1";
-  const ID_PREFIX = "closestcall-";
+  const ID_PREFIX = "smithworx-call-";
   const MAX_PLAYERS = 12;
   const STALE_MS = 25000; // a phone that has been silent this long is treated as away
   const $ = (s) => document.querySelector(s);
@@ -289,11 +289,22 @@
   }
 
   function playAgain() {
+    clearTimeout(auto);
+    auto = null;
+    S.deadline = null;
+    S.slots = [];
     S.players.forEach((p) => { p.score = 0; p.guess = null; p.chips = []; p.locked = false; p.delta = 0; });
     S.phase = "lobby";
     S.round = 0;
     S.q = null;
     commit();
+  }
+
+  // Mid-game bail-out: same players and room, scores reset, back to the lobby.
+  function restart() {
+    if (!["guess", "bet", "reveal"].includes(S.phase)) return;
+    if (!confirm("Restart the game? Scores reset and everyone goes back to the lobby.")) return;
+    playAgain();
   }
 
   function newGame() {
@@ -340,12 +351,12 @@
   }
 
   function setupHtml() {
-    const packs = [...PACKS.map((p) => ({ id: p.id, t: p.title, s: p.blurb + " - " + p.questions.length + " questions" })),
+    const packs = [...PACKS.map((p) => ({ id: p.id, t: p.title, s: p.blurb + " \u00b7 " + p.questions.length })),
       { id: "mix", t: "Everything mixed", s: "A bit of every pack" },
       { id: "custom", t: "Our family", s: "Write your own questions" }];
     const seg = (key, vals, labeler) => `<div class="seg">${vals.map((v) => `<button data-${key}="${v}" class="${S[key] === v ? "on" : ""}">${labeler(v)}</button>`).join("")}</div>`;
     return `
-      <div><div class="logo">Closest Call</div><p class="sub">Guess a number. Bet on the closest guess. No expert required.</p></div>
+      <div><div class="logo">Hunch</div><p class="sub">Guess a number. Bet on the closest guess. No expert required.</p></div>
       <div class="setup">
         <div>
           <h2>Pick a question pack</h2>
@@ -372,7 +383,7 @@
     try { const q = qrcode(0, "M"); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { /* show code only */ }
     const pack = S.packId === "custom" ? "Our family" : S.packId === "mix" ? "Everything mixed" : PACKS.find((p) => p.id === S.packId).title;
     return `
-      <div class="bar"><div class="logo">Closest Call</div><div class="sub">${S.rounds} rounds &middot; ${esc(pack)}</div></div>
+      <div class="bar"><div class="logo">Hunch</div><div class="sub">${S.rounds} rounds &middot; ${esc(pack)}</div></div>
       <div class="lobby">
         <div class="join"><div class="qr">${qr}</div><div class="code">${S.code}</div><div class="url">${esc(url.replace(/^https?:\/\//, "").replace(/\?.*/, ""))}</div></div>
         <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.6)">
@@ -380,8 +391,7 @@
           <div class="pgrid" id="players"></div>
           <p class="status" id="status"></p>
         </div>
-      </div>
-      <p class="keys">B add practice player &middot; F fullscreen &middot; M mute &middot; <a href="#" data-act="new" style="color:inherit">start over</a></p>`;
+      </div>`;
   }
 
   function head() {
@@ -452,7 +462,21 @@
     b.hidden = !label;
     if (label) { b.textContent = label + "  \u25B8"; b.disabled = ph === "lobby" && S.players.length < 2; }
     paintConn();
+    paintKeys();
     tick();
+  }
+
+  function paintKeys() {
+    const el = $("#keys");
+    if (!el) return;
+    const link = (act, label) => `<a href="#" data-act="${act}">${label}</a>`;
+    el.innerHTML = {
+      lobby: `B add practice player &middot; F fullscreen &middot; M mute &middot; ${link("new", "start over")}`,
+      guess: `F fullscreen &middot; M mute &middot; R ${link("restart", "restart game")}`,
+      bet: `F fullscreen &middot; M mute &middot; R ${link("restart", "restart game")}`,
+      reveal: `F fullscreen &middot; M mute &middot; R ${link("restart", "restart game")}`,
+      final: "F fullscreen &middot; M mute",
+    }[S.phase] || "";
   }
 
   function tick() {
@@ -483,16 +507,19 @@
     else if (d.timer != null && t.closest(".seg")) { S.timer = +d.timer; save(); render(); }
     else if (d.act === "open") openLobby();
     else if (d.act === "again") playAgain();
+    else if (d.act === "restart") restart();
     else if (d.act === "new") newGame();
   });
   document.addEventListener("input", (e) => { if (e.target.id === "custom") { S.custom = e.target.value; save(); } });
   document.addEventListener("keydown", (e) => {
-    if (/^(TEXTAREA|INPUT|SELECT|BUTTON)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
+    if (e.target.tagName === "BUTTON" && (k === " " || k === "enter")) return; // let the focused button handle it
     if (k === " " || k === "enter" || k === "arrowright") { e.preventDefault(); advance(); }
     else if (k === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     else if (k === "m") muted = !muted;
     else if (k === "b") addBot();
+    else if (k === "r") restart();
   });
 
   // ---------- boot ----------

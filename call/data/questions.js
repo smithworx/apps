@@ -1,11 +1,11 @@
-/* Closest Call question packs. Every answer is a number.
+/* Hunch question packs. Every answer is a number.
    year: true  -> shown without a thousands separator (1843, not 1,843)
    Loaded with a plain <script> so the app also works from file:// (the TV page, at least). */
 window.CC_PACKS = [
   {
     id: "christmas",
     title: "Christmas Cheer",
-    blurb: "Songs, movies, and traditions",
+    blurb: "Songs, movies, traditions",
     questions: [
       { q: "How many gifts are given in total across all 12 verses of \"The Twelve Days of Christmas\"?", a: 364 },
       { q: "In what year was Charles Dickens' \"A Christmas Carol\" first published?", a: 1843, year: true },
@@ -24,7 +24,7 @@ window.CC_PACKS = [
   {
     id: "scripture",
     title: "Scripture & Nativity",
-    blurb: "Bible, Book of Mormon, and Church history",
+    blurb: "Bible and Church history",
     questions: [
       { q: "How many verses are in Luke chapter 2?", a: 52 },
       { q: "How many verses are in Matthew chapter 2, the visit of the wise men?", a: 23 },
@@ -54,6 +54,59 @@ window.CC_PACKS = [
       { q: "In what year did the Titanic sink?", a: 1912, year: true },
       { q: "In what year was the Declaration of Independence signed?", a: 1776, year: true },
       { q: "In what year did Utah become a state?", a: 1896, year: true },
+    ],
+  },
+  {
+    id: "science",
+    title: "Science & Nature",
+    blurb: "Animals, space, the body",
+    questions: [
+      { q: "How many hearts does an octopus have?", a: 3 },
+      { q: "How many bones are in a giraffe's neck?", a: 7 },
+      { q: "How many moons does Mars have?", a: 2 },
+      { q: "How many teeth does a full set of adult human teeth have (with wisdom teeth)?", a: 32 },
+      { q: "How many elements are on the periodic table?", a: 118 },
+      { q: "At what temperature does water boil, in degrees Fahrenheit (at sea level)?", a: 212 },
+      { q: "About how many days does it take the Earth to go around the Sun?", a: 365 },
+      { q: "About how many miles per second does light travel?", a: 186282 },
+      { q: "About how many miles is the Earth from the Sun, on average?", a: 93000000 },
+      { q: "About how old is the Earth, in billions of years?", a: 4.5 },
+    ],
+  },
+  {
+    id: "world",
+    title: "Around the World",
+    blurb: "Places and history",
+    questions: [
+      { q: "How tall is the Burj Khalifa in Dubai, the world's tallest building, in feet?", a: 2717 },
+      { q: "How tall is the Eiffel Tower in Paris, in feet (with its antennas)?", a: 1083 },
+      { q: "About how many miles around is the Earth at the Equator?", a: 24901 },
+      { q: "How many countries are in Africa?", a: 54 },
+      { q: "How many time zones does Russia span?", a: 11 },
+      { q: "In what year was the Statue of Liberty dedicated?", a: 1886, year: true },
+      { q: "In what year did the Wright brothers make their first flight?", a: 1903, year: true },
+      { q: "In what year did the Panama Canal open?", a: 1914, year: true },
+      { q: "In what year did the Golden Gate Bridge open?", a: 1937, year: true },
+      { q: "In what year did the first astronauts land on the Moon?", a: 1969, year: true },
+      { q: "In what year did the Berlin Wall fall?", a: 1989, year: true },
+    ],
+  },
+  {
+    id: "fun",
+    title: "Movies, Music & Games",
+    blurb: "Pop culture and games",
+    questions: [
+      { q: "In what year did Mickey Mouse debut in \"Steamboat Willie\"?", a: 1928, year: true },
+      { q: "In what year did Disneyland open?", a: 1955, year: true },
+      { q: "In what year did the Beatles first appear on The Ed Sullivan Show?", a: 1964, year: true },
+      { q: "In what year was the first \"Star Wars\" movie released?", a: 1977, year: true },
+      { q: "In what year was Disney's animated \"The Lion King\" released?", a: 1994, year: true },
+      { q: "In what year was the first \"Toy Story\" released?", a: 1995, year: true },
+      { q: "In what year was the first iPhone released?", a: 2007, year: true },
+      { q: "In what year was Disney's \"Frozen\" released?", a: 2013, year: true },
+      { q: "How many squares are on a standard Rubik's Cube (all six faces)?", a: 54 },
+      { q: "How many properties (streets, railroads, and utilities) can be bought in Monopoly?", a: 28 },
+      { q: "How many tiles are in a standard Scrabble set?", a: 100 },
     ],
   },
 ];

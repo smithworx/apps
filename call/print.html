@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Closest Call - printables</title>
+    <title>Hunch - printables</title>
     <style>
       * { box-sizing: border-box; }
       body { margin: 0; font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #e9e9e9; }
@@ -82,7 +82,7 @@
 
       function mat() {
         const cols = [["low", "6:1", "ALL GUESSES<br>TOO HIGH"], ["", "5:1", "lowest"], ["", "4:1", ""], ["", "3:1", ""], ["mid", "2:1", "middle"], ["", "3:1", ""], ["", "4:1", ""], ["", "5:1", "highest"]];
-        return `<section class="sheet land"><h1>Closest Call - Betting Mat</h1>
+        return `<section class="sheet land"><h1>Hunch - Betting Mat</h1>
           <p class="sub">Set each guess in a column, lowest to highest. Place your 2 chips on the guess you think is closest without going over.</p>
           <div class="mat">${cols.map((c) => `<div class="col ${c[0]}"><div class="odds">${c[1]}</div><div class="lbl">${c[2]}</div><div class="zone">guess + chips</div></div>`).join("")}</div>
           <div class="tips"><div>${RULES}</div><div><b>Fewer guesses?</b> Use only the middle columns so that 2:1 stays in the center (with an even number of guesses, the two middle ones are both 2:1). Equal guesses share one column.<br><br><b>No chips?</b> Use coins, candy, or buttons - 2 per player.</div></div></section>`;
@@ -92,7 +92,7 @@
         const rounds = 7;
         const head = Array.from({ length: rounds }, (_, i) => `<th>R${i + 1}${CC.multiplier(i, rounds) > 1 ? "<small>x2</small>" : ""}</th>`).join("");
         const rows = Array.from({ length: 12 }, () => `<tr><td class="n"></td>${"<td></td>".repeat(rounds)}<td class="t"></td></tr>`).join("");
-        return `<section class="sheet land"><h1>Closest Call - Scoring Sheet</h1>
+        return `<section class="sheet land"><h1>Hunch - Scoring Sheet</h1>
           <p class="sub">Write each player's points after every round. Chips pay 100 x odds; the winning guesser gets 200 more.</p>
           <table><thead><tr><th>Player</th>${head}<th class="t">Total</th></tr></thead><tbody>${rows}</tbody></table>
           <div class="rules">${RULES}</div></section>`;
@@ -105,7 +105,7 @@
         sel.value = params.get("pack") || "all";
         sel.onchange = () => { params.set("pack", sel.value); location.search = params.toString(); };
         const packs = sel.value === "all" ? CC_PACKS : CC_PACKS.filter((p) => p.id === sel.value);
-        return `<section class="sheet port"><h1>Closest Call - Host Question Sheet</h1>
+        return `<section class="sheet port"><h1>Hunch - Host Question Sheet</h1>
           <p class="sub">Read each question aloud. The answer is on the right - keep this sheet to yourself!</p>
           ${packs.map((p) => `<div class="pk"><h2>${esc(p.title)}</h2><ol>${p.questions.map((q) => `<li><span class="a">${esc(CC.fmt(q.a, q))}</span>${esc(q.q)}</li>`).join("")}</ol></div>`).join("")}
           <p class="note">Tip: pick 7 questions, with the last two worth double points.</p></section>`;

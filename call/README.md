@@ -1,8 +1,8 @@
-# Closest Call
+# Hunch
 
 A family guessing-and-betting game in the style of Wits & Wagers. The TV shows the board, and everyone plays on their own phone. There are no accounts and no server of ours: the TV page is the game, and the phones connect to it directly over WebRTC.
 
-Live: <https://apps.smithworx.com/closest-call>
+Live: <https://apps.smithworx.com/call>
 
 ## Play
 
@@ -32,6 +32,7 @@ Odds: the middle guess is **2:1**, and each step outward adds 1 (up to **5:1**).
 |-----|--------|
 | `Space` / `Enter` / `→` | Next step (start, close guesses, lock bets, next question) |
 | `B` | Add a practice player (handy for testing alone) |
+| `R` | Restart the game (asks first): same players, scores reset, back to the lobby |
 | `F` | Fullscreen |
 | `M` | Mute |
 
@@ -39,12 +40,14 @@ The round also moves on by itself when everyone has answered, or when the timer 
 
 ## How it connects
 
-- The TV page opens a [PeerJS](https://peerjs.com) room named `closestcall-<CODE>`. Phones dial that room by code. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
+- The TV page opens a [PeerJS](https://peerjs.com) room named `smithworx-call-<CODE>`. Phones dial that room by code. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
 - Everyone needs internet, but they do not have to be on the same Wi-Fi.
 - Refreshing the TV page resumes the game (state is saved in `localStorage`). Phones that lose connection or go to sleep rejoin on their own and keep their score.
 - `lib/peerjs.min.js` (PeerJS 1.5.4) and `lib/qrcode.js` (qrcode-generator 1.4.4, MIT) are vendored, so there is nothing to install.
 
 ## Question packs
+
+Six packs: Christmas Cheer, Scripture & Nativity, Wild Numbers, Science & Nature, Around the World, and Movies, Music & Games. There is also an "Everything mixed" option.
 
 Packs live in [`data/questions.js`](data/questions.js). Every answer is a number. Add `year: true` so it is shown as `1843`, not `1,843`.
 
@@ -59,25 +62,31 @@ How old is Grandpa? | 78
 How many cousins are here? | 14
 ```
 
+## Restarting
+
+- **Mid-game:** press `R` on the TV (or click "restart game" at the bottom left) and confirm. Same players and room code, scores reset, back to the lobby.
+- **After the final scores:** **Play again** keeps the players, **New game** starts fresh with a new room code.
+- **In the lobby:** "start over" returns to setup.
+
 ## Print
 
 `print.html` (US Letter):
 
 - `?view=mat` - betting mat for playing without phones
 - `?view=score` - scoring sheet
-- `?view=questions` - host question sheet with answers (`&pack=christmas`, `scripture`, or `numbers`)
+- `?view=questions` - host question sheet with answers (`&pack=` any pack id from `data/questions.js`, e.g. `christmas`)
 
 ## Run locally
 
 ```bash
 cd apps
 python3 -m http.server 8000
-# TV:    http://localhost:8000/closest-call/tv.html
+# TV:    http://localhost:8000/call/tv.html
 # Phone: the QR code points at the same host, so use your laptop's LAN IP or the live site
 ```
 
 Tests for the scoring rules and question data:
 
 ```bash
-node --test closest-call/test/
+node --test call/test/
 ```

@@ -1,4 +1,4 @@
-/* Closest Call - pure game rules (no DOM, no network). Works in the browser and in Node tests. */
+/* Hunch - pure game rules (no DOM, no network). Works in the browser and in Node tests. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.CC = factory();
