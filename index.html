@@ -202,6 +202,15 @@
         color: var(--muted);
       }
 
+      .released {
+        display: block;
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--muted);
+        opacity: 0.6;
+      }
+
       .pill {
         display: inline-flex;
         align-items: center;
@@ -264,30 +273,35 @@
       </div>
 
       <section class="grid" aria-label="App list">
-        <a class="card" href="./countdown/">
-          <span class="pill">Available</span>
-          <h2>Countdown</h2>
-          <p>Simple countdown app.</p>
-        </a>
-        <a class="card" href="./feud/">
-          <span class="pill">Available</span>
-          <h2>Feud!</h2>
-          <p>Family survey game with a TV board, host panel, and printable answers.</p>
-        </a>
-        <a class="card" href="./sharkboard/">
-          <span class="pill">Available</span>
-          <h2>Sharkboard</h2>
-          <p>Big scoreboard, game presets, and a synced player display.</p>
-        </a>
         <a class="card" href="./songbook/">
           <span class="pill">Available</span>
           <h2>Christmas Songbook</h2>
           <p>Lyrics and chords, with optional guitar, ukulele, banjo, or mandolin finger charts.</p>
+          <time class="released" datetime="2026-12-12">Released Dec 12, 2026</time>
         </a>
         <a class="card" href="./tuner/">
           <span class="pill">Available</span>
           <h2>Tuner</h2>
           <p>Mic-based tuner for guitar, banjo, and ukulele.</p>
+          <time class="released" datetime="2026-12-05">Released Dec 5, 2026</time>
+        </a>
+        <a class="card" href="./sharkboard/">
+          <span class="pill">Available</span>
+          <h2>Sharkboard</h2>
+          <p>Big scoreboard, game presets, and a synced player display.</p>
+          <time class="released" datetime="2026-12-05">Released Dec 5, 2026</time>
+        </a>
+        <a class="card" href="./feud/">
+          <span class="pill">Available</span>
+          <h2>Feud!</h2>
+          <p>Family survey game with a TV board, host panel, and printable answers.</p>
+          <time class="released" datetime="2026-11-26">Released Nov 26, 2026</time>
+        </a>
+        <a class="card" href="./countdown/">
+          <span class="pill">Available</span>
+          <h2>Countdown</h2>
+          <p>Simple countdown app.</p>
+          <time class="released" datetime="2026-02-17">Released Feb 17, 2026</time>
         </a>
       </section>
     </main>
