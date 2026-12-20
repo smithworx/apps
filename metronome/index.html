@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A practice metronome with accents, subdivisions, tap tempo, a speed trainer, silent-bar training, and a session timer. Share your settings with a link."
+    />
+    <meta name="theme-color" content="#140d08" />
+    <title>Metronome</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/metronome.css" />
+  </head>
+  <body data-state="idle">
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div id="flash" class="flash" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <main class="app">
+      <header class="top">
+        <h1 class="brand">
+          Metronome
+          <span>Click · Accent · Practice</span>
+        </h1>
+        <button id="share" class="ghost-btn" type="button" title="Copy a link to these settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M10.6 13.4a1 1 0 0 1 0-1.4l3.4-3.4a3 3 0 1 1 4.2 4.2l-2 2a3 3 0 0 1-4.2 0 1 1 0 0 1 1.4-1.4 1 1 0 0 0 1.4 0l2-2a1 1 0 0 0-1.4-1.4L12 13.4a1 1 0 0 1-1.4 0Zm2.8-2.8a1 1 0 0 1 0 1.4L10 15.4a3 3 0 1 1-4.2-4.2l2-2a3 3 0 0 1 4.2 0 1 1 0 0 1-1.4 1.4 1 1 0 0 0-1.4 0l-2 2a1 1 0 0 0 1.4 1.4L12 10.6a1 1 0 0 1 1.4 0Z"
+            />
+          </svg>
+          <span id="share-label">Share</span>
+        </button>
+      </header>
+
+      <div class="layout">
+        <section class="stage" aria-label="Metronome">
+          <div class="pendulum">
+            <svg id="pend" viewBox="0 0 300 360" role="img" aria-label="Pendulum">
+              <defs>
+                <linearGradient id="wood" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#3a2415" />
+                  <stop offset="0.5" stop-color="#5a3a22" />
+                  <stop offset="1" stop-color="#2f1c10" />
+                </linearGradient>
+                <linearGradient id="brass" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#fde68a" />
+                  <stop offset="0.55" stop-color="#f59e0b" />
+                  <stop offset="1" stop-color="#b45309" />
+                </linearGradient>
+              </defs>
+              <path class="body" d="M70 346 L230 346 L178 28 Q150 10 122 28 Z" fill="url(#wood)" />
+              <rect class="slot" x="142" y="46" width="16" height="262" rx="8" />
+              <g id="scale"></g>
+              <g id="rod" class="rod-group">
+                <line class="rod" x1="150" y1="300" x2="150" y2="38" />
+                <g id="weight" class="weight">
+                  <rect x="126" y="-15" width="48" height="30" rx="7" fill="url(#brass)" />
+                  <rect x="126" y="-15" width="48" height="30" rx="7" class="weight-edge" />
+                  <line x1="134" y1="0" x2="166" y2="0" class="weight-line" />
+                </g>
+              </g>
+              <circle class="pivot" cx="150" cy="300" r="9" />
+              <rect class="foot" x="62" y="338" width="176" height="14" rx="4" />
+            </svg>
+          </div>
+
+          <div class="tempo">
+            <div class="tempo-row">
+              <button id="bpm-down" class="round-btn" type="button" aria-label="Slower">&minus;</button>
+              <label class="bpm-wrap">
+                <input id="bpm" class="bpm" type="number" inputmode="numeric" min="30" max="300" aria-label="Beats per minute" />
+                <span class="bpm-unit"><span id="pulse-sym">&#9833;</span> = BPM</span>
+              </label>
+              <button id="bpm-up" class="round-btn" type="button" aria-label="Faster">+</button>
+            </div>
+            <input id="bpm-range" class="range" type="range" min="30" max="300" step="1" aria-label="Tempo slider" />
+            <p id="tempo-name" class="tempo-name">Andante</p>
+          </div>
+
+          <div id="pads" class="pads" role="group" aria-label="Beat accents. Tap a beat to change its accent."></div>
+          <p class="pads-hint">Tap a beat to change its accent</p>
+
+          <p id="status" class="status" aria-live="off">Ready</p>
+
+          <div class="transport">
+            <button id="tap" class="tap-btn" type="button">
+              Tap
+              <small id="tap-count">tempo</small>
+            </button>
+            <button id="toggle" class="start-btn" type="button" aria-pressed="false">
+              <span class="start-icon" aria-hidden="true"></span>
+              <span id="toggle-label">Start</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="controls">
+          <div class="panel">
+            <h2>Time signature</h2>
+            <div id="presets" class="chips" role="group" aria-label="Time signature presets"></div>
+            <div class="custom-row">
+              <span class="custom-label">Beats per bar</span>
+              <div class="stepper">
+                <button id="beats-down" type="button" aria-label="Fewer beats">&minus;</button>
+                <output id="beats-out" aria-live="polite">4</output>
+                <button id="beats-up" type="button" aria-label="More beats">+</button>
+              </div>
+            </div>
+            <div class="custom-row">
+              <span class="custom-label">Each beat is a</span>
+              <div id="pulses" class="seg seg-sm" role="group" aria-label="Beat note value"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Subdivisions</h2>
+            <div id="subs" class="seg" role="group" aria-label="Subdivision"></div>
+            <p id="sub-hint" class="hint">Just the beat</p>
+          </div>
+
+          <div class="panel">
+            <h2>Sound</h2>
+            <div id="sounds" class="seg" role="group" aria-label="Click sound"></div>
+            <div class="vol-row">
+              <svg class="vol-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5Z" />
+              </svg>
+              <input id="volume" class="range" type="range" min="0" max="100" step="1" aria-label="Volume" />
+              <output id="volume-out" class="vol-out">80</output>
+            </div>
+            <label class="switch-row">
+              <span>Flash screen on the beat</span>
+              <input id="flash-toggle" type="checkbox" role="switch" />
+              <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="panel">
+            <h2>Practice tools</h2>
+
+            <div class="tool" id="tool-trainer">
+              <label class="switch-row">
+                <span>
+                  Speed trainer
+                  <small>Gradually speeds up as you play</small>
+                </span>
+                <input id="trainer-on" type="checkbox" role="switch" />
+                <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </label>
+              <div class="tool-body">
+                <p class="sentence">
+                  Add
+                  <span class="num"><input id="trainer-step" type="number" min="1" max="30" inputmode="numeric" aria-label="BPM to add" /></span>
+                  BPM every
+                  <span class="num"><input id="trainer-bars" type="number" min="1" max="32" inputmode="numeric" aria-label="Bars between increases" /></span>
+                  bars, up to
+                  <span class="num wide"><input id="trainer-max" type="number" min="30" max="300" inputmode="numeric" aria-label="Maximum BPM" /></span>
+                  BPM.
+                </p>
+              </div>
+            </div>
+
+            <div class="tool" id="tool-gap">
+              <label class="switch-row">
+                <span>
+                  Silent bars
+                  <small>Keep your own time when the click drops out</small>
+                </span>
+                <input id="gap-on" type="checkbox" role="switch" />
+                <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </label>
+              <div class="tool-body">
+                <p class="sentence">
+                  Play
+                  <span class="num"><input id="gap-play" type="number" min="1" max="16" inputmode="numeric" aria-label="Bars with click" /></span>
+                  bars, then mute
+                  <span class="num"><input id="gap-mute" type="number" min="1" max="8" inputmode="numeric" aria-label="Silent bars" /></span>
+                  bar(s).
+                </p>
+              </div>
+            </div>
+
+            <div class="tool" id="tool-timer">
+              <label class="switch-row">
+                <span>
+                  Session timer
+                  <small>Stops itself with a chime</small>
+                </span>
+                <input id="timer-on" type="checkbox" role="switch" />
+                <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </label>
+              <div class="tool-body">
+                <p class="sentence">
+                  Practice for
+                  <span class="num"><input id="timer-min" type="number" min="1" max="180" inputmode="numeric" aria-label="Minutes" /></span>
+                  minutes.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p class="foot">
+        <kbd>Space</kbd> start/stop · <kbd>T</kbd> tap · <kbd>&larr;</kbd><kbd>&rarr;</kbd> &plusmn;1 BPM
+        · <kbd>&uarr;</kbd><kbd>&darr;</kbd> &plusmn;5 · <kbd>Shift</kbd> &plusmn;10
+      </p>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

@@ -11,6 +11,7 @@ This repository contains lightweight apps, each in its own folder.
 
 - `countdown`: shareable countdown timer with live editing, quick picks, themes, optional progress bar, and calendar export
 - `feud`: family survey game (TV board, host panel, printable answers)
+- `metronome`: practice metronome with accents, subdivisions, tap tempo, speed trainer, silent bars, and session timer
 - `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)
 - `songbook`: Christmas songbook with lyrics and chords for guitar, ukulele, banjo, and mandolin
 - `tuner`: mic pitch tuner for guitar, banjo, ukulele, and chromatic
