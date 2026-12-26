@@ -1076,11 +1076,12 @@
       const res = await fetch("./private/lyrics.json", { cache: "no-store" });
       if (!res.ok) return;
       const incoming = (await res.json()).lyrics || {};
-      const added = Object.keys(incoming).filter(
-        (id) => byId[id]?.copyrighted && typeof incoming[id] === "string" && !lyrics[id],
+      // Local checkout: private/lyrics.json is the master copy, so refresh when it changes.
+      const updated = Object.keys(incoming).filter(
+        (id) => byId[id]?.copyrighted && typeof incoming[id] === "string" && lyrics[id] !== incoming[id],
       );
-      if (!added.length) return;
-      added.forEach((id) => (lyrics[id] = incoming[id]));
+      if (!updated.length) return;
+      updated.forEach((id) => (lyrics[id] = incoming[id]));
       saveLyrics();
       rerender();
     } catch {

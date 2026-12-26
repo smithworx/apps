@@ -48,16 +48,17 @@ Ordering below matches `songs.js` (section order, then song order).
 | 20 | `must-be-santa` | Must Be Santa | pending |
 | 21 | `frosty-the-snowman` | Frosty the Snowman | pending |
 | 22 | `santa-claus-is-coming-to-town` | Santa Claus Is Coming to Town | pending |
-| 23 | `deck-the-halls` | Deck the Halls | pending |
-| 24 | `we-wish-you-a-merry-christmas` | We Wish You a Merry Christmas | pending |
+| 23 | `im-gettin-nothin-for-christmas` | I'm Gettin' Nothin' for Christmas | **certified** |
+| 24 | `deck-the-halls` | Deck the Halls | pending |
+| 25 | `we-wish-you-a-merry-christmas` | We Wish You a Merry Christmas | pending |
 
 ### Cozy Classics
 
 | # | id | Title | Status |
 |---|----|-------|--------|
-| 25 | `blue-christmas` | Blue Christmas | pending |
-| 26 | `breath-of-heaven` | Breath of Heaven | pending |
-| 27 | `white-christmas` | White Christmas | pending |
-| 28 | `have-yourself-a-merry-little-christmas` | Have Yourself a Merry Little Christmas | pending |
+| 26 | `blue-christmas` | Blue Christmas | pending |
+| 27 | `breath-of-heaven` | Breath of Heaven | pending |
+| 28 | `white-christmas` | White Christmas | pending |
+| 29 | `have-yourself-a-merry-little-christmas` | Have Yourself a Merry Little Christmas | pending |
 
 When Matt certifies another song, flip its row to **certified** in this file (and only then treat the chart as locked).

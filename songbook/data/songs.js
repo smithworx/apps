@@ -63,27 +63,27 @@ window.SONGBOOK = {
           time: "3/4",
           strum: "D – D U D U (waltz)",
           credit: "Words: Anon., ca. 1883 · Music: William J. Kirkpatrick (Cradle Song) · Hymns no. 206 wording",
-          accuracy: { grade: "A", note: "Kirkpatrick Cradle Song guitar chart in D (Em on “bed”); LDS Hymns wording" },
+          accuracy: { grade: "A", note: "Matt’s D chart (G on the mid-line lift; line 4 A7–D–G–A7–D); same map on all verses; LDS Hymns wording" },
           body: `
-> Cradle Song (Kirkpatrick), the tune in Hymns no. 206 — guitar chart in D. Capo 3 with B shapes if you want hymnal F pitch.
+> Cradle Song (Kirkpatrick), the tune in Hymns no. 206 — guitar chart in D. Chord hits per Matt’s correction. Capo 3 with B shapes if you want hymnal F pitch.
 
 # Verse 1
-[D]Away in [A]a [D]manger, no crib for [B7]his [Em]bed,
-The [A7]little Lord [D]Jesus laid [E7]down his sweet [A]head;
-The [D]stars in the [A]heavens looked [D]down where [B7]he [Em]lay,
-The [A7]little Lord [D]Jesus, a[A7]sleep on the [D]hay.
+[D]Away in a manger, no [G]crib for his [D]bed,
+The [A7]little Lord Jesus laid [G]down his sweet [D]head;
+The [D]stars in the heavens looked [G]down where he [D]lay,
+The [A7]little Lord [D]Jesus, a[G]sleep on [A7]the [D]hay.
 
 # Verse 2
-The [D]cattle are [A]low[D]ing; the poor ba[B7]by [Em]wakes,
-But [A7]little Lord [D]Jesus, no [E7]crying he [A]makes.
-I [D]love thee, Lord [A]Je[D]sus; look down from [B7]the [Em]sky
-And [A7]stay by my [D]cradle till [A7]morning is [D]nigh.
+[D]The cattle are lowing; the [G]poor baby [D]wakes,
+But [A7]little Lord Jesus, no [G]crying he [D]makes.
+I [D]love thee, Lord Jesus; look [G]down from the [D]sky
+And [A7]stay by my [D]cradle till [G]morning [A7]is [D]nigh.
 
 # Verse 3
-Be [D]near me, Lord [A]Je[D]sus; I ask thee [B7]to [Em]stay
-Close [A7]by me for[D]ever, and [E7]love me, I [A]pray.
-Bless [D]all the dear [A]chil[D]dren in thy ten[B7]der [Em]care,
-And [A7]fit us for [D]heaven to [A7]live with thee [D]there.
+[D]Be near me, Lord Jesus; I [G]ask thee to [D]stay
+Close [A7]by me forever, and [G]love me, I [D]pray.
+Bless [D]all the dear children in [G]thy tender [D]care,
+And [A7]fit us for [D]heaven to [G]live with [A7]thee [D]there.
 `,
         },
         {
@@ -809,6 +809,46 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 | C | C |
 
 > Fm is the color chord on “cry / why / nice”; if it's awkward, play F. End cold on C, or add a final G7–C tag.
+`,
+        },
+        {
+          id: "im-gettin-nothin-for-christmas",
+          title: "I'm Gettin' Nothin' for Christmas",
+          key: "F",
+          time: "4/4",
+          strum: "D – D U – U D U (bouncy swing)",
+          credit: "Words & music: Sid Tepper and Roy C. Bennett, 1955 · Also known as Nuttin' for Christmas · Popularized by Barry Gordon with Art Mooney",
+          accuracy: { grade: "B", note: "Published key F; Matt’s capo-5 verse hits transposed back. Chorus still the earlier map." },
+          copyrighted: true,
+          body: `
+> Original sheet is in F. Capo 5 with C shapes if Bb is awkward. Verse hits per Matt’s correction.
+
+# Intro
+| F | C7 | F | C7 |
+
+# Verse
+| F | Bb | F | C7 F |
+| F | Bb | F | C7 F |
+| F | Bb | C7 | F |
+| Dm | Gm | C7 | F |
+
+# Chorus
+| F | C7 | F | C7 |
+| F | C7 | F | F |
+
+@Verse
+
+@Chorus
+
+@Verse
+
+@Chorus
+
+# Coda
+| Bb | Am | Gm | G7 |
+| Gm | C7 | F | C7 F |
+
+> Three verses, chorus after each, then the warning coda. Some arrangements open on the chorus.
 `,
         },
         {
