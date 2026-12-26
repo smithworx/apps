@@ -618,6 +618,7 @@ That [Gm]blessed Christmas [C7]morn.
       songs: [
         {
           id: "feliz-navidad",
+          certified: true,
           title: "Feliz Navidad",
           key: "C",
           time: "4/4",

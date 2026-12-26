@@ -41,7 +41,7 @@ Ordering below matches `songs.js` (section order, then song order).
 
 | # | id | Title | Status |
 |---|----|-------|--------|
-| 16 | `feliz-navidad` | Feliz Navidad | pending |
+| 16 | `feliz-navidad` | Feliz Navidad | **certified** |
 | 17 | `mele-kalikimaka` | Mele Kalikimaka | pending |
 | 18 | `jingle-bells` | Jingle Bells | pending |
 | 19 | `up-on-the-housetop` | Up on the Housetop | pending |
