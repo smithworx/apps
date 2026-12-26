@@ -18,12 +18,21 @@ vm.runInContext(songData.replace("window.SONGBOOK", "globalThis.SONGBOOK"), ctx)
 const { Chords, Sheet, SONGBOOK } = ctx;
 const errors = [];
 const ids = new Set();
+const agents = readFileSync(join(here, "../AGENTS.md"), "utf8");
+const certifiedInAgents = new Set(
+  [...agents.matchAll(/\|\s*`([^`]+)`\s*\|[^|]+\|\s*\*\*certified\*\*\s*\|/g)].map((m) => m[1]),
+);
+const certifiedInData = new Set();
 
 for (const section of SONGBOOK.sections) {
   for (const song of section.songs) {
     const where = `${section.id}/${song.id}`;
     if (ids.has(song.id)) errors.push(`${where}: duplicate id`);
     ids.add(song.id);
+    if (song.certified) certifiedInData.add(song.id);
+    if (Boolean(song.certified) !== certifiedInAgents.has(song.id)) {
+      errors.push(`${where}: certified flag does not match AGENTS.md`);
+    }
     for (const field of ["title", "key", "time", "credit", "body"]) {
       if (!song[field]) errors.push(`${where}: missing ${field}`);
     }
@@ -57,6 +66,13 @@ for (const section of SONGBOOK.sections) {
     const tag = song.copyrighted ? " [chords only]" : "";
     console.log(`${song.title.padEnd(40)} ${song.key.padEnd(3)} ${chords.join(" ").padEnd(34)} ${capos}${tag}`);
   }
+}
+
+for (const id of certifiedInAgents) {
+  if (!ids.has(id)) errors.push(`AGENTS.md certifies unknown song ${id}`);
+}
+if (certifiedInData.size !== certifiedInAgents.size) {
+  errors.push(`certified count mismatch: data ${certifiedInData.size}, AGENTS.md ${certifiedInAgents.size}`);
 }
 
 if (errors.length) {

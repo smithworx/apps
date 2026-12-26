@@ -61,4 +61,4 @@ Ordering below matches `songs.js` (section order, then song order).
 | 28 | `white-christmas` | White Christmas | pending |
 | 29 | `have-yourself-a-merry-little-christmas` | Have Yourself a Merry Little Christmas | pending |
 
-When Matt certifies another song, flip its row to **certified** in this file (and only then treat the chart as locked).
+When Matt certifies another song, flip its row to **certified** in this file, set `certified: true` on that song in `data/songs.js`, bump `songs.js?v=`, and only then treat the chart as locked. The index shows a small certified mark from that flag.

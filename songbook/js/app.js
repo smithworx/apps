@@ -321,9 +321,12 @@
                 ? `<span class="badge mine">Your lyrics</span>`
                 : `<span class="badge">Chords only</span>`
               : "";
+            const certified = song.certified
+              ? `<span class="certified" title="Certified chord hits" aria-label="Certified chord hits"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.1 8.15 7.05 10.1 10.95 5.9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
+              : "";
             return `<li><a href="#/song/${song.id}" class="song-link">
               <span class="num">${n}</span>
-              <span class="song-title">${esc(song.title)}</span>
+              <span class="song-title">${esc(song.title)}${certified}</span>
               ${badge}
               <span class="song-meta">${esc(song.key)} · ${esc(song.time)}</span>
             </a></li>`;
