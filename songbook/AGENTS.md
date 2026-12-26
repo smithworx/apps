@@ -41,7 +41,7 @@ Ordering below matches `songs.js` (section order, then song order).
 
 | # | id | Title | Status |
 |---|----|-------|--------|
-| 16 | `feliz-navidad` | Feliz Navidad | pending |
+| 16 | `feliz-navidad` | Feliz Navidad | **certified** |
 | 17 | `mele-kalikimaka` | Mele Kalikimaka | pending |
 | 18 | `jingle-bells` | Jingle Bells | pending |
 | 19 | `up-on-the-housetop` | Up on the Housetop | pending |
@@ -61,4 +61,4 @@ Ordering below matches `songs.js` (section order, then song order).
 | 28 | `white-christmas` | White Christmas | pending |
 | 29 | `have-yourself-a-merry-little-christmas` | Have Yourself a Merry Little Christmas | pending |
 
-When Matt certifies another song, flip its row to **certified** in this file (and only then treat the chart as locked).
+When Matt certifies another song, flip its row to **certified** in this file, set `certified: true` on that song in `data/songs.js`, bump `songs.js?v=`, and only then treat the chart as locked. The index shows a small certified mark from that flag.
