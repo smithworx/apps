@@ -832,10 +832,10 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
           time: "4/4",
           strum: "D – D U – U D U (bouncy swing)",
           credit: "Words & music: Sid Tepper and Roy C. Bennett, 1955 · Also known as Nuttin' for Christmas · Popularized by Barry Gordon with Art Mooney",
-          accuracy: { grade: "B", note: "Published key F; Matt’s capo-5 verse hits transposed back. Chorus still the earlier map." },
+          accuracy: { grade: "A", note: "Published key F; Matt's capo-5 verse and chorus hits transposed back" },
           copyrighted: true,
           body: `
-> Original sheet is in F. Capo 5 with C shapes if Bb is awkward. Verse hits per Matt’s correction.
+> Original sheet is in F. Capo 5 with C shapes if Bb is awkward. Verse and chorus hits per Matt's correction.
 
 # Intro
 | F | C7 | F | C7 |
@@ -847,7 +847,7 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 | Dm | Gm | C7 | F |
 
 # Chorus
-| F | C7 | F | C7 |
+| C7 F | C7 | F | C7 F |
 | F | C7 | F | F |
 
 @Verse
