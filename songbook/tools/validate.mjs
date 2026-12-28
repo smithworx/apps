@@ -73,6 +73,9 @@ for (const section of SONGBOOK.sections) {
       if (!song[field]) errors.push(`${where}: missing ${field}`);
     }
     if (/©/.test(song.credit || "") && !song.copyrighted) errors.push(`${where}: credit has © but copyrighted is not set`);
+    if (song.aka != null && !(Array.isArray(song.aka) && song.aka.every((t) => typeof t === "string" && t))) {
+      errors.push(`${where}: aka must be a list of titles`);
+    }
     const sections = Sheet.parse(song.body);
     for (const s of sections) {
       for (const line of s.lines) {

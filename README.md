@@ -15,7 +15,7 @@ This repository contains lightweight apps, each in its own folder.
 - `hunch`: Wits & Wagers-style family game (TV board, phones as controllers, printable mat and sheets)
 - `metronome`: practice metronome with accents, subdivisions, tap tempo, speed trainer, silent bars, and session timer
 - `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)
-- `songbook`: Christmas songbook with lyrics and chords for guitar, ukulele, banjo, and mandolin
+- `songbook`: Family songbook (Christmas and Campfire books) with lyrics and chords for guitar, ukulele, banjo, and mandolin
 - `stratagem`: chess with Stratego-style hidden armies (vs computer or pass-and-play)
 - `tuner`: mic pitch tuner for guitar, banjo, ukulele, and chromatic
 

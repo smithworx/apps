@@ -16,13 +16,18 @@
 //   B  solid standard arrangement; hymnal lyrics OK or common PD chart, not syllable-audited
 //   C  workable singalong; simplified or approximate changes
 //
-// Collections are the books (Christmas, …). Each section names its collection; song and
+// aka: other titles the song goes by; search matches them too.
+//
+// Collections are the books (Christmas here; Campfire in data/campfire.js, which loads after
+// this file and pushes its own collection and sections). Each section names its collection; song and
 // section ids must stay unique across every collection because links, saved settings,
 // saved lyrics and share links are keyed by song id. To rename a song id, add the old id
 // to `redirects` so existing links keep working.
 // season: { from: "MM-DD", to: "MM-DD" } (may wrap the year end) or null for year-round.
+// An in-season collection is featured at the top of the library; it is never hidden.
+// theme: "winter" (snow, evergreen) or "campfire" (ember palette).
 window.SONGBOOK = {
-  title: "Christmas Songbook",
+  title: "Songbook",
   collections: [
     {
       id: "christmas",
@@ -846,6 +851,7 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
           id: "im-gettin-nothin-for-christmas",
           certified: true,
           title: "I'm Gettin' Nothin' for Christmas",
+          aka: ["Nuttin' for Christmas"],
           key: "F",
           time: "4/4",
           strum: "D – D U – U D U (bouncy swing)",
