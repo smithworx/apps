@@ -1,7 +1,7 @@
 # Songbook — Agent Notes
 
 Live: https://apps.smithworx.com/songbook  
-Data: [`data/songs.js`](data/songs.js) (title, Christmas) · [`data/campfire.js`](data/campfire.js) (Campfire) · validate with `node tools/validate.mjs`  
+Data: [`data/songs.js`](data/songs.js) (title, Christmas) · [`data/campfire.js`](data/campfire.js) (Campfire) · [`data/hymns.js`](data/hymns.js) (Hymns) · validate with `node tools/validate.mjs`  
 Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 
 ## Rules
@@ -10,7 +10,7 @@ Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 - Copyrighted songs stay chords-only in the public repo; lyrics live in `private/lyrics.json` (gitignored). Do not commit that folder.
 - Full public lyrics only for traditional songs whose words were published before 1931, using the old verse set with no modern added verses; the `credit` names the source and year. Everything else is `copyrighted: true`. When in doubt, chords only.
 - Song ids are permanent: links, saved settings, saved lyrics and share links are keyed by them. If an id must change, add the old id to `redirects` in `data/songs.js`.
-- Every section names its `collection` (Christmas in `data/songs.js`, Campfire in `data/campfire.js`); every song needs a row (certified or pending) in the inventory below.
+- Every section names its `collection` (Christmas in `data/songs.js`, Campfire in `data/campfire.js`, Hymns in `data/hymns.js`); every song needs a row (certified or pending) in the inventory below.
 - After editing a `data/*.js` file, bump the `?v=` on its `<script>` in `index.html`, run validate, then commit/deploy only when asked.
 - When Matt corrects ChordPro, apply his exact hits and propagate the same map to other verses that share the melody.
 
@@ -92,5 +92,35 @@ Ordering below matches the data files (collection, then section, then song order
 | 12 | `michael-row-the-boat-ashore` | Michael, Row the Boat Ashore | pending |
 | 13 | `down-by-the-riverside` | Down by the Riverside | pending |
 | 14 | `wade-in-the-water` | Wade in the Water | pending |
+
+### Hymns — Grace & Praise
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 1 | `amazing-grace` | Amazing Grace | pending |
+| 2 | `come-thou-fount` | Come, Thou Fount of Every Blessing | pending |
+| 3 | `be-thou-my-vision` | Be Thou My Vision | pending |
+| 4 | `it-is-well-with-my-soul` | It Is Well with My Soul | pending |
+| 5 | `for-the-beauty-of-the-earth` | For the Beauty of the Earth | pending |
+| 6 | `joyful-joyful-we-adore-thee` | Joyful, Joyful, We Adore Thee | pending |
+
+### Hymns — Faith & Comfort
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 7 | `nearer-my-god-to-thee` | Nearer, My God, to Thee | pending |
+| 8 | `abide-with-me` | Abide with Me! | pending |
+| 9 | `i-need-thee-every-hour` | I Need Thee Every Hour | pending |
+| 10 | `how-firm-a-foundation` | How Firm a Foundation | pending |
+| 11 | `sweet-hour-of-prayer` | Sweet Hour of Prayer | pending |
+
+### Hymns — Pioneer & Restoration Hymns
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 12 | `come-come-ye-saints` | Come, Come, Ye Saints | pending |
+| 13 | `the-spirit-of-god` | The Spirit of God | pending |
+| 14 | `a-poor-wayfaring-man-of-grief` | A Poor Wayfaring Man of Grief | pending |
+| 15 | `redeemer-of-israel` | Redeemer of Israel | pending |
 
 When Matt certifies another song, flip its row to **certified** in this file, set `certified: true` on that song in its data file, bump that file's `?v=`, and only then treat the chart as locked. The song lists show a small certified mark from that flag.

@@ -68,6 +68,35 @@
   --chorus-bg: #2e1f14;
 }
 
+/* Hymns book: classic navy & gilt hymnal palette. */
+[data-theme="light"][data-book="hymns"] {
+  --bg: #f8f6f0;
+  --bg-2: #e2e8f2;
+  --paper: #fffefb;
+  --ink: #1b2230;
+  --muted: #5a6374;
+  --line: #d9dfea;
+  --accent: #1d3557;
+  --accent-ink: #f8f6f0;
+  --chord: #9b2226;
+  --gold: #a67c2e;
+  --chorus-bg: #eef2f8;
+}
+
+[data-theme="dark"][data-book="hymns"] {
+  --bg: #0e1624;
+  --bg-2: #1c2c47;
+  --paper: #141f33;
+  --ink: #f1f0ea;
+  --muted: #a6b4ca;
+  --line: #2a3c59;
+  --accent: #e5be67;
+  --accent-ink: #121c2e;
+  --chord: #e5be67;
+  --gold: #e5be67;
+  --chorus-bg: #1a2942;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -489,12 +518,20 @@ select {
   --card-accent: #b4531f;
 }
 
+.book-card[data-book="hymns"] {
+  --card-accent: #1d3557;
+}
+
 [data-theme="dark"] .book-card[data-book="winter"] {
   --card-accent: #6fbf8e;
 }
 
 [data-theme="dark"] .book-card[data-book="campfire"] {
   --card-accent: #f59e57;
+}
+
+[data-theme="dark"] .book-card[data-book="hymns"] {
+  --card-accent: #8cb4e8;
 }
 
 .book-card:hover {
