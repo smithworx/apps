@@ -61,7 +61,7 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 1.25rem;
-        margin-bottom: 2.3rem;
+        margin-bottom: 1.65rem;
       }
 
       .hero-copy {
@@ -153,6 +153,114 @@
         background: #111827;
       }
 
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.1rem;
+        animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: 180ms;
+      }
+
+      .count {
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        opacity: 0.7;
+      }
+
+      .sort-controls {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .sort-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--muted);
+        opacity: 0.75;
+      }
+
+      .sort-group {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.26);
+        background: var(--panel);
+        backdrop-filter: blur(6px);
+      }
+
+      .sort-btn,
+      .sort-dir {
+        appearance: none;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--muted);
+        border: 1px solid transparent;
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          color 150ms ease,
+          background 150ms ease,
+          border-color 150ms ease,
+          transform 120ms ease;
+      }
+
+      .sort-btn {
+        padding: 0.34rem 0.78rem;
+        background: transparent;
+      }
+
+      .sort-btn:hover {
+        color: var(--text);
+      }
+
+      .sort-btn[aria-pressed="true"] {
+        color: #bbf7d0;
+        background: rgba(16, 185, 129, 0.34);
+        border-color: rgba(52, 211, 153, 0.5);
+      }
+
+      .sort-dir {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+        padding: 0.44rem 0.82rem;
+        background: var(--panel);
+        border-color: rgba(148, 163, 184, 0.26);
+        backdrop-filter: blur(6px);
+      }
+
+      .sort-dir:hover {
+        color: var(--text);
+        border-color: rgba(52, 211, 153, 0.55);
+      }
+
+      .sort-dir:active,
+      .sort-btn:active {
+        transform: scale(0.97);
+      }
+
+      .sort-btn:focus-visible,
+      .sort-dir:focus-visible {
+        outline: 2px solid #34d399;
+        outline-offset: 2px;
+      }
+
+      .sort-dir .dir-arrow {
+        color: #6ee7b7;
+        font-size: 0.85rem;
+        line-height: 1;
+      }
+
       .grid {
         display: grid;
         gap: 1rem;
@@ -166,7 +274,8 @@
         --ry: 0deg;
         position: relative;
         overflow: hidden;
-        display: block;
+        display: flex;
+        flex-direction: column;
         text-decoration: none;
         color: inherit;
         padding: 1.2rem 1.2rem 1.25rem;
@@ -309,18 +418,32 @@
         color: var(--muted);
       }
 
-      .released {
-        display: block;
-        margin-top: 0.75rem;
-        font-size: 0.75rem;
+      .dates {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.15rem 0.35rem;
+        margin-top: auto;
+        padding-top: 0.85rem;
+        font-size: 0.71rem;
         font-weight: 500;
         color: var(--muted);
-        opacity: 0.6;
+      }
+
+      .date-primary {
+        color: #e2e8f0;
+        opacity: 0.82;
+      }
+
+      .date-sep,
+      .date-secondary {
+        opacity: 0.55;
       }
 
       .pill {
         display: inline-flex;
         align-items: center;
+        align-self: flex-start;
         margin-bottom: 0.75rem;
         padding: 0.25rem 0.58rem;
         font-size: 0.72rem;
@@ -356,9 +479,12 @@
       @media (prefers-reduced-motion: reduce) {
         .card,
         .card::before,
-        .card h2::after {
+        .card h2::after,
+        .sort-btn,
+        .sort-dir {
           transition: none;
         }
+        .toolbar,
         .card,
         .pill::before,
         .card.hot::after,
@@ -417,75 +543,307 @@
         </div>
       </div>
 
+      <div class="toolbar">
+        <span class="count">10 apps</span>
+        <div class="sort-controls">
+          <span class="sort-label" id="sort-label">Sort by</span>
+          <div class="sort-group" role="group" aria-labelledby="sort-label">
+            <button type="button" class="sort-btn" data-sort="updated" aria-pressed="true">Updated</button>
+            <button type="button" class="sort-btn" data-sort="created" aria-pressed="false">Created</button>
+          </div>
+          <button
+            type="button"
+            class="sort-dir"
+            data-dir="desc"
+            aria-label="Sort order: newest first. Click to switch to oldest first."
+          >
+            <span class="dir-arrow" aria-hidden="true">&darr;</span>
+            <span class="dir-text">Newest</span>
+          </button>
+        </div>
+      </div>
+
       <section class="grid" aria-label="App list">
-        <a class="card" style="--i: 0" href="./flip7/">
+        <a
+          class="card"
+          style="--i: 0"
+          href="./flip7/"
+          data-created="2026-12-27T17:52"
+          data-updated="2026-12-27T18:12"
+        >
           <span class="pill">Available</span>
           <h2>Flip 7</h2>
           <p>Press-your-luck card game — Classic &amp; With a Vengeance editions: chase 7 numbers without busting, unleash take-that cards, race to 200.</p>
-          <time class="released" datetime="2026-12-27">Released Dec 27, 2026</time>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-27">Created Dec 27, 2026</time>
+          </div>
         </a>
-        <a class="card" style="--i: 1" href="./fuse/">
-          <span class="pill">Available</span>
-          <h2>Short Fuse</h2>
-          <p>Hot-potato party game for any size group: name something, pass the bomb, and don't be holding it when it blows.</p>
-          <time class="released" datetime="2026-12-20">Released Dec 20, 2026</time>
-        </a>
-        <a class="card" style="--i: 2" href="./hunch/">
-          <span class="pill">Available</span>
-          <h2>Hunch</h2>
-          <p>Wits &amp; Wagers-style family game: guess on your phone, bet on the closest guess, board on the TV.</p>
-          <time class="released" datetime="2026-12-20">Released Dec 20, 2026</time>
-        </a>
-        <a class="card" style="--i: 3" href="./stratagem/">
-          <span class="pill">Available</span>
-          <h2>Stratagem</h2>
-          <p>Chess meets Stratego: hidden armies, bluffing by movement, and a King to find.</p>
-          <time class="released" datetime="2026-12-20">Released Dec 20, 2026</time>
-        </a>
-        <a class="card" style="--i: 4" href="./metronome/">
-          <span class="pill">Available</span>
-          <h2>Metronome</h2>
-          <p>Accents, subdivisions, tap tempo, and a speed trainer for practice.</p>
-          <time class="released" datetime="2026-12-19">Released Dec 19, 2026</time>
-        </a>
-        <a class="card" style="--i: 5" href="./songbook/">
+        <a
+          class="card"
+          style="--i: 1"
+          href="./songbook/"
+          data-created="2026-12-12T11:44"
+          data-updated="2026-12-27T17:44"
+        >
           <span class="pill">Available</span>
           <h2>Songbook</h2>
           <p>Christmas carols and campfire songs. Lyrics and chords, with optional finger charts for popular string instruments.</p>
-          <time class="released" datetime="2026-12-12">Released Dec 12, 2026</time>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-27">Updated Dec 27, 2026</time>
+            <span class="date-sep" aria-hidden="true">&middot;</span>
+            <time class="date-secondary" datetime="2026-12-12">Created Dec 12, 2026</time>
+          </div>
         </a>
-        <a class="card" style="--i: 6" href="./tuner/">
+        <a
+          class="card"
+          style="--i: 2"
+          href="./fuse/"
+          data-created="2026-12-20T01:00"
+          data-updated="2026-12-20T01:00"
+        >
           <span class="pill">Available</span>
-          <h2>Tuner</h2>
-          <p>Mic-based tuner for string instruments.</p>
-          <time class="released" datetime="2026-12-05">Released Dec 5, 2026</time>
+          <h2>Short Fuse</h2>
+          <p>Hot-potato party game for any size group: name something, pass the bomb, and don't be holding it when it blows.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-20">Created Dec 20, 2026</time>
+          </div>
         </a>
-        <a class="card" style="--i: 7" href="./sharkboard/">
+        <a
+          class="card"
+          style="--i: 3"
+          href="./hunch/"
+          data-created="2026-12-20T00:36"
+          data-updated="2026-12-20T00:51"
+        >
           <span class="pill">Available</span>
-          <h2>Scoreboard</h2>
-          <p>Big scoreboard, game presets, and a synced player display.</p>
-          <time class="released" datetime="2026-12-05">Released Dec 5, 2026</time>
+          <h2>Hunch</h2>
+          <p>Wits &amp; Wagers-style family game: guess on your phone, bet on the closest guess, board on the TV.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-20">Created Dec 20, 2026</time>
+          </div>
         </a>
-        <a class="card" style="--i: 8" href="./feud/">
+        <a
+          class="card"
+          style="--i: 4"
+          href="./stratagem/"
+          data-created="2026-12-20T00:25"
+          data-updated="2026-12-20T00:25"
+        >
           <span class="pill">Available</span>
-          <h2>Feud!</h2>
-          <p>Family survey game with a TV board, host panel, and printable answers.</p>
-          <time class="released" datetime="2026-11-26">Released Nov 26, 2026</time>
+          <h2>Stratagem</h2>
+          <p>Chess meets Stratego: hidden armies, bluffing by movement, and a King to find.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-20">Created Dec 20, 2026</time>
+          </div>
         </a>
-        <a class="card" style="--i: 9" href="./countdown/">
+        <a
+          class="card"
+          style="--i: 5"
+          href="./metronome/"
+          data-created="2026-12-19T23:59"
+          data-updated="2026-12-19T23:59"
+        >
+          <span class="pill">Available</span>
+          <h2>Metronome</h2>
+          <p>Accents, subdivisions, tap tempo, and a speed trainer for practice.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-19">Created Dec 19, 2026</time>
+          </div>
+        </a>
+        <a
+          class="card"
+          style="--i: 6"
+          href="./countdown/"
+          data-created="2026-02-17T14:15"
+          data-updated="2026-12-19T23:53"
+        >
           <span class="pill">Available</span>
           <h2>Countdown</h2>
           <p>Simple countdown app.</p>
-          <time class="released" datetime="2026-02-17">Released Feb 17, 2026</time>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-19">Updated Dec 19, 2026</time>
+            <span class="date-sep" aria-hidden="true">&middot;</span>
+            <time class="date-secondary" datetime="2026-02-17">Created Feb 17, 2026</time>
+          </div>
+        </a>
+        <a
+          class="card"
+          style="--i: 7"
+          href="./sharkboard/"
+          data-created="2026-12-05T15:06"
+          data-updated="2026-12-19T23:17"
+        >
+          <span class="pill">Available</span>
+          <h2>Scoreboard</h2>
+          <p>Big scoreboard, game presets, and a synced player display.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-19">Updated Dec 19, 2026</time>
+            <span class="date-sep" aria-hidden="true">&middot;</span>
+            <time class="date-secondary" datetime="2026-12-05">Created Dec 5, 2026</time>
+          </div>
+        </a>
+        <a
+          class="card"
+          style="--i: 8"
+          href="./feud/"
+          data-created="2026-11-26T11:48"
+          data-updated="2026-12-12T14:31"
+        >
+          <span class="pill">Available</span>
+          <h2>Feud!</h2>
+          <p>Family survey game with a TV board, host panel, and printable answers.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-12">Updated Dec 12, 2026</time>
+            <span class="date-sep" aria-hidden="true">&middot;</span>
+            <time class="date-secondary" datetime="2026-11-26">Created Nov 26, 2026</time>
+          </div>
+        </a>
+        <a
+          class="card"
+          style="--i: 9"
+          href="./tuner/"
+          data-created="2026-12-05T23:28"
+          data-updated="2026-12-05T23:28"
+        >
+          <span class="pill">Available</span>
+          <h2>Tuner</h2>
+          <p>Mic-based tuner for string instruments.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-05">Created Dec 5, 2026</time>
+          </div>
         </a>
       </section>
     </main>
     <script>
       (() => {
         const grid = document.querySelector(".grid");
-        const cards = [...grid.querySelectorAll(".card")];
+        let cards = [...grid.querySelectorAll(".card")];
+        const sortBtns = [...document.querySelectorAll(".sort-btn")];
+        const dirBtn = document.querySelector(".sort-dir");
+        const countEl = document.querySelector(".count");
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         const MAX_TILT = reduce ? 0 : 6;
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+        let sortBy = "updated";
+        let sortDir = "desc";
+
+        if (countEl) countEl.textContent = `${cards.length} ${cards.length === 1 ? "app" : "apps"}`;
+
+        const formatDate = (iso) => {
+          const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+          return `${MONTHS[m - 1]} ${d}, ${y}`;
+        };
+
+        const renderDates = (card) => {
+          const box = card.querySelector(".dates");
+          if (!box) return;
+          const created = card.dataset.created || "";
+          const updated = card.dataset.updated || created;
+          const createdDay = created.slice(0, 10);
+          const updatedDay = updated.slice(0, 10);
+
+          box.textContent = "";
+          const addTime = (label, day, cls) => {
+            const t = document.createElement("time");
+            t.className = cls;
+            t.dateTime = day;
+            t.textContent = `${label} ${formatDate(day)}`;
+            box.append(t);
+          };
+
+          if (createdDay === updatedDay) {
+            addTime("Created", createdDay, "date-primary");
+            return;
+          }
+
+          const addSep = () => {
+            const s = document.createElement("span");
+            s.className = "date-sep";
+            s.setAttribute("aria-hidden", "true");
+            s.textContent = "\u00b7";
+            box.append(s);
+          };
+
+          if (sortBy === "updated") {
+            addTime("Updated", updatedDay, "date-primary");
+            addSep();
+            addTime("Created", createdDay, "date-secondary");
+          } else {
+            addTime("Created", createdDay, "date-primary");
+            addSep();
+            addTime("Updated", updatedDay, "date-secondary");
+          }
+        };
+
+        const applySort = (animate) => {
+          const first = animate && !reduce
+            ? new Map(cards.map((c) => [c, c.getBoundingClientRect()]))
+            : null;
+
+          cards.sort((a, b) => {
+            const av = a.dataset[sortBy] || a.dataset.created || "";
+            const bv = b.dataset[sortBy] || b.dataset.created || "";
+            let diff = av.localeCompare(bv);
+            if (diff === 0) {
+              const other = sortBy === "updated" ? "created" : "updated";
+              diff = (a.dataset[other] || "").localeCompare(b.dataset[other] || "");
+            }
+            return sortDir === "desc" ? -diff : diff;
+          });
+
+          cards.forEach((card, i) => {
+            card.style.setProperty("--i", i);
+            renderDates(card);
+            grid.append(card);
+          });
+
+          if (first) {
+            cards.forEach((card) => {
+              const prev = first.get(card);
+              const next = card.getBoundingClientRect();
+              const dx = prev.left - next.left;
+              const dy = prev.top - next.top;
+              if (!dx && !dy) return;
+              card.animate(
+                [
+                  { transform: `translate(${dx}px, ${dy}px)` },
+                  { transform: "translate(0, 0)" },
+                ],
+                { duration: 320, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+              );
+            });
+          }
+
+          sortBtns.forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.sort === sortBy));
+          });
+          dirBtn.dataset.dir = sortDir;
+          dirBtn.querySelector(".dir-arrow").textContent = sortDir === "desc" ? "\u2193" : "\u2191";
+          dirBtn.querySelector(".dir-text").textContent = sortDir === "desc" ? "Newest" : "Oldest";
+          dirBtn.setAttribute(
+            "aria-label",
+            sortDir === "desc"
+              ? "Sort order: newest first. Click to switch to oldest first."
+              : "Sort order: oldest first. Click to switch to newest first."
+          );
+        };
+
+        sortBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = btn.dataset.sort;
+            if (next === sortBy) return;
+            sortBy = next;
+            applySort(true);
+          });
+        });
+
+        dirBtn.addEventListener("click", () => {
+          sortDir = sortDir === "desc" ? "asc" : "desc";
+          applySort(true);
+        });
+
+        applySort(false);
 
         {
           cards.forEach((card) => {
@@ -531,7 +889,9 @@
         addEventListener("keydown", (e) => {
           const next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
           if (!next) return;
-          const i = cards.indexOf(document.activeElement);
+          const active = document.activeElement;
+          if (active && active !== document.body && !cards.includes(active)) return;
+          const i = cards.indexOf(active);
           const target = cards[(i + next + cards.length) % cards.length];
           if (i === -1 && next === -1) return;
           e.preventDefault();
