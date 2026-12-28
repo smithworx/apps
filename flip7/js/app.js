@@ -1,23 +1,28 @@
-/* Flip 7 — Main UI controller, rendering, persistence, and game loop. */
+/* Flip 7 — Main UI controller (Classic + With a Vengeance). */
 
 import {
   ACTIONS,
   CARD_KINDS,
   DEFAULT_TARGET_SCORE,
+  EDITIONS,
   FLIP7_TARGET,
+  SPECIALS,
   canStay,
+  chooseCard,
   chooseTarget,
+  clearSwapFirstPick,
   computeRoundScore,
   createGame,
   getDeckBreakdown,
   getHitOdds,
+  hasSpecial,
   playerHit,
   playerStay,
   startNextRound,
   stepDeal,
   stepFlip3,
 } from "./rules.js";
-import { decideActionTarget, decideTurnAction } from "./ai.js";
+import { decideActionTarget, decideCardChoice, decideTurnAction } from "./ai.js";
 import * as SFX from "./audio.js";
 import * as FX from "./fx.js";
 
@@ -63,11 +68,14 @@ const $ = (id) => document.getElementById(id);
 const els = {
   screenSetup: $("screen-setup"),
   screenPlay: $("screen-play"),
+  heroFan: $("hero-fan"),
+  brandSub: $("brand-sub"),
   resumeBanner: $("resume-banner"),
   resumeMeta: $("resume-meta"),
   btnResume: $("btn-resume"),
   btnDiscardSave: $("btn-discard-save"),
 
+  editionGrid: $("edition-grid"),
   setupPlayerCount: $("setup-player-count"),
   setupPlayers: $("setup-players"),
   btnAddHuman: $("btn-add-human"),
@@ -80,6 +88,7 @@ const els = {
   btnStart: $("btn-start"),
   btnSetupRules: $("btn-setup-rules"),
 
+  metaEdition: $("meta-edition"),
   metaRound: $("meta-round"),
   metaTarget: $("meta-target"),
   btnDeck: $("btn-deck"),
@@ -132,6 +141,7 @@ let victoryModalShown = false;
 
 function defaultPrefs() {
   return {
+    edition: EDITIONS.CLASSIC,
     players: PRESETS.solo.map((p) => ({ ...p })),
     targetScore: DEFAULT_TARGET_SCORE,
     speed: "normal",
@@ -155,6 +165,7 @@ function loadPrefs() {
           }))
         : base.players;
     return {
+      edition: parsed.edition === EDITIONS.VENGEANCE ? EDITIONS.VENGEANCE : EDITIONS.CLASSIC,
       players,
       targetScore: [100, 200, 300].includes(Number(parsed.targetScore))
         ? Number(parsed.targetScore)
@@ -181,6 +192,8 @@ function loadSavedGame() {
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.players) || parsed.players.length < 2) return null;
     if (parsed.phase === "game-over") return null;
+    if (!parsed.edition) parsed.edition = EDITIONS.CLASSIC;
+    if (!Array.isArray(parsed.pendingForceStay)) parsed.pendingForceStay = [];
     return parsed;
   } catch {
     return null;
@@ -228,24 +241,46 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function renderCardHtml(card, extraClass = "") {
+function renderCardHtml(card, extraClass = "", dataAttrs = "") {
   if (!card) {
     return `<div class="card-back"><span>FLIP 7</span></div>`;
   }
   if (card.kind === CARD_KINDS.NUMBER) {
     const copies = card.value === 0 ? 1 : card.value;
+    let specialCls = "";
+    let subText = `×${copies}`;
+    let corner = String(card.value);
+    if (card.special === SPECIALS.THE_ZERO) {
+      specialCls = "special-the-zero";
+      subText = "ZERO!";
+      corner = "☠";
+    } else if (card.special === SPECIALS.UNLUCKY_7) {
+      specialCls = "special-unlucky-7";
+      subText = "WIPE";
+      corner = "⚡7";
+    } else if (card.special === SPECIALS.LUCKY_13) {
+      specialCls = "special-lucky-13";
+      subText = "LUCKY";
+      corner = "★13";
+    }
     return `
-      <div class="fcard fcard-num num-${card.value} ${extraClass}">
-        <span class="fcard-corner">${card.value}</span>
+      <div class="fcard fcard-num num-${card.value} ${specialCls} ${extraClass}" ${dataAttrs}>
+        <span class="fcard-corner">${corner}</span>
         <span class="fcard-main">${card.value}</span>
-        <span class="fcard-sub">×${copies}</span>
+        <span class="fcard-sub">${subText}</span>
       </div>
     `;
   }
   if (card.kind === CARD_KINDS.MODIFIER) {
-    const cls = card.isMultiplier ? "mod-x2" : "";
+    const cls = card.isMultiplier
+      ? "mod-x2"
+      : card.isDivider
+        ? "mod-div2"
+        : card.isNegative
+          ? "mod-neg"
+          : "";
     return `
-      <div class="fcard fcard-mod ${cls} ${extraClass}">
+      <div class="fcard fcard-mod ${cls} ${extraClass}" ${dataAttrs}>
         <span class="fcard-corner">${escapeHtml(card.label)}</span>
         <span class="fcard-main">${escapeHtml(card.label)}</span>
       </div>
@@ -256,14 +291,24 @@ function renderCardHtml(card, extraClass = "") {
     [ACTIONS.FREEZE]: "❄",
     [ACTIONS.FLIP3]: "⚡",
     [ACTIONS.SECOND_CHANCE]: "♥",
+    [ACTIONS.JUST_ONE_MORE]: "+1",
+    [ACTIONS.FLIP4]: "⚡4",
+    [ACTIONS.SWAP]: "⇄",
+    [ACTIONS.STEAL]: "✋",
+    [ACTIONS.DISCARD]: "✕",
   };
   const labelMap = {
     [ACTIONS.FREEZE]: "FREEZE",
     [ACTIONS.FLIP3]: "FLIP THREE",
     [ACTIONS.SECOND_CHANCE]: "SECOND CHANCE",
+    [ACTIONS.JUST_ONE_MORE]: "JUST 1 MORE",
+    [ACTIONS.FLIP4]: "FLIP FOUR!",
+    [ACTIONS.SWAP]: "SWAP",
+    [ACTIONS.STEAL]: "STEAL",
+    [ACTIONS.DISCARD]: "DISCARD",
   };
   return `
-    <div class="fcard fcard-action action-${card.action} ${extraClass}">
+    <div class="fcard fcard-action action-${card.action} ${extraClass}" ${dataAttrs}>
       <span class="fcard-corner">${iconMap[card.action] || "★"}</span>
       <span class="fcard-main">${labelMap[card.action] || escapeHtml(card.label)}</span>
     </div>
@@ -271,11 +316,14 @@ function renderCardHtml(card, extraClass = "") {
 }
 
 function formatBreakdown(b) {
+  if (b.zeroed) return "The Zero (0 pts)";
   if (b.total === 0 && b.numberSum === 0 && b.bonusSum === 0) return "0 pts";
   const parts = [];
   if (b.hasX2) parts.push(`${b.numberSum} × 2`);
+  else if (b.hasDiv2) parts.push(`${b.numberSum} ÷ 2`);
   else if (b.numberSum > 0) parts.push(`${b.numberSum}`);
   if (b.bonusSum > 0) parts.push(`+${b.bonusSum}`);
+  else if (b.bonusSum < 0) parts.push(`−${Math.abs(b.bonusSum)}`);
   if (b.flip7Bonus > 0) parts.push(`+${b.flip7Bonus} Flip 7`);
   return parts.length ? parts.join(" ") : "0";
 }
@@ -290,8 +338,21 @@ function triggerEffectsForEvent(evt) {
       SFX.playNumber(count);
       break;
     }
+    case "special-lucky-13":
+      SFX.playLucky13();
+      break;
+    case "special-the-zero":
+      SFX.playVengeancePenalty();
+      break;
+    case "unlucky-7":
+      SFX.playUnlucky7();
+      FX.burstBust();
+      break;
     case "modifier":
       SFX.playModifier();
+      break;
+    case "vengeance-modifier":
+      SFX.playVengeancePenalty();
       break;
     case "stay":
       SFX.playStay();
@@ -301,7 +362,14 @@ function triggerEffectsForEvent(evt) {
       FX.burstFreeze();
       break;
     case "flip3-start":
+    case "flip4-start":
+    case "just-one-more-start":
       SFX.playFlip3();
+      break;
+    case "swap":
+    case "steal":
+    case "discard":
+      SFX.playSwapSteal();
       break;
     case "second-chance-keep":
     case "second-chance-gifted":
@@ -317,6 +385,7 @@ function triggerEffectsForEvent(evt) {
       FX.burstFlip7();
       break;
     case "choose-target":
+    case "choose-card":
     case "action-queued":
       SFX.playDeal();
       break;
@@ -331,9 +400,46 @@ function showScreen(name) {
   document.body.dataset.screen = name;
   els.screenSetup.hidden = name !== "setup";
   els.screenPlay.hidden = name !== "play";
+  syncBodyEdition();
+}
+
+function syncBodyEdition() {
+  const ed = document.body.dataset.screen === "play" && game ? game.edition : prefs.edition;
+  document.body.dataset.edition = ed || EDITIONS.CLASSIC;
+}
+
+function renderHeroFan() {
+  if (prefs.edition === EDITIONS.VENGEANCE) {
+    els.heroFan.innerHTML = `
+      <div class="fcard fcard-action action-swap"><span class="fcard-corner">⇄</span><span class="fcard-main">SWAP</span></div>
+      <div class="fcard fcard-mod mod-div2"><span class="fcard-corner">÷2</span><span class="fcard-main">÷2</span></div>
+      <div class="fcard fcard-num num-13 special-lucky-13"><span class="fcard-corner">★13</span><span class="fcard-main">13</span><span class="fcard-sub">LUCKY</span></div>
+      <div class="fcard fcard-action action-flip4"><span class="fcard-corner">⚡4</span><span class="fcard-main">FLIP 4</span></div>
+      <div class="fcard fcard-num num-7 special-unlucky-7"><span class="fcard-corner">⚡7</span><span class="fcard-main">7</span><span class="fcard-sub">WIPE</span></div>
+    `;
+    els.brandSub.textContent =
+      "With a Vengeance: 108-card take-that edition. Special 0, 7 & 13 cards, negative modifiers, Swap & Steal — no cards are safe even after you Stay!";
+  } else {
+    els.heroFan.innerHTML = `
+      <div class="fcard fcard-action action-freeze"><span class="fcard-corner">❄</span><span class="fcard-main">FREEZE</span></div>
+      <div class="fcard fcard-mod mod-x2"><span class="fcard-corner">×2</span><span class="fcard-main">×2</span></div>
+      <div class="fcard fcard-num num-7"><span class="fcard-corner">7</span><span class="fcard-main">7</span><span class="fcard-sub">×7</span></div>
+      <div class="fcard fcard-action action-flip3"><span class="fcard-corner">⚡</span><span class="fcard-main">FLIP 3</span></div>
+      <div class="fcard fcard-action action-second-chance"><span class="fcard-corner">♥</span><span class="fcard-main">2ND</span></div>
+    `;
+    els.brandSub.textContent =
+      "Press your luck with a triangular deck. Flip 7 unique numbers for a +15 bonus — draw a duplicate and bust.";
+  }
 }
 
 function renderSetup() {
+  syncBodyEdition();
+  renderHeroFan();
+
+  for (const btn of els.editionGrid.querySelectorAll(".edition-card")) {
+    btn.classList.toggle("active", btn.dataset.edition === prefs.edition);
+  }
+
   els.setupPlayerCount.textContent = String(prefs.players.length);
   els.setupPlayers.innerHTML = prefs.players
     .map((p, idx) => {
@@ -384,7 +490,8 @@ function renderSetup() {
   const saved = loadSavedGame();
   if (saved) {
     const leader = saved.players.slice().sort((a, b) => b.totalScore - a.totalScore)[0];
-    els.resumeMeta.textContent = `Round ${saved.round} · ${saved.players.length} players · Leader: ${leader.name} (${leader.totalScore}/${saved.targetScore})`;
+    const edTag = saved.edition === EDITIONS.VENGEANCE ? "Vengeance · " : "Classic · ";
+    els.resumeMeta.textContent = `${edTag}Round ${saved.round} · ${saved.players.length} players · Leader: ${leader.name} (${leader.totalScore}/${saved.targetScore})`;
     els.resumeBanner.hidden = false;
   } else {
     els.resumeBanner.hidden = true;
@@ -418,15 +525,16 @@ function syncSoundUi() {
 
 function renderPlay() {
   if (!game) return;
+  syncBodyEdition();
 
-  // Header metadata
+  const isVengeance = game.edition === EDITIONS.VENGEANCE;
+  els.metaEdition.hidden = !isVengeance;
   const roundLabel = game.isTiebreaker ? `Tiebreaker R${game.round}` : `Round ${game.round}`;
   els.metaRound.textContent = roundLabel;
   els.metaTarget.textContent = `Goal ${game.targetScore}`;
   els.deckCount.textContent = `${game.deck.length}`;
   els.discardCount.textContent = `${game.discard.length} out`;
 
-  // Center stage: last flipped card & live message
   const evt = game.lastEvent;
   const stageCard = evt?.card || null;
   const cardChanged = stageCard && stageCard.id !== lastRenderedCardId;
@@ -461,7 +569,10 @@ function renderStageCopy() {
     const titles = {
       [ACTIONS.FREEZE]: "❄ Freeze Action",
       [ACTIONS.FLIP3]: "⚡ Flip Three Action",
+      [ACTIONS.FLIP4]: "⚡ Flip Four! Action",
+      [ACTIONS.JUST_ONE_MORE]: "🔥 Just One More!",
       "second-chance-gift": "♥ Extra Second Chance",
+      "vengeance-modifier": `☠ Penalty Modifier (${game.pendingTarget.card.label})`,
     };
     els.stageEyebrow.textContent = titles[game.pendingTarget.reason] || "Action Card";
     els.stageMessage.textContent = evt?.message || `${chooser.name} must pick a target.`;
@@ -471,15 +582,49 @@ function renderStageCopy() {
     return;
   }
 
+  if (game.phase === "choose-card" && game.pendingCardAction) {
+    const pending = game.pendingCardAction;
+    const chooser = game.players[pending.chooserIndex];
+    const titles = {
+      [ACTIONS.DISCARD]: "✕ Discard Card",
+      [ACTIONS.STEAL]: "✋ Steal Card",
+      [ACTIONS.SWAP]: pending.firstPick ? "⇄ Swap — Pick 2nd Card" : "⇄ Swap — Pick 1st Card",
+    };
+    els.stageEyebrow.textContent = titles[pending.kind] || "Pick a Card";
+    els.stageMessage.textContent = evt?.message || `${chooser.name} must pick a face-up card.`;
+    if (chooser.isBot) {
+      els.stageSub.textContent = `${chooser.name} is inspecting the table…`;
+    } else if (pending.kind === ACTIONS.SWAP && pending.firstPick) {
+      const p1 = game.players[pending.firstPick.playerIndex];
+      const c1 = p1[pending.firstPick.zone][pending.firstPick.cardIndex];
+      els.stageSub.textContent = `Selected ${p1.name}'s ${c1.label} — now click any glowing card on a different player!`;
+    } else if (pending.kind === ACTIONS.SWAP) {
+      els.stageSub.textContent = "Click any glowing card or modifier token on the table to start the swap.";
+    } else if (pending.kind === ACTIONS.STEAL) {
+      els.stageSub.textContent = "Click any glowing opponent card or modifier token to steal it into your line.";
+    } else {
+      els.stageSub.textContent = "Click any glowing card or modifier token on any player to discard it.";
+    }
+    return;
+  }
+
   if (game.phase === "flip3" && game.flip3) {
     const target = game.players[game.flip3.targetIndex];
     const flipped = game.flip3.total - game.flip3.remaining;
-    els.stageEyebrow.textContent = `⚡ Flip Three · ${target.name} (${flipped}/${game.flip3.total} flipped)`;
+    const kindName =
+      game.flip3.kind === ACTIONS.FLIP4
+        ? "⚡ Flip Four!"
+        : game.flip3.kind === ACTIONS.JUST_ONE_MORE
+          ? "🔥 Just One More!"
+          : "⚡ Flip Three";
+    els.stageEyebrow.textContent = `${kindName} · ${target.name} (${flipped}/${game.flip3.total} flipped)`;
     els.stageMessage.textContent = evt?.message || `${target.name} must flip ${game.flip3.remaining} more card(s)!`;
     const q = game.flip3.queuedActions.length;
     els.stageSub.textContent = q
-      ? `${q} action card${q === 1 ? "" : "s"} queued to resolve after Flip Three (if they survive)`
-      : `Stops early only on Bust or Flip 7.`;
+      ? `${q} card${q === 1 ? "" : "s"} queued to resolve after forced draws (if they survive)`
+      : game.flip3.forceStayAfter
+        ? "After this card (and any effect), they must Stay."
+        : "Stops early only on Bust or Flip 7.";
     return;
   }
 
@@ -497,6 +642,9 @@ function renderStageCopy() {
       const odds = getHitOdds(game, game.turnIndex);
       const pct = Math.round(odds.bustProb * 100);
       const parts = [];
+      if (hasSpecial(cur, SPECIALS.THE_ZERO)) {
+        parts.push("☠ Holding The Zero — must Hit until Flip 7!");
+      }
       if (odds.hasSecondChance) {
         parts.push(`♥ Second Chance active (0% bust · ${odds.dupCount} dupes in deck)`);
       } else {
@@ -507,7 +655,7 @@ function renderStageCopy() {
       }
       els.stageSub.textContent = parts.join(" · ");
     } else {
-      els.stageSub.textContent = `${cur.numbers.length}/${FLIP7_TARGET} unique numbers · ${computeRoundScore(cur)} pts on table`;
+      els.stageSub.textContent = `${cur.numbers.length}/${FLIP7_TARGET} number cards · ${computeRoundScore(cur)} pts on table`;
     }
     return;
   }
@@ -517,7 +665,7 @@ function renderStageCopy() {
     els.stageEyebrow.textContent = flip7Idx >= 0 ? "★ FLIP 7 BONUS! ★" : `Round ${game.round} Complete`;
     els.stageMessage.textContent =
       flip7Idx >= 0
-        ? `${game.players[flip7Idx].name} flipped 7 unique numbers and ended the round!`
+        ? `${game.players[flip7Idx].name} flipped 7 cards and ended the round!`
         : `All players finished Round ${game.round}.`;
     els.stageSub.textContent = game.isTiebreaker
       ? "Tie at the top — everyone plays a tiebreaker round!"
@@ -533,20 +681,47 @@ function renderStageCopy() {
   }
 }
 
+function isCardPickableForHuman(playerIndex, zone, cardIndex) {
+  if (game.phase !== "choose-card" || !game.pendingCardAction) return { pickable: false, picked: false };
+  const p = game.pendingCardAction;
+  if (game.players[p.chooserIndex].isBot) return { pickable: false, picked: false };
+  if (game.players[playerIndex].status === "busted") return { pickable: false, picked: false };
+
+  if (p.kind === ACTIONS.DISCARD) {
+    return { pickable: true, picked: false };
+  }
+  if (p.kind === ACTIONS.STEAL) {
+    return { pickable: playerIndex !== p.chooserIndex, picked: false };
+  }
+  if (p.kind === ACTIONS.SWAP) {
+    if (!p.firstPick) return { pickable: true, picked: false };
+    const isSame =
+      p.firstPick.playerIndex === playerIndex &&
+      p.firstPick.zone === zone &&
+      p.firstPick.cardIndex === cardIndex;
+    if (isSame) return { pickable: false, picked: true };
+    return { pickable: playerIndex !== p.firstPick.playerIndex, picked: false };
+  }
+  return { pickable: false, picked: false };
+}
+
 function renderPlayersGrid() {
-  const humanChoosing =
+  const humanChoosingTarget =
     game.phase === "choose-target" &&
     game.pendingTarget &&
     !game.players[game.pendingTarget.chooserIndex].isBot;
-  const eligibleSet = new Set(humanChoosing ? game.pendingTarget.eligibleIndices : []);
+  const eligibleSet = new Set(humanChoosingTarget ? game.pendingTarget.eligibleIndices : []);
   const newestCardId = game.lastEvent?.card?.id ?? -1;
 
-  const targetActionWord =
-    game.pendingTarget?.reason === ACTIONS.FREEZE
-      ? "Freeze"
-      : game.pendingTarget?.reason === ACTIONS.FLIP3
-        ? "Flip Three"
-        : "Gift Second Chance";
+  const targetActionMap = {
+    [ACTIONS.FREEZE]: "Freeze",
+    [ACTIONS.FLIP3]: "Flip Three",
+    [ACTIONS.FLIP4]: "Flip Four!",
+    [ACTIONS.JUST_ONE_MORE]: "Just One More!",
+    "second-chance-gift": "Gift Second Chance",
+    "vengeance-modifier": `Play ${game.pendingTarget?.card?.label || "Penalty"} on`,
+  };
+  const targetActionWord = targetActionMap[game.pendingTarget?.reason] || "Target";
 
   els.playersGrid.dataset.count = String(game.players.length);
   els.playersGrid.innerHTML = game.players
@@ -556,17 +731,17 @@ function renderPlayersGrid() {
       const isTargetable = eligibleSet.has(idx);
       const pts = computeRoundScore(p);
       const pct = Math.min(100, Math.round((p.totalScore / game.targetScore) * 100));
+      const holdsZero = hasSpecial(p, SPECIALS.THE_ZERO) && p.numbers.length < FLIP7_TARGET;
 
       const classes = ["player-mat", `status-${p.status}`];
       if (isTurn) classes.push("is-turn");
       if (isFlip3Target) classes.push("is-flip3");
       if (isTargetable) classes.push("is-targetable");
 
-      // Status / round score badge
-      let badgeText = `+${pts} pts`;
+      let badgeText = holdsZero ? "☠ 0 pts (Zero)" : `+${pts} pts`;
       let badgeClass = "";
       if (p.status === "stayed") {
-        badgeText = `Stayed · +${pts}`;
+        badgeText = holdsZero ? "Stayed · 0 (Zero)" : `Stayed · +${pts}`;
         badgeClass = "stayed";
       } else if (p.status === "frozen") {
         badgeText = `❄ Frozen · +${pts}`;
@@ -581,7 +756,6 @@ function renderPlayersGrid() {
         badgeText = `⚡ Flipping (${game.flip3.remaining} left) · +${pts}`;
       }
 
-      // 7-slot pips
       const numCount = p.numbers.length;
       const pips = Array.from({ length: FLIP7_TARGET }, (_, i) => {
         const filled = i < numCount;
@@ -591,8 +765,25 @@ function renderPlayersGrid() {
 
       // Modifier & action tokens above number line
       const tokens = [];
-      for (const m of p.modifiers) {
-        tokens.push(`<span class="token ${m.isMultiplier ? "token-x2" : "token-mod"}">${escapeHtml(m.label)}</span>`);
+      p.modifiers.forEach((m, mi) => {
+        const { pickable, picked } = isCardPickableForHuman(idx, "modifiers", mi);
+        const modCls = m.isMultiplier
+          ? "token-x2"
+          : m.isDivider
+            ? "token-div2"
+            : m.isNegative
+              ? "token-neg"
+              : "token-mod";
+        const pickCls = picked ? "is-picked" : pickable ? "is-pickable" : "";
+        const attrs =
+          pickable || picked
+            ? `data-pick-player="${idx}" data-pick-zone="modifiers" data-pick-idx="${mi}" role="button" tabindex="0"`
+            : "";
+        tokens.push(`<span class="token ${modCls} ${pickCls}" ${attrs}>${escapeHtml(m.label)}</span>`);
+      });
+
+      if (holdsZero && p.status !== "busted") {
+        tokens.push(`<span class="token token-zero-warn">☠ Must Flip 7 to score</span>`);
       }
       if (p.secondChance) {
         tokens.push(`<span class="token token-sc">♥ Second Chance</span>`);
@@ -615,20 +806,26 @@ function renderPlayersGrid() {
         p.numbers.length === 0 && !p.bustCard
           ? `<span class="mat-empty">No number cards yet</span>`
           : [
-              ...p.numbers.map((c) => {
+              ...p.numbers.map((c, ci) => {
+                const { pickable, picked } = isCardPickableForHuman(idx, "numbers", ci);
                 const extra = [
                   c.id === newestCardId ? "is-new" : "",
                   bustVal === c.value ? "is-dup-match" : "",
+                  picked ? "is-picked" : pickable ? "is-pickable" : "",
                 ]
                   .filter(Boolean)
                   .join(" ");
-                return renderCardHtml(c, extra);
+                const attrs =
+                  pickable || picked
+                    ? `data-pick-player="${idx}" data-pick-zone="numbers" data-pick-idx="${ci}" role="button" tabindex="0"`
+                    : "";
+                return renderCardHtml(c, extra, attrs);
               }),
               p.bustCard ? renderCardHtml(p.bustCard, `is-bust ${p.bustCard.id === newestCardId ? "is-new" : ""}`) : "",
             ].join("");
 
       const targetBanner = isTargetable
-        ? `<div class="target-banner">Click to ${targetActionWord} ${escapeHtml(p.name)}</div>`
+        ? `<div class="target-banner">Click to ${escapeHtml(targetActionWord)} ${escapeHtml(p.name)}</div>`
         : "";
 
       return `
@@ -646,7 +843,7 @@ function renderPlayersGrid() {
           </div>
 
           <div class="mat-subrow">
-            <div class="flip7-pips" title="${numCount} of 7 unique number cards">
+            <div class="flip7-pips" title="${numCount} of 7 number cards">
               ${pips}
               <span class="pip-label">${numCount}/7</span>
             </div>
@@ -669,6 +866,7 @@ function renderActionDock() {
     if (!cur.isBot) {
       const pts = computeRoundScore(cur);
       const stayAllowed = canStay(cur);
+      const holdsZero = hasSpecial(cur, SPECIALS.THE_ZERO);
       const odds = getHitOdds(game, game.turnIndex);
       let hitSub = "Flip top card";
       if (prefs.showOdds) {
@@ -676,7 +874,13 @@ function renderActionDock() {
           ? "0% bust · ♥ Second Chance"
           : `${Math.round(odds.bustProb * 100)}% bust risk`;
       }
-      const staySub = stayAllowed ? `Bank +${pts} pts` : "Draw at least 1 card first";
+      const staySub = holdsZero
+        ? "Cannot Stay with The Zero!"
+        : stayAllowed
+          ? game.edition === EDITIONS.VENGEANCE
+            ? `Hold +${pts} pts (still vulnerable!)`
+            : `Bank +${pts} pts`
+          : "Draw at least 1 card first";
 
       els.actionDock.innerHTML = `
         <div class="dock-inner">
@@ -706,24 +910,30 @@ function renderActionDock() {
     return;
   }
 
-  // 2. Choose Target
+  // 2. Choose Target (player-level)
   if (game.phase === "choose-target" && game.pendingTarget) {
     const chooser = game.players[game.pendingTarget.chooserIndex];
     if (!chooser.isBot) {
-      const { reason, eligibleIndices } = game.pendingTarget;
+      const { reason, eligibleIndices, card } = game.pendingTarget;
       const promptMap = {
         [ACTIONS.FREEZE]: `❄ ${chooser.name}: Choose who to FREEZE (they bank points & exit round)`,
         [ACTIONS.FLIP3]: `⚡ ${chooser.name}: Choose who must FLIP THREE cards`,
+        [ACTIONS.FLIP4]: `⚡ ${chooser.name}: Choose who must FLIP FOUR! cards (Stayed players allowed)`,
+        [ACTIONS.JUST_ONE_MORE]: `🔥 ${chooser.name}: Choose who must draw JUST ONE MORE! card & Stay`,
         "second-chance-gift": `♥ ${chooser.name}: Choose an active player to receive your extra Second Chance`,
+        "vengeance-modifier": `☠ ${chooser.name}: Choose who gets ${card.label} (Stayed players allowed)`,
       };
       const buttons = eligibleIndices
         .map((idx) => {
           const t = game.players[idx];
-          const selfTag = idx === game.pendingTarget.chooserIndex ? " (You)" : "";
+          const tags = [];
+          if (idx === game.pendingTarget.chooserIndex) tags.push("You");
+          if (t.status === "stayed") tags.push("Stayed");
+          const suffix = tags.length ? ` (${tags.join(", ")})` : "";
           const pts = computeRoundScore(t);
           return `
             <button type="button" class="target-btn" data-target-idx="${idx}">
-              <span>${escapeHtml(t.name)}${selfTag}</span>
+              <span>${escapeHtml(t.name)}${suffix}</span>
               <small>${t.numbers.length}/7 · +${pts}</small>
             </button>
           `;
@@ -750,10 +960,57 @@ function renderActionDock() {
     return;
   }
 
-  // 3. Flip Three
+  // 3. Choose Card (Vengeance Discard / Steal / Swap)
+  if (game.phase === "choose-card" && game.pendingCardAction) {
+    const p = game.pendingCardAction;
+    const chooser = game.players[p.chooserIndex];
+    if (!chooser.isBot) {
+      let prompt = "";
+      let extraBtn = "";
+      if (p.kind === ACTIONS.DISCARD) {
+        prompt = `✕ ${chooser.name}: Click any glowing card or modifier on the table to DISCARD it.`;
+      } else if (p.kind === ACTIONS.STEAL) {
+        prompt = `✋ ${chooser.name}: Click any glowing opponent card or modifier to STEAL it.`;
+      } else if (p.kind === ACTIONS.SWAP) {
+        if (p.firstPick) {
+          const p1 = game.players[p.firstPick.playerIndex];
+          const c1 = p1[p.firstPick.zone][p.firstPick.cardIndex];
+          prompt = `⇄ Swapping ${p1.name}'s ${c1.label} — click a glowing card on another player!`;
+          extraBtn = `<button type="button" id="dock-cancel-swap" class="btn subtle small">Change 1st Card</button>`;
+        } else {
+          prompt = `⇄ ${chooser.name}: Click the 1st card to SWAP (from any non-busted player).`;
+        }
+      }
+      els.actionDock.innerHTML = `
+        <div class="dock-inner">
+          <div class="dock-status">
+            <span style="color:#fef08a">${escapeHtml(prompt)}</span>
+            ${extraBtn}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    els.actionDock.innerHTML = `
+      <div class="dock-inner">
+        <div class="dock-status">
+          <span>🤖 ${escapeHtml(chooser.name)} is playing ${escapeHtml(p.card.label)}…</span>
+          <button type="button" id="dock-speed" class="btn subtle small">Speed: ${prefs.speed === "fast" ? "Fast" : "Normal"}</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 4. Forced Draw (Flip Three / Flip Four! / Just One More!)
   if (game.phase === "flip3" && game.flip3) {
     const target = game.players[game.flip3.targetIndex];
     const nextNum = game.flip3.total - game.flip3.remaining + 1;
+    const label =
+      game.flip3.kind === ACTIONS.JUST_ONE_MORE
+        ? "🔥 FLIP FORCED CARD"
+        : `⚡ FLIP CARD ${nextNum} OF ${game.flip3.total}`;
     if (!target.isBot) {
       const odds = getHitOdds(game, game.flip3.targetIndex);
       const sub = prefs.showOdds
@@ -764,7 +1021,7 @@ function renderActionDock() {
       els.actionDock.innerHTML = `
         <div class="dock-inner">
           <button type="button" id="dock-flip3" class="btn-flip3-step">
-            <span class="btn-main-lbl">⚡ FLIP CARD ${nextNum} OF ${game.flip3.total}</span>
+            <span class="btn-main-lbl">${label}</span>
             <span class="btn-sub-lbl">${escapeHtml(target.name)} · ${escapeHtml(sub)}</span>
           </button>
         </div>
@@ -783,7 +1040,7 @@ function renderActionDock() {
     return;
   }
 
-  // 4. Dealing
+  // 5. Dealing
   if (game.phase === "dealing") {
     els.actionDock.innerHTML = `
       <div class="dock-inner">
@@ -796,7 +1053,7 @@ function renderActionDock() {
     return;
   }
 
-  // 5. Round Over
+  // 6. Round Over
   if (game.phase === "round-over") {
     const nextDealer = game.players[(game.dealerIndex + 1) % game.players.length];
     els.actionDock.innerHTML = `
@@ -813,7 +1070,7 @@ function renderActionDock() {
     return;
   }
 
-  // 6. Game Over
+  // 7. Game Over
   if (game.phase === "game-over") {
     const winner = game.players[game.winnerIndices[0]];
     els.actionDock.innerHTML = `
@@ -843,7 +1100,7 @@ function openRoundSummaryModal() {
     els.roundModalTitle.textContent = `${game.players[s.flip7PlayerIndex].name} Flipped 7!`;
     els.roundModalSub.textContent = game.isTiebreaker
       ? `Tie at ${topScore} points! Everyone plays a tiebreaker round.`
-      : `Round ${s.round} ended immediately. Other non-busted players kept their cards.`;
+      : `Round ${s.round} ended immediately. Other non-busted players scored their lines.`;
   } else {
     els.roundModalEyebrow.textContent = game.isTiebreaker ? "⚡ Tiebreaker Triggered" : `Round ${s.round} Complete`;
     els.roundModalTitle.textContent = game.isTiebreaker ? `Tied at ${topScore} Points!` : `Round ${s.round} Standings`;
@@ -891,9 +1148,10 @@ function openVictoryModal() {
   if (!game || game.phase !== "game-over") return;
   const winner = game.players[game.winnerIndices[0]];
   const sorted = game.players.slice().sort((a, b) => b.totalScore - a.totalScore);
+  const isVengeance = game.edition === EDITIONS.VENGEANCE;
 
   els.victoryTitle.textContent = `${winner.name} Wins!`;
-  els.victorySub.textContent = `${winner.totalScore} points in ${game.round} round${game.round === 1 ? "" : "s"} (goal ${game.targetScore})`;
+  els.victorySub.textContent = `${winner.totalScore} points in ${game.round} round${game.round === 1 ? "" : "s"} · ${isVengeance ? "With a Vengeance" : "Classic"} (goal ${game.targetScore})`;
 
   els.victoryTable.innerHTML = sorted
     .map((p, i) => {
@@ -917,14 +1175,17 @@ function openVictoryModal() {
 
   const totalFlip7s = game.players.reduce((s, p) => s + p.stats.flip7s, 0);
   const totalBusts = game.players.reduce((s, p) => s + p.stats.busts, 0);
-  const totalSaves = game.players.reduce((s, p) => s + p.stats.secondChancesUsed, 0);
+  const fourthStatVal = isVengeance
+    ? game.players.reduce((s, p) => s + (p.stats.takeThatsPlayed || 0), 0)
+    : game.players.reduce((s, p) => s + p.stats.secondChancesUsed, 0);
+  const fourthStatLbl = isVengeance ? "Take-That Attacks" : "2nd Chance Saves";
   const bestPlayer = game.players.slice().sort((a, b) => b.stats.bestRound - a.stats.bestRound)[0];
 
   els.victoryStats.innerHTML = `
     <div class="stat-box"><strong>${bestPlayer.stats.bestRound}</strong><small>Best Round (${escapeHtml(bestPlayer.name)})</small></div>
     <div class="stat-box"><strong>${totalFlip7s}</strong><small>Flip 7 Bonuses</small></div>
     <div class="stat-box"><strong>${totalBusts}</strong><small>Total Busts</small></div>
-    <div class="stat-box"><strong>${totalSaves}</strong><small>2nd Chance Saves</small></div>
+    <div class="stat-box"><strong>${fourthStatVal}</strong><small>${fourthStatLbl}</small></div>
   `;
 
   if (!els.modalVictory.open) els.modalVictory.showModal();
@@ -933,6 +1194,7 @@ function openVictoryModal() {
 function openDeckModal() {
   if (!game) return;
   const info = getDeckBreakdown(game);
+  const isVengeance = info.edition === EDITIONS.VENGEANCE;
 
   if (!prefs.showOdds) {
     els.deckModalContent.innerHTML = `
@@ -948,63 +1210,91 @@ function openDeckModal() {
   }
 
   const numCells = [];
-  for (let n = 12; n >= 0; n--) {
+  for (let n = info.maxNum; n >= 0; n--) {
     const max = n === 0 ? 1 : n;
     const rem = info.numbers[n];
     const pct = Math.round((rem / max) * 100);
+    let badge = "";
+    if (isVengeance && n === 13 && info.specials[SPECIALS.LUCKY_13]) badge = " ★";
+    if (isVengeance && n === 7 && info.specials[SPECIALS.UNLUCKY_7]) badge = " ⚡";
+    if (isVengeance && n === 0 && info.specials[SPECIALS.THE_ZERO]) badge = " ☠";
     numCells.push(`
       <div class="deck-cell ${rem === 0 ? "empty" : ""}">
-        <div class="deck-cell-num">${n}</div>
+        <div class="deck-cell-num">${n}${badge}</div>
         <div class="deck-cell-cnt">${rem} / ${max}</div>
         <div class="deck-bar"><i style="width:${pct}%"></i></div>
       </div>
     `);
   }
 
-  const modEntries = [
-    ["+2", 1],
-    ["+4", 1],
-    ["+6", 1],
-    ["+8", 1],
-    ["+10", 1],
-    ["x2", 1],
-  ];
+  const modEntries = isVengeance
+    ? [
+        ["-2", "−2", 1],
+        ["-4", "−4", 1],
+        ["-6", "−6", 1],
+        ["-8", "−8", 1],
+        ["-10", "−10", 1],
+        ["÷2", "÷2", 1],
+      ]
+    : [
+        ["+2", "+2", 1],
+        ["+4", "+4", 1],
+        ["+6", "+6", 1],
+        ["+8", "+8", 1],
+        ["+10", "+10", 1],
+        ["x2", "×2", 1],
+      ];
+
   const modCells = modEntries
-    .map(([k, max]) => {
-      const rem = info.modifiers[k];
+    .map(([k, lbl, max]) => {
+      const rem = info.modifiers[k] || 0;
       return `
         <div class="deck-cell ${rem === 0 ? "empty" : ""}">
-          <div class="deck-cell-num">${k === "x2" ? "×2" : k}</div>
+          <div class="deck-cell-num">${lbl}</div>
           <div class="deck-cell-cnt">${rem} / ${max}</div>
         </div>
       `;
     })
     .join("");
 
-  const actEntries = [
-    ["freeze", "❄ Freeze", 3],
-    ["flip3", "⚡ Flip 3", 3],
-    ["second-chance", "♥ 2nd", 3],
-  ];
+  const actEntries = isVengeance
+    ? [
+        [ACTIONS.JUST_ONE_MORE, "🔥 +1 More", 2],
+        [ACTIONS.FLIP4, "⚡ Flip 4", 2],
+        [ACTIONS.SWAP, "⇄ Swap", 2],
+        [ACTIONS.STEAL, "✋ Steal", 2],
+        [ACTIONS.DISCARD, "✕ Discard", 2],
+      ]
+    : [
+        [ACTIONS.FREEZE, "❄ Freeze", 3],
+        [ACTIONS.FLIP3, "⚡ Flip 3", 3],
+        [ACTIONS.SECOND_CHANCE, "♥ 2nd", 3],
+      ];
+
   const actCells = actEntries
     .map(([k, lbl, max]) => {
-      const rem = info.actions[k];
+      const rem = info.actions[k] || 0;
       return `
         <div class="deck-cell ${rem === 0 ? "empty" : ""}">
-          <div class="deck-cell-num" style="font-size:0.86rem">${lbl}</div>
+          <div class="deck-cell-num" style="font-size:0.84rem">${lbl}</div>
           <div class="deck-cell-cnt">${rem} / ${max}</div>
         </div>
       `;
     })
     .join("");
+
+  const specialLegend = isVengeance
+    ? `<p class="muted small" style="margin:0.35rem 0 0">★ = Lucky 13 still in deck · ⚡ = Unlucky 7 still in deck · ☠ = The Zero still in deck</p>`
+    : "";
 
   els.deckModalContent.innerHTML = `
     <p class="muted small">
       <strong>${info.deckCount}</strong> cards left in draw pile · <strong>${info.discardCount}</strong> in discard (reshuffles automatically when draw pile hits 0).
     </p>
-    <div class="deck-section-title">Number Cards</div>
+    <div class="deck-section-title">Number Cards (${isVengeance ? "0–13" : "0–12"})</div>
     <div class="deck-grid">${numCells.join("")}</div>
-    <div class="deck-section-title">Modifiers</div>
+    ${specialLegend}
+    <div class="deck-section-title">${isVengeance ? "Negative Modifiers" : "Modifiers"}</div>
     <div class="deck-grid">${modCells}</div>
     <div class="deck-section-title">Action Cards</div>
     <div class="deck-grid">${actCells}</div>
@@ -1079,6 +1369,20 @@ function scheduleNextAutoStep() {
     return;
   }
 
+  if (game.phase === "choose-card" && game.pendingCardAction) {
+    const chooser = game.players[game.pendingCardAction.chooserIndex];
+    if (chooser.isBot) {
+      pendingTimer = setTimeout(() => {
+        pendingTimer = null;
+        if (!game || game.phase !== "choose-card") return;
+        const pick = decideCardChoice(game);
+        chooseCard(game, pick.playerIndex, pick.zone, pick.cardIndex);
+        afterStateStep();
+      }, t.botTarget);
+    }
+    return;
+  }
+
   if (game.phase === "flip3" && game.flip3) {
     const target = game.players[game.flip3.targetIndex];
     if (target.isBot) {
@@ -1124,7 +1428,7 @@ function startNewGame() {
     isBot: p.isBot,
     botStyle: p.botStyle,
   }));
-  game = createGame(specs, { targetScore: prefs.targetScore });
+  game = createGame(specs, { edition: prefs.edition, targetScore: prefs.targetScore });
   lastRenderedEventId = 0;
   lastRenderedCardId = null;
   roundModalShownForRound = 0;
@@ -1173,9 +1477,28 @@ function handleHumanTargetSelect(targetIdx) {
   afterStateStep();
 }
 
+function handleHumanCardPick(playerIdx, zone, cardIdx) {
+  if (!game || game.phase !== "choose-card" || !game.pendingCardAction) return;
+  const chooser = game.players[game.pendingCardAction.chooserIndex];
+  if (chooser.isBot) return;
+  const { pickable, picked } = isCardPickableForHuman(playerIdx, zone, cardIdx);
+  if (!pickable && !picked) return;
+  chooseCard(game, playerIdx, zone, cardIdx);
+  afterStateStep();
+}
+
 // ==================== EVENT LISTENERS ====================
 
 function wireEvents() {
+  // Edition selector
+  els.editionGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".edition-card[data-edition]");
+    if (!btn) return;
+    prefs.edition = btn.dataset.edition === EDITIONS.VENGEANCE ? EDITIONS.VENGEANCE : EDITIONS.CLASSIC;
+    savePrefs();
+    renderSetup();
+  });
+
   // Setup presets
   document.querySelectorAll("[data-preset]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1187,7 +1510,6 @@ function wireEvents() {
     });
   });
 
-  // Setup players list delegation
   els.setupPlayers.addEventListener("input", (e) => {
     const inp = e.target.closest(".setup-name-input");
     if (!inp) return;
@@ -1294,19 +1616,42 @@ function wireEvents() {
     renderSetup();
   });
 
-  // Click directly on highlighted Player Mat to pick action target
+  // Direct clicks on pickable cards/tokens OR targetable player mats
   els.playersGrid.addEventListener("click", (e) => {
+    const pickEl = e.target.closest("[data-pick-player]");
+    if (pickEl) {
+      e.stopPropagation();
+      handleHumanCardPick(
+        Number(pickEl.dataset.pickPlayer),
+        pickEl.dataset.pickZone,
+        Number(pickEl.dataset.pickIdx)
+      );
+      return;
+    }
+
     const mat = e.target.closest(".player-mat.is-targetable");
-    if (!mat) return;
-    handleHumanTargetSelect(Number(mat.dataset.playerIdx));
+    if (mat) {
+      handleHumanTargetSelect(Number(mat.dataset.playerIdx));
+    }
   });
 
   els.playersGrid.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
+    const pickEl = e.target.closest("[data-pick-player]");
+    if (pickEl) {
+      e.preventDefault();
+      handleHumanCardPick(
+        Number(pickEl.dataset.pickPlayer),
+        pickEl.dataset.pickZone,
+        Number(pickEl.dataset.pickIdx)
+      );
+      return;
+    }
     const mat = e.target.closest(".player-mat.is-targetable");
-    if (!mat) return;
-    e.preventDefault();
-    handleHumanTargetSelect(Number(mat.dataset.playerIdx));
+    if (mat) {
+      e.preventDefault();
+      handleHumanTargetSelect(Number(mat.dataset.playerIdx));
+    }
   });
 
   // Sticky Action Dock delegation
@@ -1334,6 +1679,9 @@ function wireEvents() {
         stepFlip3(game);
         afterStateStep();
       }
+    } else if (id === "dock-cancel-swap") {
+      clearSwapFirstPick(game);
+      renderPlay();
     } else if (id === "dock-speed") {
       prefs.speed = prefs.speed === "fast" ? "normal" : "fast";
       savePrefs();
@@ -1349,7 +1697,6 @@ function wireEvents() {
     }
   });
 
-  // Modal controls
   document.querySelectorAll(".close-modal").forEach((btn) => {
     btn.addEventListener("click", () => {
       const m = $(btn.dataset.close);
@@ -1357,7 +1704,6 @@ function wireEvents() {
     });
   });
 
-  // Close modal when clicking backdrop
   for (const m of [els.modalRules, els.modalDeck, els.modalLog, els.modalRound, els.modalVictory]) {
     m.addEventListener("click", (e) => {
       if (e.target === m) m.close();
@@ -1374,7 +1720,6 @@ function wireEvents() {
     renderSetup();
   });
 
-  // Keyboard shortcuts during human play
   window.addEventListener("keydown", (e) => {
     if (!game || document.body.dataset.screen !== "play") return;
     if (document.querySelector("dialog[open]")) return;

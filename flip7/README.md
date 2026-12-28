@@ -1,6 +1,6 @@
 # Flip 7
 
-A digital tabletop edition of the **Flip 7** press-your-luck card game. Play solo against card-counting bots, pass-and-play with friends, or mix humans and bots (2 to 12 players). Static HTML, CSS, and JavaScript — no build step, no server.
+A digital tabletop edition of **Flip 7** — supporting both **Classic** (94 cards) and **With a Vengeance** (108 cards). Play solo against card-counting bots, pass-and-play with friends, or mix humans and bots (2 to 12 players). Static HTML, CSS, and JavaScript — no build step, no server.
 
 Live: <https://apps.smithworx.com/flip7>
 
@@ -19,24 +19,26 @@ Run the rules and AI tests (Node 20+, no dependencies):
 node --test flip7/test/
 ```
 
-## Official Rules Implemented
+## Editions
 
-- **94-card triangular deck:** twelve `12`s, eleven `11`s, ten `10`s … down to one `1`, plus one `0` (79 number cards), six score modifiers (`+2`, `+4`, `+6`, `+8`, `+10`, `×2`), and nine action cards (`Freeze` ×3, `Flip Three` ×3, `Second Chance` ×3).
-- **Persistent deck across rounds:** Cards from each round go to the discard pile and are only reshuffled when the draw pile runs dry (cards currently on the table stay put during a mid-round reshuffle). Dealer rotates clockwise each round.
-- **Opening deal:** One face-up card per player in turn order; any Action card dealt pauses dealing immediately to resolve.
-- **Hit or Stay:** Draw a duplicate number and you **bust** (0 points). Collect **7 unique number cards** to score a **+15 Flip 7 bonus** and end the round immediately for everyone.
-- **Modifiers:** `×2` doubles the sum of your Number cards only, applied before additive modifiers (`+2`…`+10`) and the `+15` Flip 7 bonus.
-- **Action cards:**
-  - **Freeze:** Pick any active player (including yourself); they bank their current points and exit the round.
-  - **Flip Three:** Pick any active player; they flip 3 cards one at a time, stopping early on Bust or Flip 7. Second Chance drawn mid-Flip Three activates immediately; Freeze or Flip Three drawn mid-Flip Three resolves after all 3 cards (only if they survive).
-  - **Second Chance:** Keep up to one to cancel a duplicate number draw. Extra copies must be gifted to another active player without one, or discarded.
-- **Winning & Tiebreakers:** First round where at least one player reaches the target score (default **200**), the highest score wins. Ties for the lead trigger extra tiebreaker rounds for everyone until there is a single winner.
+### Classic (94 Cards)
+- **79 Number cards:** twelve `12`s down to one `1`, plus one `0`.
+- **6 Score Modifiers:** `+2`, `+4`, `+6`, `+8`, `+10`, `×2` (`×2` doubles the Number sum before additive bonuses).
+- **9 Action cards (3 each):** `Freeze`, `Flip Three`, and `Second Chance`.
+
+### With a Vengeance (108 Cards)
+- **92 Number cards (`0`–`13`):** Extends the triangular pyramid up to thirteen `13`s, with **3 Special Number cards**:
+  - **The Zero (×1):** Forces your round score to `0` unless you achieve Flip 7, and you must keep hitting on your turn.
+  - **Unlucky 7 (×1):** Immediately discards all other Number & Modifier cards in front of you, keeping only this `7` (cannot bust on arrival; fires immediately during Flip Four!).
+  - **Lucky 13 (×1):** Allows holding a **second `13`** without busting (both score and count toward Flip 7; a third `13` busts).
+- **6 Negative Modifiers (1 each):** `−2`, `−4`, `−6`, `−8`, `−10`, and `÷2` (halves Number sum rounded down before subtractions; round score cannot drop below `0`). Playable on **any non-busted player**, including players who already Stayed.
+- **10 Action cards (2 each):** `Just One More!`, `Flip Four!`, `Swap`, `Steal`, and `Discard` — all can target **any non-busted player** (even Stayed players!).
 
 ## Features
 
 - **Flexible table (2–12 players):** Quick presets (Solo vs 3 Bots, 2 Humans, 4 Humans, 6 Mixed), custom names, and per-bot risk personalities (`Cautious`, `Balanced`, `Bold`).
-- **Card-counting bot AI:** Uses only public table and remaining-deck information to weigh Hit/Stay EV, Second Chance safety, Flip 7 chases, and tactical Freeze/Flip Three targeting.
-- **Optional Live Bust Odds & Deck Counter:** Toggleable exact bust probability on Hit and clickable remaining-deck breakdown.
+- **Card-counting bot AI:** Uses only public table and remaining-deck information to weigh Hit/Stay EV, Special Numbers, Flip 7 chases, and tactical Action/Swap/Steal/Discard plays.
+- **Optional Live Bust Odds & Deck Counter:** Toggleable exact bust probability on Hit and clickable remaining-deck breakdown (including Special Number indicators in Vengeance).
 - **Synthesized Web Audio SFX & Canvas FX:** No external media files.
 - **Auto-save & Resume:** Games in progress save automatically to `localStorage`.
 - **Keyboard shortcuts:** `H` / `Space` to Hit or Flip, `S` to Stay.
@@ -46,7 +48,7 @@ node --test flip7/test/
 ```text
 flip7/
   index.html          Setup, live card table, and modals
-  css/flip7.css       Card-table styling, color-coded cards, responsive layout
+  css/flip7.css       Card-table styling, Classic + Vengeance themes & cards
   js/rules.js         Pure game engine & state machine (no DOM)
   js/ai.js            Public-information card-counting bot AI
   js/audio.js         Web Audio synthesized card & event sounds

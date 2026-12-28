@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Flip 7: the press-your-luck card game. Flip up to 7 unique numbers without drawing a duplicate, play Freeze and Flip Three, and race to 200 points."
+      content="Flip 7: Classic and With a Vengeance editions. Flip up to 7 unique numbers without busting, unleash take-that action cards, and race to 200 points."
     />
     <meta name="theme-color" content="#081c1a" />
     <title>Flip 7</title>
@@ -19,9 +19,9 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./css/flip7.css?v=1" />
+    <link rel="stylesheet" href="./css/flip7.css?v=2" />
   </head>
-  <body data-screen="setup">
+  <body data-screen="setup" data-edition="classic">
     <div class="table-felt" aria-hidden="true"></div>
     <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -29,32 +29,10 @@
       <!-- ==================== SETUP SCREEN ==================== -->
       <section id="screen-setup" class="screen setup-screen" aria-label="Game setup">
         <header class="setup-hero">
-          <div class="hero-fan" aria-hidden="true">
-            <div class="fcard fcard-action action-freeze">
-              <span class="fcard-corner">❄</span>
-              <span class="fcard-main">FREEZE</span>
-            </div>
-            <div class="fcard fcard-mod mod-x2">
-              <span class="fcard-corner">×2</span>
-              <span class="fcard-main">×2</span>
-            </div>
-            <div class="fcard fcard-num num-7">
-              <span class="fcard-corner">7</span>
-              <span class="fcard-main">7</span>
-              <span class="fcard-sub">×7</span>
-            </div>
-            <div class="fcard fcard-action action-flip3">
-              <span class="fcard-corner">⚡</span>
-              <span class="fcard-main">FLIP 3</span>
-            </div>
-            <div class="fcard fcard-action action-second-chance">
-              <span class="fcard-corner">♥</span>
-              <span class="fcard-main">2ND</span>
-            </div>
-          </div>
+          <div id="hero-fan" class="hero-fan" aria-hidden="true"></div>
 
           <h1 class="brand-title">FLIP <span>7</span></h1>
-          <p class="brand-sub">
+          <p id="brand-sub" class="brand-sub">
             Press your luck with a triangular deck. Flip 7 unique numbers for a +15 bonus — draw a duplicate and bust.
           </p>
         </header>
@@ -67,6 +45,26 @@
           <div class="resume-actions">
             <button id="btn-resume" class="btn primary" type="button">Resume</button>
             <button id="btn-discard-save" class="btn ghost small" type="button">Discard</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Edition</h2>
+          <div id="edition-grid" class="edition-grid" role="group" aria-label="Game edition">
+            <button type="button" class="edition-card active" data-edition="classic">
+              <div class="edition-head">
+                <strong>Classic</strong>
+                <span class="edition-pill">94 cards</span>
+              </div>
+              <small>Numbers 0–12 · +2…+10 &amp; ×2 · Freeze, Flip Three, Second Chance</small>
+            </button>
+            <button type="button" class="edition-card" data-edition="vengeance">
+              <div class="edition-head">
+                <strong>With a Vengeance</strong>
+                <span class="edition-pill vengeance-pill">108 cards</span>
+              </div>
+              <small>Numbers 0–13 · Special 0/7/13 · −2…−10 &amp; ÷2 · Swap, Steal, Discard, Flip Four!</small>
+            </button>
           </div>
         </div>
 
@@ -128,7 +126,7 @@
           <label class="switch-row">
             <span class="setting-copy">
               <strong>Sound effects</strong>
-              <small>Card flips, freeze chimes, bust thuds, and Flip 7 fanfare</small>
+              <small>Card flips, chimes, bust thuds, and Flip 7 fanfare</small>
             </span>
             <input id="opt-sound" type="checkbox" checked />
             <span class="switch-track" aria-hidden="true"></span>
@@ -146,6 +144,7 @@
         <header class="topbar">
           <div class="topbar-left">
             <span class="mini-logo">FLIP <b>7</b></span>
+            <span id="meta-edition" class="meta-pill vengeance-meta" hidden>Vengeance</span>
             <span id="meta-round" class="meta-pill">Round 1</span>
             <span id="meta-target" class="meta-pill subtle-pill">Goal 200</span>
           </div>
@@ -208,58 +207,78 @@
 
         <p class="rules-lede">
           Race to <strong>200 points</strong> (or your chosen goal). Each round, flip cards one by one to build your score —
-          but if you draw a number you already have in front of you, you <strong>bust</strong> and score 0 for the round!
+          draw a duplicate number and you <strong>bust</strong> (0 points). Collect <strong>7 number cards</strong> to score a
+          <strong>+15 Flip 7 bonus</strong> and immediately end the round for everyone!
         </p>
 
-        <h3>The Triangular Deck (94 Cards)</h3>
+        <h3>Classic Edition (94 Cards)</h3>
         <p>
-          Higher numbers score more points, but there are <em>more copies of them</em> in the deck:
-          <strong>twelve 12s</strong>, eleven 11s, ten 10s … down to one 1 and a single 0 (worth 0 points, but great for hitting 7 cards!).
-          The deck does <strong>not</strong> reshuffle between rounds — discard only reshuffles when the draw pile runs dry.
+          Triangular deck from <strong>twelve 12s</strong> down to one 1 plus a single 0. Deck persists across rounds and only reshuffles discard when empty.
         </p>
-
-        <h3>On Your Turn</h3>
-        <ul>
-          <li><strong>Hit:</strong> Flip the top card of the deck.</li>
-          <li><strong>Stay:</strong> Bank your points and sit out the rest of the round (you must have at least one card first).</li>
-          <li><strong>Flip 7 Bonus:</strong> Collect <strong>7 unique number cards</strong> to score <strong>+15 bonus points</strong> and immediately end the round for everyone!</li>
-        </ul>
-
-        <h3>Score Modifiers (6 Cards)</h3>
         <div class="rules-cards">
           <div class="rules-item">
-            <span class="mini-tag mod">+2 … +10</span>
-            <span>Added to your round score. Never cause a bust; do not count toward Flip 7.</span>
+            <span class="mini-tag mod">+2…+10 / ×2</span>
+            <span>Added to your line. <code>×2</code> doubles Number cards before additive bonuses.</span>
           </div>
-          <div class="rules-item">
-            <span class="mini-tag mod-x2">×2</span>
-            <span>Doubles the sum of your <strong>Number cards only</strong> (applied before +2…+10 and +15).</span>
-          </div>
-        </div>
-
-        <h3>Action Cards (9 Cards — 3 of each)</h3>
-        <div class="rules-cards">
           <div class="rules-item">
             <span class="mini-tag freeze">❄ Freeze</span>
-            <span>Play on any active player (including yourself). They immediately bank their current points and exit the round.</span>
+            <span>Play on any active player — they bank their points and exit the round.</span>
           </div>
           <div class="rules-item">
             <span class="mini-tag flip3">⚡ Flip Three</span>
-            <span>Play on any active player. They must flip 3 cards one at a time, stopping early only if they Bust or Flip 7. Any Freeze or Flip Three drawn during it resolves <em>after</em> all 3 cards (unless they bust).</span>
+            <span>Force any active player to flip 3 cards (stops on Bust or Flip 7; Freeze/Flip 3 drawn inside resolve after if they survive).</span>
           </div>
           <div class="rules-item">
-            <span class="mini-tag sc">♥ Second Chance</span>
-            <span>Keep it in front of you! If you draw a duplicate number, discard the duplicate and Second Chance instead of busting. Max 1 per player — if you draw another, gift it to another active player without one (or discard it).</span>
+            <span class="mini-tag sc">♥ 2nd Chance</span>
+            <span>Keep 1 to cancel a duplicate draw. Extra copies must be gifted to another active player without one.</span>
           </div>
         </div>
 
-        <h3>Winning &amp; Tiebreakers</h3>
+        <h3>With a Vengeance Edition (108 Cards)</h3>
         <p>
-          When at least one player reaches the target score at the end of a round, the highest total wins.
-          If two or more players are tied for the lead, <strong>everyone</strong> plays another round until there is a single winner.
+          Extends numbers up to <strong>thirteen 13s</strong>, adds <strong>3 Special Number cards</strong>, and replaces bonuses with take-that attacks.
+          <strong>Stayed players are NOT safe</strong> — Actions and negative Modifiers can target <em>any</em> non-busted player until the round ends!
         </p>
+        <div class="rules-cards">
+          <div class="rules-item">
+            <span class="mini-tag sp-zero">0 The Zero</span>
+            <span>Your round score becomes <strong>0</strong> unless you Flip 7, and you must keep Hitting on your turn!</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag sp-u7">7 Unlucky 7</span>
+            <span>Immediately discards all other Number &amp; Modifier cards in front of you, keeping only this 7. Never busts on arrival!</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag sp-l13">13 Lucky 13</span>
+            <span>Lets you safely hold a <strong>second 13</strong> (both score and count toward Flip 7; a third 13 busts).</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag v-mod">−2…−10 / ÷2</span>
+            <span>Play on any non-busted player. <code>÷2</code> halves Number sum (rounded down) <em>before</em> subtractions; score can't drop below 0.</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag v-jom">Just 1 More!</span>
+            <span>Force any non-busted player to draw 1 card and then Stay (even traps a Zero holder!).</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag v-flip4">⚡ Flip Four!</span>
+            <span>Force any non-busted player to draw 4 cards one at a time (Actions/Modifiers revealed inside resolve after if they survive; Unlucky 7 fires immediately).</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag v-swap">⇄ Swap</span>
+            <span>Exchange any two face-up cards between two different non-busted players — can bust one or both!</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag v-steal">✋ Steal</span>
+            <span>Take any face-up card from another non-busted player into your line (busts you if it's a duplicate!).</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag v-discard">✕ Discard</span>
+            <span>Force any non-busted player (including yourself!) to discard a face-up card of your choice.</span>
+          </div>
+        </div>
 
-        <p class="muted small">
+        <p class="muted small" style="margin-top:0.85rem">
           Keyboard shortcuts on your turn: <kbd>H</kbd> or <kbd>Space</kbd> to Hit / Flip, <kbd>S</kbd> to Stay.
         </p>
 
@@ -328,6 +347,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="./js/app.js?v=1"></script>
+    <script type="module" src="./js/app.js?v=2"></script>
   </body>
 </html>

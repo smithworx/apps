@@ -148,3 +148,25 @@ export function playVictory() {
     tone(f, 0.32, { type: "triangle", gain: 0.16, at });
   }
 }
+
+export function playVengeancePenalty() {
+  tone(311.13, 0.14, { type: "sawtooth", to: 220, gain: 0.11 });
+  tone(207.65, 0.22, { type: "triangle", to: 155, gain: 0.12, at: 0.08 });
+}
+
+export function playSwapSteal() {
+  tone(392, 0.09, { type: "triangle", to: 587.33, gain: 0.12 });
+  tone(587.33, 0.12, { type: "triangle", to: 440, gain: 0.11, at: 0.08 });
+}
+
+export function playUnlucky7() {
+  noise(0.18, { type: "bandpass", freq: 1400, to: 260, gain: 0.2 });
+  tone(293.66, 0.18, { type: "sawtooth", to: 146.83, gain: 0.13 });
+  tone(196, 0.28, { type: "triangle", to: 98, gain: 0.14, at: 0.1 });
+}
+
+export function playLucky13() {
+  tone(587.33, 0.12, { type: "triangle", gain: 0.13 });
+  tone(783.99, 0.14, { type: "triangle", gain: 0.13, at: 0.06 });
+  tone(1174.66, 0.24, { type: "sine", gain: 0.14, at: 0.12 });
+}

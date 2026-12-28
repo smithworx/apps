@@ -11,7 +11,7 @@ This repository contains lightweight apps, each in its own folder.
 
 - `countdown`: shareable countdown timer with live editing, quick picks, themes, optional progress bar, and calendar export
 - `feud`: family survey game (TV board, host panel, printable answers)
-- `flip7`: Flip 7 press-your-luck card game with triangular 94-card deck, action cards, pass-and-play, and card-counting bots
+- `flip7`: Flip 7 press-your-luck card game (Classic 94-card & With a Vengeance 108-card editions, pass-and-play, and card-counting bots)
 - `fuse`: Short Fuse, a hot-potato party game for any size group (one device is the bomb; twist cards, dares, no server)
 - `hunch`: Wits & Wagers-style family game (TV board, phones as controllers, printable mat and sheets)
 - `metronome`: practice metronome with accents, subdivisions, tap tempo, speed trainer, silent bars, and session timer
