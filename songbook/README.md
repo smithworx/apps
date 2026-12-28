@@ -58,7 +58,7 @@ The remaining songs are public-domain carols; several are aligned to *Hymns* wor
 
 ## Song data
 
-Songs live in [`data/songs.js`](data/songs.js) as `window.SONGBOOK`, grouped into sections. Song bodies use a small ChordPro-style format:
+Songs live in [`data/songs.js`](data/songs.js) as `window.SONGBOOK`: `collections` (books, such as Christmas) and `sections` that each name their collection. Song ids are unique across every collection and never change; `redirects` maps a retired id to its new one so old links still work. Song bodies use a small ChordPro-style format:
 
 ```text
 # Verse 1             section heading ("Chorus" in the name gets chorus styling)
@@ -68,7 +68,7 @@ Songs live in [`data/songs.js`](data/songs.js) as `window.SONGBOOK`, grouped int
 @Chorus               repeats an earlier section by its heading
 ```
 
-After editing, check that every chord parses and has a guitar, ukulele, banjo, and mandolin diagram in all 12 keys:
+After editing, check that every chord parses and has a guitar, ukulele, banjo, and mandolin diagram in all 12 keys, that collections and the certification list in `AGENTS.md` line up, and that `private/` stays out of git:
 
 ```bash
 node songbook/tools/validate.mjs

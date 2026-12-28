@@ -1,4 +1,4 @@
-# Christmas Songbook — Agent Notes
+# Songbook — Agent Notes
 
 Live: https://apps.smithworx.com/songbook  
 Data: [`data/songs.js`](data/songs.js) · validate with `node tools/validate.mjs`  
@@ -8,6 +8,8 @@ Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 
 - Prefer LDS *Hymns* / Children’s Songbook / HH&C wording when the carol is in those books.
 - Copyrighted songs stay chords-only in the public repo; lyrics live in `private/lyrics.json` (gitignored). Do not commit that folder.
+- Song ids are permanent: links, saved settings, saved lyrics and share links are keyed by them. If an id must change, add the old id to `redirects` in `data/songs.js`.
+- Every section names its `collection` (see `collections` in `data/songs.js`); every song needs a row (certified or pending) in the inventory below.
 - After editing `data/songs.js`, bump the `?v=` on its `<script>` in `index.html`, run validate, then commit/deploy only when asked.
 - When Matt corrects ChordPro, apply his exact hits and propagate the same map to other verses that share the melody.
 
@@ -15,9 +17,9 @@ Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 
 **Certified** means Matt painstakingly verified syllable chord hits against how the family actually sings the song. Do not “improve” a certified chart from a generic internet sheet without his go-ahead.
 
-Ordering below matches `songs.js` (section order, then song order).
+Ordering below matches `songs.js` (collection, then section, then song order). Headings are `### <Collection> — <Section>`; numbering restarts per collection.
 
-### Christ-Centered Carols
+### Christmas — Christ-Centered Carols
 
 | # | id | Title | Status |
 |---|----|-------|--------|
@@ -37,7 +39,7 @@ Ordering below matches `songs.js` (section order, then song order).
 | 14 | `the-first-noel` | The First Noel | pending |
 | 15 | `go-tell-it-on-the-mountain` | Go Tell It on the Mountain | **certified** |
 
-### Festive Family Favorites
+### Christmas — Festive Family Favorites
 
 | # | id | Title | Status |
 |---|----|-------|--------|
@@ -52,7 +54,7 @@ Ordering below matches `songs.js` (section order, then song order).
 | 24 | `deck-the-halls` | Deck the Halls | pending |
 | 25 | `we-wish-you-a-merry-christmas` | We Wish You a Merry Christmas | pending |
 
-### Cozy Classics
+### Christmas — Cozy Classics
 
 | # | id | Title | Status |
 |---|----|-------|--------|
