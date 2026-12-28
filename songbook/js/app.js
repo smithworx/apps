@@ -22,6 +22,7 @@
   });
   const byId = Object.fromEntries(songs.map((s) => [s.id, s]));
   const redirects = SONGBOOK.redirects || {};
+  const multi = collections.length > 1;
 
   const settings = migrateSettings(
     Object.assign(
@@ -67,11 +68,8 @@
     return `<span class="accuracy accuracy-${meta.grade.toLowerCase()}" title="${esc(tip)}" aria-label="Chord chart needs review: ${esc(tip)}"><span class="accuracy-dot" aria-hidden="true"></span>${note}</span>`;
   }
 
-  function copyrightedSongs() {
-    return songs.filter((s) => s.copyrighted);
-  }
-  function lyricsStatus() {
-    const all = copyrightedSongs();
+  function lyricsStatus(list) {
+    const all = list.filter((s) => s.copyrighted);
     const have = all.filter((s) => lyrics[s.id]);
     return { total: all.length, have: have.length, missing: all.length - have.length };
   }
@@ -112,15 +110,38 @@
   }
 
   // ---------- Collections ----------
-  // With a single collection the app keeps its original URLs (#/ and #/print).
+  // With a single collection the app keeps its original URLs (#/ and #/print) and has no library page.
   function homeCollection() {
     return collectionById[settings.lastCollection] || collections[0];
   }
   function collectionHref(collection) {
-    return collections.length === 1 ? "#/" : `#/c/${collection.id}`;
+    return multi ? `#/c/${collection.id}` : "#/";
   }
   function printHref(collection) {
-    return collections.length === 1 ? "#/print" : `#/c/${collection.id}/print`;
+    return multi ? `#/c/${collection.id}/print` : "#/print";
+  }
+  function bookTitle(collection) {
+    return multi ? `${collection.title} Songbook` : SONGBOOK.title;
+  }
+  function inSeason(collection, date = new Date()) {
+    const s = collection.season;
+    if (!s) return false;
+    const today = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    return s.from <= s.to ? today >= s.from && today <= s.to : today >= s.from || today <= s.to;
+  }
+  // In-season books first (featured), then the last one opened, then the rest in data order.
+  function libraryOrder() {
+    const featured = collections.filter((c) => inSeason(c));
+    const last = collectionById[settings.lastCollection];
+    const rest = collections.filter((c) => !featured.includes(c));
+    if (last && rest.includes(last)) {
+      rest.splice(rest.indexOf(last), 1);
+      rest.unshift(last);
+    }
+    return { featured, rest };
+  }
+  function setBook(collection) {
+    document.documentElement.dataset.book = collection?.theme || "library";
   }
   function rememberCollection(collection) {
     if (settings.lastCollection === collection.id) return;
@@ -345,35 +366,87 @@
       ${themeButton()}`;
   }
 
-  // ---------- Collection (home) ----------
+  // ---------- Song lists and search ----------
+  const CERTIFIED_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.1 8.15 7.05 10.1 10.95 5.9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  // Ignores case, accents and punctuation, so "oh come" finds "Oh, Come" and "gettin" finds "Gettin'".
+  const fold = (s) =>
+    String(s)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  function matches(song, q) {
+    if (!q) return true;
+    return [song.title, ...(song.aka || [])].some((t) => fold(t).includes(q));
+  }
+
+  function songRow(song) {
+    const badge = song.copyrighted
+      ? lyrics[song.id]
+        ? `<span class="badge mine">Your lyrics</span>`
+        : `<span class="badge">Chords only</span>`
+      : "";
+    const certified = song.certified
+      ? `<span class="certified" title="Certified chord hits" aria-label="Certified chord hits">${CERTIFIED_ICON}</span>`
+      : "";
+    return `<li><a href="#/song/${song.id}" class="song-link">
+      <span class="num">${song.collection.songs.indexOf(song) + 1}</span>
+      <span class="song-title">${esc(song.title)}${certified}</span>
+      ${badge}
+      <span class="song-meta">${esc(song.key)} · ${esc(song.time)}</span>
+    </a></li>`;
+  }
+
+  function searchBox(placeholder) {
+    return `<div class="hero-controls">
+      <label class="search">
+        <span class="sr-only">Find a song</span>
+        <input id="search" type="search" placeholder="${esc(placeholder)}" value="${esc(query)}" autocomplete="off" />
+      </label>
+    </div>`;
+  }
+  function bindSearch(rerenderView) {
+    const search = document.getElementById("search");
+    search.addEventListener("input", () => {
+      query = search.value;
+      const pos = search.selectionStart;
+      rerenderView();
+      const again = document.getElementById("search");
+      again.focus();
+      again.setSelectionRange(pos, pos);
+    });
+  }
+
+  function lyricsFooter(list, scope, extra = "") {
+    const html = `<footer class="home-footer">
+        ${flash ? `<p class="flash" role="status">${esc(flash)}</p>` : ""}
+        ${lyricsPackBanner(list, scope)}
+        ${extra}
+        <button type="button" class="btn ghost" data-action="backup">Download lyrics file</button>
+        <button type="button" class="btn ghost" data-action="restore">Load from file</button>
+        <p class="fineprint">“Chords only” songs stay out of the public site for copyright. Load them once on each phone with a share link or a lyrics file — after that they stay in that browser.</p>
+      </footer>`;
+    flash = "";
+    return html;
+  }
+
+  // ---------- Collection ----------
   function renderCollection(collection) {
     rememberCollection(collection);
-    document.title = SONGBOOK.title;
-    const q = query.trim().toLowerCase();
-    let n = 0;
+    setBook(collection);
+    document.title = bookTitle(collection);
+    const q = fold(query);
     const sectionsHtml = collection.sections
       .map((section) => {
         const items = section.songs
-          .map((song) => {
-            n++;
-            if (q && !song.title.toLowerCase().includes(q)) return "";
-            const badge = song.copyrighted
-              ? lyrics[song.id]
-                ? `<span class="badge mine">Your lyrics</span>`
-                : `<span class="badge">Chords only</span>`
-              : "";
-            const certified = song.certified
-              ? `<span class="certified" title="Certified chord hits" aria-label="Certified chord hits"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.1 8.15 7.05 10.1 10.95 5.9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
-              : "";
-            return `<li><a href="#/song/${song.id}" class="song-link">
-              <span class="num">${n}</span>
-              <span class="song-title">${esc(song.title)}${certified}</span>
-              ${badge}
-              <span class="song-meta">${esc(song.key)} · ${esc(song.time)}</span>
-            </a></li>`;
-          })
+          .map((song) => byId[song.id])
+          .filter((song) => matches(song, q))
+          .map(songRow)
           .join("");
-        if (!items.trim()) return "";
+        if (!items) return "";
         return `<section class="book-section">
           <h2>${esc(section.title)}</h2>
           <p class="blurb">${esc(section.blurb)}</p>
@@ -381,6 +454,68 @@
         </section>`;
       })
       .join("");
+    const empty = multi
+      ? `<p class="empty">No songs match “${esc(query)}” in this book. <a href="#/">Search every book</a></p>`
+      : `<p class="empty">No songs match “${esc(query)}”.</p>`;
+
+    app.innerHTML = `
+      <header class="hero">
+        <div class="hero-top">
+          ${multi ? `<a class="back" href="#/">← Library</a>` : `<a class="back" href="../">← Apps</a>`}
+          ${themeButton()}
+        </div>
+        <p class="eyebrow">${multi ? "Songbook" : "Lyrics & chords"}</p>
+        <h1 class="title">${esc(bookTitle(collection))}</h1>
+        <p class="subtitle">${esc(
+          multi && collection.blurb
+            ? `${collection.blurb} Change key, add a capo, and optionally show finger charts for guitar, ukulele, banjo, or mandolin.`
+            : "A family singalong book. Change key, add a capo, and optionally show finger charts for guitar, ukulele, banjo, or mandolin.",
+        )}</p>
+        ${searchBox("Find a song…")}
+      </header>
+      <div class="book">${sectionsHtml || empty}</div>
+      ${lyricsFooter(collection.songs, collection, `<a class="btn ghost" href="${printHref(collection)}">Print the songbook</a>`)}`;
+
+    bindSearch(() => renderCollection(collection));
+  }
+
+  // ---------- Library (every collection) ----------
+  function bookCard(collection, featured) {
+    const count = collection.songs.length;
+    const certified = collection.songs.filter((s) => s.certified).length;
+    const stats = [`${count} song${count === 1 ? "" : "s"}`, certified ? `${certified} certified` : null]
+      .filter(Boolean)
+      .join(" · ");
+    return `<a class="book-card${featured ? " featured" : ""}" data-book="${esc(collection.theme || "")}" href="#/c/${collection.id}">
+      ${featured ? `<span class="book-pill">In season</span>` : ""}
+      <h2>${esc(collection.title)}</h2>
+      <p class="book-blurb">${esc(collection.blurb || "")}</p>
+      <p class="book-stats">${esc(stats)}</p>
+    </a>`;
+  }
+
+  function renderLibrary() {
+    setBook(null);
+    document.title = SONGBOOK.title;
+    const q = fold(query);
+    let body;
+    if (q) {
+      const groups = collections
+        .map((c) => {
+          const hits = c.songs.filter((s) => matches(s, q));
+          if (!hits.length) return "";
+          return `<section class="book-section">
+            <h2><a class="book-link" href="#/c/${c.id}">${esc(c.title)}</a></h2>
+            <ol class="song-list">${hits.map(songRow).join("")}</ol>
+          </section>`;
+        })
+        .join("");
+      body = groups || `<p class="empty">No songs match “${esc(query)}”.</p>`;
+    } else {
+      const { featured, rest } = libraryOrder();
+      body = `${featured.map((c) => bookCard(c, true)).join("")}
+        <div class="book-grid">${rest.map((c) => bookCard(c, false)).join("")}</div>`;
+    }
 
     app.innerHTML = `
       <header class="hero">
@@ -390,40 +525,20 @@
         </div>
         <p class="eyebrow">Lyrics & chords</p>
         <h1 class="title">${esc(SONGBOOK.title)}</h1>
-        <p class="subtitle">A family singalong book. Change key, add a capo, and optionally show finger charts for guitar, ukulele, banjo, or mandolin.</p>
-        <div class="hero-controls">
-          <label class="search">
-            <span class="sr-only">Find a song</span>
-            <input id="search" type="search" placeholder="Find a song…" value="${esc(query)}" autocomplete="off" />
-          </label>
-        </div>
+        <p class="subtitle">Family singalong books. Pick a book, or search every song. Change key, add a capo, and optionally show finger charts for guitar, ukulele, banjo, or mandolin.</p>
+        ${searchBox("Find a song in any book…")}
       </header>
-      <div class="book">${sectionsHtml || `<p class="empty">No songs match “${esc(query)}”.</p>`}</div>
-      <footer class="home-footer">
-        ${flash ? `<p class="flash" role="status">${esc(flash)}</p>` : ""}
-        ${lyricsPackBanner()}
-        <a class="btn ghost" href="${printHref(collection)}">Print the songbook</a>
-        <button type="button" class="btn ghost" data-action="backup">Download lyrics file</button>
-        <button type="button" class="btn ghost" data-action="restore">Load from file</button>
-        <p class="fineprint">“Chords only” songs stay out of the public site for copyright. Load them once on each phone with a share link or a lyrics file — after that they stay in that browser.</p>
-      </footer>`;
-    flash = "";
+      <div class="library">${body}</div>
+      ${lyricsFooter(songs, null)}`;
 
-    const search = document.getElementById("search");
-    search.addEventListener("input", () => {
-      query = search.value;
-      const pos = search.selectionStart;
-      renderCollection(collection);
-      const again = document.getElementById("search");
-      again.focus();
-      again.setSelectionRange(pos, pos);
-    });
+    bindSearch(renderLibrary);
   }
 
   // ---------- Song ----------
   function renderSong(song) {
     rememberCollection(song.collection);
-    document.title = `${song.title} · ${SONGBOOK.title}`;
+    setBook(song.collection);
+    document.title = `${song.title} · ${bookTitle(song.collection)}`;
     const ctx = songContext(song);
     const { st, key, capo, suggested, shapeKey } = ctx;
     const list = song.collection.songs;
@@ -520,7 +635,7 @@
       </div>
 
       <header class="song-head" id="song-head">
-        <p class="eyebrow">${esc(song.section.title)}</p>
+        <p class="eyebrow">${esc(multi ? `${song.collection.title} · ${song.section.title}` : song.section.title)}</p>
         <h1 class="song-name">${esc(song.title)}</h1>
         ${settings.chords ? accuracyBadge(song, { withNote: true }) : ""}
         <p class="credit">${esc(song.credit)}</p>
@@ -708,7 +823,8 @@
 
   // ---------- Print all ----------
   function renderPrint(collection) {
-    document.title = `${SONGBOOK.title} (print)`;
+    setBook(collection);
+    document.title = `${bookTitle(collection)} (print)`;
     const toc = collection.sections
       .map(
         (section) =>
@@ -749,7 +865,7 @@
         </span>
       </nav>
       <section class="print-cover">
-        <h1 class="title">${esc(SONGBOOK.title)}</h1>
+        <h1 class="title">${esc(bookTitle(collection))}</h1>
         <p class="subtitle">${printSub}</p>
         <ol class="toc">${toc}</ol>
       </section>
@@ -782,6 +898,9 @@
       releaseWakeLock();
     } else if (view === "print") {
       renderPrint(homeCollection());
+      releaseWakeLock();
+    } else if (multi) {
+      renderLibrary();
       releaseWakeLock();
     } else {
       renderCollection(homeCollection());
@@ -888,14 +1007,18 @@
   });
 
   // ---------- Lyrics pack (share link + file) ----------
-  function lyricsPackBanner() {
-    const { total, have, missing } = lyricsStatus();
+  // scope is the collection being viewed, or null on the library (every book).
+  function lyricsPackBanner(list, scope) {
+    const { total, have, missing } = lyricsStatus(list);
     if (!total) return "";
+    const share = `data-action="share-lyrics"${scope ? ` data-collection="${esc(scope.id)}"` : ""}`;
     if (missing === 0) {
       return `<div class="lyrics-pack ready">
-        <p><strong>Lyrics ready</strong> for all ${have} copyrighted songs on this phone.</p>
+        <p><strong>Lyrics ready</strong> for all ${have} copyrighted songs${
+          multi ? (scope ? " in this book" : " in every book") : ""
+        } on this phone.</p>
         <div class="notice-actions">
-          <button type="button" class="btn" data-action="share-lyrics">Share lyrics link</button>
+          <button type="button" class="btn" ${share}>Share lyrics link</button>
         </div>
         <p class="pack-hint">Send that link in a text. Everyone taps it once — no file picking.</p>
       </div>`;
@@ -904,7 +1027,7 @@
       <p><strong>${missing} song${missing === 1 ? "" : "s"} still need lyrics</strong> (${have} of ${total} loaded).</p>
       <div class="notice-actions">
         <button type="button" class="btn" data-action="restore">Load from file</button>
-        ${have ? `<button type="button" class="btn ghost" data-action="share-lyrics">Share what I have</button>` : ""}
+        ${have ? `<button type="button" class="btn ghost" ${share}>Share what I have</button>` : ""}
       </div>
       <p class="pack-hint">Easiest: ask whoever already has lyrics to tap <em>Share lyrics link</em>, then open that link here.</p>
     </div>`;
@@ -961,19 +1084,21 @@
     saveLyrics();
     return known.length;
   }
-  async function shareLyricsPack() {
-    if (!Object.keys(lyrics).length) {
+  async function shareLyricsPack(scope) {
+    const ids = new Set((scope ? scope.songs : songs).map((s) => s.id));
+    const map = Object.fromEntries(Object.entries(lyrics).filter(([id]) => ids.has(id)));
+    if (!Object.keys(map).length) {
       flash = "Load lyrics on this phone first, then share.";
       rerender(false);
       return;
     }
     try {
-      const pack = await encodeLyricsPack(lyrics);
+      const pack = await encodeLyricsPack(map);
       const url = `${location.origin}${location.pathname}${location.search}#/load/${pack}`;
       if (navigator.share) {
         try {
           await navigator.share({
-            title: "Christmas Songbook lyrics",
+            title: `${scope ? bookTitle(scope) : SONGBOOK.title} lyrics`,
             text: "Tap to load all the song lyrics on your phone.",
             url,
           });
@@ -1088,7 +1213,7 @@
         restoreFile.click();
         return;
       case "share-lyrics":
-        shareLyricsPack();
+        shareLyricsPack(collectionById[el.dataset.collection] || null);
         return;
       default:
         return;

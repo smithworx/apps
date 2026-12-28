@@ -1,6 +1,6 @@
-# Christmas Songbook
+# Songbook
 
-Lyrics and chords for a family Christmas singalong with guitar, ukulele, banjo, or mandolin. Where a carol is in the hymnbook, the app prefers that wording and (when possible) that harmony.
+Lyrics and chords for family singalongs with guitar, ukulele, banjo, or mandolin, organized into books: **Christmas** (carols and holiday favorites) and **Campfire** (folk songs, cowboy ballads and spirituals). Where a song is in the hymnbook, the app prefers that wording and (when possible) that harmony.
 
 Live: <https://apps.smithworx.com/songbook>
 
@@ -26,12 +26,13 @@ Opening `index.html` straight from disk also works.
 
 ## Features
 
+- **Library**: the home page lists every book. A book that's in season (Christmas from Nov 15 to Jan 6) is featured at the top; out of season it's an ordinary card and never hidden. Next comes the book you opened last, then the rest. Search on the library finds songs in every book, including alternate titles (Nuttin' for Christmas, Bicycle Built for Two). Each book has its own page at `#/c/<book>`, with its own print, numbering, prev/next and colors (snow for Christmas, ember tones for Campfire).
 - **View**: defaults to **Lyrics only**. Open **Settings** on a song to switch to **Chords** (chord names above the lyrics). Guitar, ukulele, banjo, and mandolin only affect the **Finger charts** (diagrams). Banjo uses open G (gDGBD); mandolin uses GDAE. Choose **Hide** under Finger charts to keep chord names without diagrams. After you scroll past the big charts, a slim right-hand rail underlays every shape in the song (active ones stay emphasized). Settings stay collapsed until you open them, and your choices are saved in the browser.
 - **Transpose**: move any song up or down by half steps. Chord spelling follows the new key (for example, Bb in F, not A#).
 - **Capo**: optional for fretted instruments. When a key has hard chords, Auto suggests a capo and shows the easier shapes. For example, Angels We Have Heard on High in F becomes capo 3 with D shapes. Concert pitch stays the song key, so everyone without a capo can still follow.
 - **Auto-scroll**, adjustable text size, and light and dark themes. The screen stays awake while a song is open, in browsers that support it.
 - **Certified mark**: a small check on the song list marks charts whose syllable hits Matt has verified.
-- **Print the songbook**: prints a cover with a table of contents, then one song per page, using your current view, charts, key, and capo settings.
+- **Print the songbook**: prints the current book: a cover with a table of contents, then one song per page, using your current view, charts, key, and capo settings.
 - Keyboard: `←` and `→` go to the previous or next song, and `S` starts or stops scrolling.
 
 Settings are saved in `localStorage`.
@@ -48,17 +49,19 @@ On those songs, **Add lyrics** opens an editor where you can type your own words
 
 ### Loading lyrics on everyone’s phones
 
-Easiest for a group: once **you** have the lyrics on a phone or laptop, open the home page and tap **Share lyrics link**. Text or AirDrop that link. Everyone else opens it once — all copyrighted lyrics load into their browser, and they’re done.
+Easiest for a group: once **you** have the lyrics on a phone or laptop, open a book's page and tap **Share lyrics link**. Text or AirDrop that link. Everyone else opens it once — that book's copyrighted lyrics load into their browser, and they’re done. **Share lyrics link** on the library page shares every book's lyrics at once.
 
 Fallback: **Download lyrics file** / **Load from file** moves the same pack as `songbook-lyrics.json`.
 
 Your master copy can live in `songbook/private/lyrics.json` (gitignored). On `localhost`, the app loads that file automatically. On the live site, restore from file once (or open a share link), then use **Share lyrics link** for everyone else.
 
-The remaining songs are public-domain carols; several are aligned to *Hymns* wording.
+The remaining Christmas songs are public-domain carols; several are aligned to *Hymns* wording.
+
+Every Campfire song so far is traditional with words published before 1931, so it carries full lyrics, and its credit names the source and year. A newer campfire song would join the chords-only list above.
 
 ## Song data
 
-Songs live in [`data/songs.js`](data/songs.js) as `window.SONGBOOK`: `collections` (books, such as Christmas) and `sections` that each name their collection. Song ids are unique across every collection and never change; `redirects` maps a retired id to its new one so old links still work. Song bodies use a small ChordPro-style format:
+Songs live in `window.SONGBOOK`: `collections` (books) and `sections` that each name their collection. [`data/songs.js`](data/songs.js) sets up the songbook and holds Christmas; [`data/campfire.js`](data/campfire.js) loads after it and adds the Campfire book. Song ids are unique across every collection and never change; `redirects` maps a retired id to its new one so old links still work. A song's optional `aka` lists other titles it goes by, for search. Song bodies use a small ChordPro-style format:
 
 ```text
 # Verse 1             section heading ("Chorus" in the name gets chorus styling)
@@ -78,4 +81,5 @@ node songbook/tools/validate.mjs
 
 - `js/chords.js`: chord parsing, transposition, fretted voicings, capo suggestions, and SVG diagrams
 - `js/sheet.js`: parser for the song format
-- `js/app.js`: views (home, song, print), controls, the lyrics editor, and backup
+- `js/app.js`: views (library, book, song, print), controls, the lyrics editor, and backup
+- `data/songs.js`, `data/campfire.js`: song data, one file per book

@@ -39,6 +39,35 @@
   --snow: rgba(255, 255, 255, 0.05);
 }
 
+/* Campfire book: ember palette. data-book is set per view from the collection's theme. */
+[data-theme="light"][data-book="campfire"] {
+  --bg: #fbf4ea;
+  --bg-2: #f6dcc0;
+  --paper: #fffaf3;
+  --ink: #2a1d14;
+  --muted: #74604e;
+  --line: #ead5bd;
+  --accent: #7c2d12;
+  --accent-ink: #fff7ed;
+  --chord: #b3261e;
+  --gold: #b45309;
+  --chorus-bg: #f8ead8;
+}
+
+[data-theme="dark"][data-book="campfire"] {
+  --bg: #1a120c;
+  --bg-2: #3b2414;
+  --paper: #22170f;
+  --ink: #f7ede2;
+  --muted: #c4ae98;
+  --line: #4a3424;
+  --accent: #f59e57;
+  --accent-ink: #22170f;
+  --chord: #f5b067;
+  --gold: #f5b067;
+  --chorus-bg: #2e1f14;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -64,6 +93,7 @@ body {
 }
 
 .snow {
+  display: none;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -72,6 +102,10 @@ body {
     radial-gradient(var(--snow) 1px, transparent 1.1px);
   background-size: 46px 46px, 23px 23px;
   background-position: 0 0, 11px 17px;
+}
+
+[data-book="winter"] .snow {
+  display: block;
 }
 
 .app {
@@ -412,6 +446,118 @@ select {
 .empty {
   color: var(--muted);
   margin-top: 2rem;
+}
+
+.empty a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- Library ---------- */
+.library {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+
+/* Each card previews its book's accent, whatever book the page itself is in. */
+.book-card {
+  --card-accent: var(--accent);
+  position: relative;
+  display: block;
+  padding: 1.15rem 1.2rem 1.1rem;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--card-accent);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.book-card[data-book="winter"] {
+  --card-accent: #1f5c3d;
+}
+
+.book-card[data-book="campfire"] {
+  --card-accent: #b4531f;
+}
+
+[data-theme="dark"] .book-card[data-book="winter"] {
+  --card-accent: #6fbf8e;
+}
+
+[data-theme="dark"] .book-card[data-book="campfire"] {
+  --card-accent: #f59e57;
+}
+
+.book-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--card-accent);
+}
+
+.book-card:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.book-card h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--card-accent);
+}
+
+.book-card.featured {
+  padding: 1.5rem 1.4rem 1.35rem;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--card-accent) 14%, transparent), transparent 60%),
+    var(--paper);
+}
+
+.book-card.featured h2 {
+  font-size: clamp(2rem, 6vw, 2.6rem);
+}
+
+.book-pill {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--card-accent);
+  color: var(--paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.book-blurb {
+  margin: 0.35rem 0 0;
+  color: var(--ink);
+}
+
+.book-stats {
+  margin: 0.6rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.book-link {
+  text-decoration: none;
+}
+
+.book-link:hover {
+  text-decoration: underline;
 }
 
 .home-footer {
@@ -1225,7 +1371,8 @@ select {
 
 @media print {
   :root,
-  [data-theme="dark"] {
+  [data-theme="dark"],
+  html[data-theme][data-book] {
     --bg: #fff;
     --paper: #fff;
     --ink: #000;

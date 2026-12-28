@@ -1,23 +1,24 @@
 # Songbook — Agent Notes
 
 Live: https://apps.smithworx.com/songbook  
-Data: [`data/songs.js`](data/songs.js) · validate with `node tools/validate.mjs`  
+Data: [`data/songs.js`](data/songs.js) (title, Christmas) · [`data/campfire.js`](data/campfire.js) (Campfire) · validate with `node tools/validate.mjs`  
 Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 
 ## Rules
 
-- Prefer LDS *Hymns* / Children’s Songbook / HH&C wording when the carol is in those books.
+- Prefer LDS *Hymns* / Children’s Songbook / HH&C wording when the song is in those books.
 - Copyrighted songs stay chords-only in the public repo; lyrics live in `private/lyrics.json` (gitignored). Do not commit that folder.
+- Full public lyrics only for traditional songs whose words were published before 1931, using the old verse set with no modern added verses; the `credit` names the source and year. Everything else is `copyrighted: true`. When in doubt, chords only.
 - Song ids are permanent: links, saved settings, saved lyrics and share links are keyed by them. If an id must change, add the old id to `redirects` in `data/songs.js`.
-- Every section names its `collection` (see `collections` in `data/songs.js`); every song needs a row (certified or pending) in the inventory below.
-- After editing `data/songs.js`, bump the `?v=` on its `<script>` in `index.html`, run validate, then commit/deploy only when asked.
+- Every section names its `collection` (Christmas in `data/songs.js`, Campfire in `data/campfire.js`); every song needs a row (certified or pending) in the inventory below.
+- After editing a `data/*.js` file, bump the `?v=` on its `<script>` in `index.html`, run validate, then commit/deploy only when asked.
 - When Matt corrects ChordPro, apply his exact hits and propagate the same map to other verses that share the melody.
 
 ## Chord certification
 
 **Certified** means Matt painstakingly verified syllable chord hits against how the family actually sings the song. Do not “improve” a certified chart from a generic internet sheet without his go-ahead.
 
-Ordering below matches `songs.js` (collection, then section, then song order). Headings are `### <Collection> — <Section>`; numbering restarts per collection.
+Ordering below matches the data files (collection, then section, then song order). Headings are `### <Collection> — <Section>`; numbering restarts per collection.
 
 ### Christmas — Christ-Centered Carols
 
@@ -63,4 +64,33 @@ Ordering below matches `songs.js` (collection, then section, then song order). H
 | 28 | `white-christmas` | White Christmas | pending |
 | 29 | `have-yourself-a-merry-little-christmas` | Have Yourself a Merry Little Christmas | pending |
 
-When Matt certifies another song, flip its row to **certified** in this file, set `certified: true` on that song in `data/songs.js`, bump `songs.js?v=`, and only then treat the chart as locked. The index shows a small certified mark from that flag.
+### Campfire — Singalong Favorites
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 1 | `oh-susanna` | Oh! Susanna | pending |
+| 2 | `clementine` | Oh My Darling, Clementine | pending |
+| 3 | `shell-be-coming-round-the-mountain` | She'll Be Coming 'Round the Mountain | pending |
+| 4 | `daisy-bell` | Daisy Bell | pending |
+| 5 | `take-me-out-to-the-ball-game` | Take Me Out to the Ball Game | pending |
+| 6 | `row-row-row-your-boat` | Row, Row, Row Your Boat | pending |
+
+### Campfire — Cowboy & Folk Ballads
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 7 | `home-on-the-range` | Home on the Range | pending |
+| 8 | `red-river-valley` | Red River Valley | pending |
+| 9 | `down-in-the-valley` | Down in the Valley | pending |
+| 10 | `shenandoah` | Shenandoah | pending |
+
+### Campfire — Spirituals
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 11 | `swing-low-sweet-chariot` | Swing Low, Sweet Chariot | pending |
+| 12 | `michael-row-the-boat-ashore` | Michael, Row the Boat Ashore | pending |
+| 13 | `down-by-the-riverside` | Down by the Riverside | pending |
+| 14 | `wade-in-the-water` | Wade in the Water | pending |
+
+When Matt certifies another song, flip its row to **certified** in this file, set `certified: true` on that song in its data file, bump that file's `?v=`, and only then treat the chart as locked. The song lists show a small certified mark from that flag.
