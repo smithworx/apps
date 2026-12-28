@@ -317,6 +317,10 @@ select {
 
 .song-title {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
   font-weight: 700;
   font-size: 1.08rem;
 }
@@ -343,6 +347,20 @@ select {
 .badge.mine {
   border-color: var(--gold);
   color: var(--gold);
+}
+
+.certified {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--gold);
+  opacity: 0.62;
+}
+
+.certified svg {
+  display: block;
+  width: 0.82rem;
+  height: 0.82rem;
 }
 
 .accuracy {

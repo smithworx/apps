@@ -30,6 +30,7 @@ Opening `index.html` straight from disk also works.
 - **Transpose**: move any song up or down by half steps. Chord spelling follows the new key (for example, Bb in F, not A#).
 - **Capo**: optional for fretted instruments. When a key has hard chords, Auto suggests a capo and shows the easier shapes. For example, Angels We Have Heard on High in F becomes capo 3 with D shapes. Concert pitch stays the song key, so everyone without a capo can still follow.
 - **Auto-scroll**, adjustable text size, and light and dark themes. The screen stays awake while a song is open, in browsers that support it.
+- **Certified mark**: a small check on the song list marks charts whose syllable hits Matt has verified.
 - **Print the songbook**: prints a cover with a table of contents, then one song per page, using your current view, charts, key, and capo settings.
 - Keyboard: `←` and `→` go to the previous or next song, and `S` starts or stops scrolling.
 

@@ -8,6 +8,9 @@
 // Songs marked `copyrighted: true` ship with chords and structure only. Their lyrics
 // are still under copyright, so the player adds their own (saved in their browser).
 //
+// certified: true — Matt verified the syllable chord hits. Keep this in sync with
+// the certification table in AGENTS.md. The index shows a small mark on these songs.
+//
 // accuracy.grade — how well chords line up with the lyrics / source chart:
 //   A  checked against an authoritative sheet (hymnal guitar chart, CS, HH&C, Hopkins)
 //   B  solid standard arrangement; hymnal lyrics OK or common PD chart, not syllable-audited
@@ -22,6 +25,7 @@ window.SONGBOOK = {
       songs: [
         {
           id: "silent-night",
+          certified: true,
           title: "Silent Night",
           key: "G",
           time: "3/4",
@@ -58,6 +62,7 @@ window.SONGBOOK = {
         },
         {
           id: "away-in-a-manger",
+          certified: true,
           title: "Away in a Manger",
           key: "D",
           time: "3/4",
@@ -88,6 +93,7 @@ And [A7]fit us for [D]heaven to [G]live with [A7]thee [D]there.
         },
         {
           id: "joy-to-the-world",
+          certified: true,
           title: "Joy to the World",
           key: "D",
           time: "2/4",
@@ -132,6 +138,7 @@ And [D]ever, and [G]ever [D]wor[A7]ship [D]God.
         },
         {
           id: "o-come-all-ye-faithful",
+          certified: true,
           title: "Oh, Come, All Ye Faithful",
           key: "G",
           time: "4/4",
@@ -169,6 +176,7 @@ Yea, [G]Lord, we [D]greet thee, [G]born this happy [D]morning;
         },
         {
           id: "angels-we-have-heard-on-high",
+          certified: true,
           title: "Angels We Have Heard on High",
           key: "F",
           time: "4/4",
@@ -209,6 +217,7 @@ Yea, [G]Lord, we [D]greet thee, [G]born this happy [D]morning;
         },
         {
           id: "with-wondering-awe",
+          certified: true,
           title: "With Wondering Awe",
           key: "G",
           time: "4/4",
@@ -254,6 +263,7 @@ In [G]all the [D]earth is [G]growing.
         },
         {
           id: "i-heard-the-bells-on-christmas-day",
+          certified: true,
           title: "I Heard the Bells on Christmas Day",
           key: "C",
           time: "4/4",
@@ -296,6 +306,7 @@ Of [C]peace on earth, good [G7]will to [C]men.
         },
         {
           id: "o-holy-night",
+          certified: true,
           title: "O Holy Night",
           key: "C",
           time: "12/8",
@@ -557,6 +568,7 @@ And [F]so it con[C]tinued [G7]both day and [C]night.
         },
         {
           id: "go-tell-it-on-the-mountain",
+          certified: true,
           title: "Go Tell It on the Mountain",
           key: "F",
           time: "4/4",
@@ -606,6 +618,7 @@ That [Gm]blessed Christmas [C7]morn.
       songs: [
         {
           id: "feliz-navidad",
+          certified: true,
           title: "Feliz Navidad",
           key: "C",
           time: "4/4",
@@ -813,15 +826,16 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
         },
         {
           id: "im-gettin-nothin-for-christmas",
+          certified: true,
           title: "I'm Gettin' Nothin' for Christmas",
           key: "F",
           time: "4/4",
           strum: "D – D U – U D U (bouncy swing)",
           credit: "Words & music: Sid Tepper and Roy C. Bennett, 1955 · Also known as Nuttin' for Christmas · Popularized by Barry Gordon with Art Mooney",
-          accuracy: { grade: "B", note: "Published key F; Matt’s capo-5 verse hits transposed back. Chorus still the earlier map." },
+          accuracy: { grade: "A", note: "Published key F; Matt's capo-5 verse and chorus hits transposed back" },
           copyrighted: true,
           body: `
-> Original sheet is in F. Capo 5 with C shapes if Bb is awkward. Verse hits per Matt’s correction.
+> Original sheet is in F. Capo 5 with C shapes if Bb is awkward. Verse and chorus hits per Matt's correction.
 
 # Intro
 | F | C7 | F | C7 |
@@ -833,7 +847,7 @@ He [C]got into a [G]drifted bank, and [A7]we, we got up[D7]set. Oh!
 | Dm | Gm | C7 | F |
 
 # Chorus
-| F | C7 | F | C7 |
+| C7 F | C7 | F | C7 F |
 | F | C7 | F | F |
 
 @Verse
