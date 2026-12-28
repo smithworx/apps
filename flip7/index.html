@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Flip 7: the press-your-luck card game. Flip up to 7 unique numbers without drawing a duplicate, play Freeze and Flip Three, and race to 200 points."
+    />
+    <meta name="theme-color" content="#081c1a" />
+    <title>Flip 7</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b2421'/%3E%3Crect x='14' y='10' width='72' height='80' rx='12' fill='%23fdfaf2' stroke='%23f59e0b' stroke-width='5'/%3E%3Ctext x='50' y='71' font-family='sans-serif' font-weight='900' font-size='56' text-anchor='middle' fill='%23d97706'%3E7%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/flip7.css?v=1" />
+  </head>
+  <body data-screen="setup">
+    <div class="table-felt" aria-hidden="true"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <div id="app">
+      <!-- ==================== SETUP SCREEN ==================== -->
+      <section id="screen-setup" class="screen setup-screen" aria-label="Game setup">
+        <header class="setup-hero">
+          <div class="hero-fan" aria-hidden="true">
+            <div class="fcard fcard-action action-freeze">
+              <span class="fcard-corner">❄</span>
+              <span class="fcard-main">FREEZE</span>
+            </div>
+            <div class="fcard fcard-mod mod-x2">
+              <span class="fcard-corner">×2</span>
+              <span class="fcard-main">×2</span>
+            </div>
+            <div class="fcard fcard-num num-7">
+              <span class="fcard-corner">7</span>
+              <span class="fcard-main">7</span>
+              <span class="fcard-sub">×7</span>
+            </div>
+            <div class="fcard fcard-action action-flip3">
+              <span class="fcard-corner">⚡</span>
+              <span class="fcard-main">FLIP 3</span>
+            </div>
+            <div class="fcard fcard-action action-second-chance">
+              <span class="fcard-corner">♥</span>
+              <span class="fcard-main">2ND</span>
+            </div>
+          </div>
+
+          <h1 class="brand-title">FLIP <span>7</span></h1>
+          <p class="brand-sub">
+            Press your luck with a triangular deck. Flip 7 unique numbers for a +15 bonus — draw a duplicate and bust.
+          </p>
+        </header>
+
+        <div id="resume-banner" class="panel resume-banner" hidden>
+          <div>
+            <strong>Game in progress</strong>
+            <p id="resume-meta" class="muted"></p>
+          </div>
+          <div class="resume-actions">
+            <button id="btn-resume" class="btn primary" type="button">Resume</button>
+            <button id="btn-discard-save" class="btn ghost small" type="button">Discard</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Players <span id="setup-player-count" class="count-pill">4</span></h2>
+            <div class="preset-row" aria-label="Quick presets">
+              <button type="button" class="chip-btn" data-preset="solo">Solo vs 3 Bots</button>
+              <button type="button" class="chip-btn" data-preset="duel">2 Humans</button>
+              <button type="button" class="chip-btn" data-preset="family">4 Humans</button>
+              <button type="button" class="chip-btn" data-preset="party">6 Mixed</button>
+            </div>
+          </div>
+
+          <div id="setup-players" class="setup-players"></div>
+
+          <div class="setup-add-row">
+            <button id="btn-add-human" class="btn subtle" type="button">+ Add Human</button>
+            <button id="btn-add-bot" class="btn subtle" type="button">+ Add Bot</button>
+            <button id="btn-shuffle-order" class="btn ghost small" type="button">Shuffle Seats</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Table Settings</h2>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Target score</strong>
+              <small>First player to reach this score at round end wins</small>
+            </div>
+            <div class="seg" id="seg-target" role="group" aria-label="Target score">
+              <button type="button" data-val="100">100</button>
+              <button type="button" data-val="200" class="active">200</button>
+              <button type="button" data-val="300">300</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Bot speed</strong>
+              <small>Pacing of computer turns and dealing</small>
+            </div>
+            <div class="seg" id="seg-speed" role="group" aria-label="Bot speed">
+              <button type="button" data-val="normal" class="active">Normal</button>
+              <button type="button" data-val="fast">Fast</button>
+            </div>
+          </div>
+
+          <label class="switch-row">
+            <span class="setting-copy">
+              <strong>Live bust odds &amp; card counter</strong>
+              <small>Show exact bust % on Hit and inspect remaining deck counts</small>
+            </span>
+            <input id="opt-odds" type="checkbox" checked />
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="switch-row">
+            <span class="setting-copy">
+              <strong>Sound effects</strong>
+              <small>Card flips, freeze chimes, bust thuds, and Flip 7 fanfare</small>
+            </span>
+            <input id="opt-sound" type="checkbox" checked />
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="setup-cta">
+          <button id="btn-start" class="btn primary xl" type="button">Deal Cards</button>
+          <button id="btn-setup-rules" class="btn ghost" type="button">How to Play</button>
+        </div>
+      </section>
+
+      <!-- ==================== PLAY SCREEN ==================== -->
+      <section id="screen-play" class="screen play-screen" aria-label="Card table" hidden>
+        <header class="topbar">
+          <div class="topbar-left">
+            <span class="mini-logo">FLIP <b>7</b></span>
+            <span id="meta-round" class="meta-pill">Round 1</span>
+            <span id="meta-target" class="meta-pill subtle-pill">Goal 200</span>
+          </div>
+
+          <div class="topbar-right">
+            <button id="btn-deck" class="deck-pill" type="button" title="View remaining cards in deck">
+              <span class="deck-icon" aria-hidden="true">🂠</span>
+              <span id="deck-count">94</span>
+              <span class="deck-sep">·</span>
+              <span id="discard-count" class="discard-count">0 out</span>
+            </button>
+            <button id="btn-log" class="icon-btn" type="button" title="Play log" aria-label="Play log">
+              📜
+            </button>
+            <button id="btn-rules" class="icon-btn" type="button" title="How to play" aria-label="How to play">
+              ?
+            </button>
+            <button id="btn-mute" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound">
+              🔊
+            </button>
+            <button id="btn-menu" class="icon-btn" type="button" title="Setup / New game" aria-label="Setup">
+              ⚙
+            </button>
+          </div>
+        </header>
+
+        <!-- Center Stage: Last Drawn Card + Live Feed -->
+        <section class="table-stage" aria-live="polite">
+          <div class="stage-card-slot">
+            <div id="stage-card" class="stage-card-wrap">
+              <div class="card-back">
+                <span>FLIP 7</span>
+              </div>
+            </div>
+          </div>
+          <div class="stage-info">
+            <div id="stage-eyebrow" class="stage-eyebrow">Round 1</div>
+            <p id="stage-message" class="stage-message">Dealing cards…</p>
+            <div id="stage-sub" class="stage-sub"></div>
+          </div>
+        </section>
+
+        <!-- Player Mats -->
+        <section id="players-grid" class="players-grid" aria-label="Players"></section>
+
+        <!-- Sticky Action Dock -->
+        <footer id="action-dock" class="action-dock" aria-label="Turn controls"></footer>
+      </section>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- How to Play Modal -->
+    <dialog id="modal-rules" class="modal wide-modal">
+      <div class="modal-body rules-body">
+        <div class="modal-head">
+          <h2>How to Play Flip 7</h2>
+          <button type="button" class="icon-btn close-modal" data-close="modal-rules" aria-label="Close">✕</button>
+        </div>
+
+        <p class="rules-lede">
+          Race to <strong>200 points</strong> (or your chosen goal). Each round, flip cards one by one to build your score —
+          but if you draw a number you already have in front of you, you <strong>bust</strong> and score 0 for the round!
+        </p>
+
+        <h3>The Triangular Deck (94 Cards)</h3>
+        <p>
+          Higher numbers score more points, but there are <em>more copies of them</em> in the deck:
+          <strong>twelve 12s</strong>, eleven 11s, ten 10s … down to one 1 and a single 0 (worth 0 points, but great for hitting 7 cards!).
+          The deck does <strong>not</strong> reshuffle between rounds — discard only reshuffles when the draw pile runs dry.
+        </p>
+
+        <h3>On Your Turn</h3>
+        <ul>
+          <li><strong>Hit:</strong> Flip the top card of the deck.</li>
+          <li><strong>Stay:</strong> Bank your points and sit out the rest of the round (you must have at least one card first).</li>
+          <li><strong>Flip 7 Bonus:</strong> Collect <strong>7 unique number cards</strong> to score <strong>+15 bonus points</strong> and immediately end the round for everyone!</li>
+        </ul>
+
+        <h3>Score Modifiers (6 Cards)</h3>
+        <div class="rules-cards">
+          <div class="rules-item">
+            <span class="mini-tag mod">+2 … +10</span>
+            <span>Added to your round score. Never cause a bust; do not count toward Flip 7.</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag mod-x2">×2</span>
+            <span>Doubles the sum of your <strong>Number cards only</strong> (applied before +2…+10 and +15).</span>
+          </div>
+        </div>
+
+        <h3>Action Cards (9 Cards — 3 of each)</h3>
+        <div class="rules-cards">
+          <div class="rules-item">
+            <span class="mini-tag freeze">❄ Freeze</span>
+            <span>Play on any active player (including yourself). They immediately bank their current points and exit the round.</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag flip3">⚡ Flip Three</span>
+            <span>Play on any active player. They must flip 3 cards one at a time, stopping early only if they Bust or Flip 7. Any Freeze or Flip Three drawn during it resolves <em>after</em> all 3 cards (unless they bust).</span>
+          </div>
+          <div class="rules-item">
+            <span class="mini-tag sc">♥ Second Chance</span>
+            <span>Keep it in front of you! If you draw a duplicate number, discard the duplicate and Second Chance instead of busting. Max 1 per player — if you draw another, gift it to another active player without one (or discard it).</span>
+          </div>
+        </div>
+
+        <h3>Winning &amp; Tiebreakers</h3>
+        <p>
+          When at least one player reaches the target score at the end of a round, the highest total wins.
+          If two or more players are tied for the lead, <strong>everyone</strong> plays another round until there is a single winner.
+        </p>
+
+        <p class="muted small">
+          Keyboard shortcuts on your turn: <kbd>H</kbd> or <kbd>Space</kbd> to Hit / Flip, <kbd>S</kbd> to Stay.
+        </p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn primary close-modal" data-close="modal-rules">Got it</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Deck Breakdown Modal -->
+    <dialog id="modal-deck" class="modal wide-modal">
+      <div class="modal-body">
+        <div class="modal-head">
+          <h2>Remaining Deck</h2>
+          <button type="button" class="icon-btn close-modal" data-close="modal-deck" aria-label="Close">✕</button>
+        </div>
+        <div id="deck-modal-content"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn primary close-modal" data-close="modal-deck">Close</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Play Log Modal -->
+    <dialog id="modal-log" class="modal">
+      <div class="modal-body">
+        <div class="modal-head">
+          <h2>Table Log</h2>
+          <button type="button" class="icon-btn close-modal" data-close="modal-log" aria-label="Close">✕</button>
+        </div>
+        <ol id="log-list" class="log-list"></ol>
+        <div class="modal-actions">
+          <button type="button" class="btn primary close-modal" data-close="modal-log">Close</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Round Summary Modal -->
+    <dialog id="modal-round" class="modal wide-modal">
+      <div class="modal-body">
+        <div id="round-modal-eyebrow" class="eyebrow">Round Complete</div>
+        <h2 id="round-modal-title" class="modal-title">Round 1 Results</h2>
+        <p id="round-modal-sub" class="muted"></p>
+        <div id="round-table" class="summary-table"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-inspect-round" class="btn subtle">Inspect Table</button>
+          <button type="button" id="btn-next-round" class="btn primary">Deal Next Round</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Victory Modal -->
+    <dialog id="modal-victory" class="modal wide-modal">
+      <div class="modal-body victory-body">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <div class="eyebrow">Game Over</div>
+        <h2 id="victory-title" class="modal-title">Winner!</h2>
+        <p id="victory-sub" class="muted"></p>
+        <div id="victory-table" class="summary-table"></div>
+        <div id="victory-stats" class="victory-stats"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-victory-inspect" class="btn subtle">View Final Table</button>
+          <button type="button" id="btn-play-again" class="btn primary">Play Again</button>
+          <button type="button" id="btn-victory-setup" class="btn ghost">Change Setup</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/app.js?v=1"></script>
+  </body>
+</html>
