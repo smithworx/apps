@@ -5,13 +5,35 @@
   const LYRICS_KEY = "songbook.lyrics.v1";
   const SCROLL_SPEEDS = [8, 14, 22, 32, 45, 60]; // pixels per second
 
+  // A section without a known `collection` belongs to the first collection, so older data still loads.
+  const collections = (SONGBOOK.collections?.length ? SONGBOOK.collections : [{ id: "songs", title: SONGBOOK.title }]).map(
+    (c) => ({ ...c, sections: [], songs: [] }),
+  );
+  const collectionById = Object.fromEntries(collections.map((c) => [c.id, c]));
   const songs = [];
-  SONGBOOK.sections.forEach((section) => section.songs.forEach((song) => songs.push({ ...song, section })));
+  SONGBOOK.sections.forEach((section) => {
+    const collection = collectionById[section.collection] || collections[0];
+    collection.sections.push(section);
+    section.songs.forEach((song) => {
+      const s = { ...song, section, collection };
+      songs.push(s);
+      collection.songs.push(s);
+    });
+  });
   const byId = Object.fromEntries(songs.map((s) => [s.id, s]));
+  const redirects = SONGBOOK.redirects || {};
 
   const settings = migrateSettings(
     Object.assign(
-      { chords: false, charts: "guitar", fontScale: 1, theme: "auto", scrollSpeed: 2, perSong: {} },
+      {
+        chords: false,
+        charts: "guitar",
+        fontScale: 1,
+        theme: "auto",
+        scrollSpeed: 2,
+        lastCollection: null,
+        perSong: {},
+      },
       load(SETTINGS_KEY),
     ),
   );
@@ -76,6 +98,7 @@
     }
     if (!["guitar", "uke", "banjo", "mandolin", "hide"].includes(raw.charts)) raw.charts = "guitar";
     if (typeof raw.chords !== "boolean") raw.chords = false;
+    if (!collectionById[raw.lastCollection]) raw.lastCollection = null;
     return raw;
   }
   function saveSettings() {
@@ -86,6 +109,23 @@
   }
   function songState(id) {
     return (settings.perSong[id] ||= { transpose: 0, capo: "auto", showChart: false });
+  }
+
+  // ---------- Collections ----------
+  // With a single collection the app keeps its original URLs (#/ and #/print).
+  function homeCollection() {
+    return collectionById[settings.lastCollection] || collections[0];
+  }
+  function collectionHref(collection) {
+    return collections.length === 1 ? "#/" : `#/c/${collection.id}`;
+  }
+  function printHref(collection) {
+    return collections.length === 1 ? "#/print" : `#/c/${collection.id}/print`;
+  }
+  function rememberCollection(collection) {
+    if (settings.lastCollection === collection.id) return;
+    settings.lastCollection = collection.id;
+    saveSettings();
   }
 
   const esc = (s) =>
@@ -305,12 +345,13 @@
       ${themeButton()}`;
   }
 
-  // ---------- Home ----------
-  function renderHome() {
+  // ---------- Collection (home) ----------
+  function renderCollection(collection) {
+    rememberCollection(collection);
     document.title = SONGBOOK.title;
     const q = query.trim().toLowerCase();
     let n = 0;
-    const sectionsHtml = SONGBOOK.sections
+    const sectionsHtml = collection.sections
       .map((section) => {
         const items = section.songs
           .map((song) => {
@@ -361,7 +402,7 @@
       <footer class="home-footer">
         ${flash ? `<p class="flash" role="status">${esc(flash)}</p>` : ""}
         ${lyricsPackBanner()}
-        <a class="btn ghost" href="#/print">Print the songbook</a>
+        <a class="btn ghost" href="${printHref(collection)}">Print the songbook</a>
         <button type="button" class="btn ghost" data-action="backup">Download lyrics file</button>
         <button type="button" class="btn ghost" data-action="restore">Load from file</button>
         <p class="fineprint">“Chords only” songs stay out of the public site for copyright. Load them once on each phone with a share link or a lyrics file — after that they stay in that browser.</p>
@@ -372,7 +413,7 @@
     search.addEventListener("input", () => {
       query = search.value;
       const pos = search.selectionStart;
-      renderHome();
+      renderCollection(collection);
       const again = document.getElementById("search");
       again.focus();
       again.setSelectionRange(pos, pos);
@@ -381,12 +422,14 @@
 
   // ---------- Song ----------
   function renderSong(song) {
+    rememberCollection(song.collection);
     document.title = `${song.title} · ${SONGBOOK.title}`;
     const ctx = songContext(song);
     const { st, key, capo, suggested, shapeKey } = ctx;
-    const idx = songs.indexOf(song);
-    const prev = songs[idx - 1];
-    const next = songs[idx + 1];
+    const list = song.collection.songs;
+    const idx = list.indexOf(song);
+    const prev = list[idx - 1];
+    const next = list[idx + 1];
 
     let capoLine = "";
     if (ctx.chordsOn && capo > 0) {
@@ -436,7 +479,7 @@
     app.innerHTML = `
       <div class="song-sticky" id="song-sticky">
         <div class="song-chrome">
-          <a class="back chrome-back" href="#/">← Songs</a>
+          <a class="back chrome-back" href="${collectionHref(song.collection)}">← Songs</a>
           <div class="chrome-title-wrap">
             <p class="chrome-title">${esc(song.title)}</p>
             <button type="button" class="chrome-summary" data-action="toggle-settings" aria-expanded="false" aria-controls="song-toolbar" title="Show or hide settings">
@@ -664,9 +707,9 @@
   }
 
   // ---------- Print all ----------
-  function renderPrint() {
+  function renderPrint(collection) {
     document.title = `${SONGBOOK.title} (print)`;
-    const toc = SONGBOOK.sections
+    const toc = collection.sections
       .map(
         (section) =>
           `<li><strong>${esc(section.title)}</strong><ol>${section.songs
@@ -674,7 +717,7 @@
             .join("")}</ol></li>`,
       )
       .join("");
-    const pages = songs
+    const pages = collection.songs
       .map((song) => {
         const ctx = songContext(song);
         const capo = ctx.capo ? ` · Capo ${ctx.capo} (${esc(ctx.shapeKey.name)} shapes)` : "";
@@ -698,7 +741,7 @@
         : `Chord names with ${chartLabel()} finger charts.`;
     app.innerHTML = `
       <nav class="topbar no-print">
-        <a class="back" href="#/">← All songs</a>
+        <a class="back" href="${collectionHref(collection)}">← All songs</a>
         <span class="topbar-nav toolbar-print">
           ${viewToggle()}
           ${settings.chords ? chartsToggle() : ""}
@@ -726,14 +769,22 @@
       importLyricsPackFromHash([id, ...rest].join("/"));
       return;
     }
+    if (view === "song" && !byId[id] && byId[redirects[id]]) {
+      history.replaceState(null, "", `${location.pathname}${location.search}#/song/${redirects[id]}`);
+      return route();
+    }
     if (view === "song" && byId[id]) {
       renderSong(byId[id]);
       requestWakeLock();
+    } else if (view === "c" && collectionById[id]) {
+      if (rest[0] === "print") renderPrint(collectionById[id]);
+      else renderCollection(collectionById[id]);
+      releaseWakeLock();
     } else if (view === "print") {
-      renderPrint();
+      renderPrint(homeCollection());
       releaseWakeLock();
     } else {
-      renderHome();
+      renderCollection(homeCollection());
       releaseWakeLock();
     }
   }
@@ -1060,9 +1111,11 @@
   document.addEventListener("keydown", (e) => {
     if (editor.open || e.target.closest("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!location.hash.startsWith("#/song/")) return;
-    const idx = songs.indexOf(byId[location.hash.split("/")[2]]);
-    if (e.key === "ArrowLeft" && songs[idx - 1]) location.hash = `#/song/${songs[idx - 1].id}`;
-    else if (e.key === "ArrowRight" && songs[idx + 1]) location.hash = `#/song/${songs[idx + 1].id}`;
+    const song = byId[location.hash.split("/")[2]];
+    const list = song ? song.collection.songs : [];
+    const idx = list.indexOf(song);
+    if (e.key === "ArrowLeft" && list[idx - 1]) location.hash = `#/song/${list[idx - 1].id}`;
+    else if (e.key === "ArrowRight" && list[idx + 1]) location.hash = `#/song/${list[idx + 1].id}`;
     else if (e.key === "s") scrollRaf ? stopScroll() : startScroll();
   });
 

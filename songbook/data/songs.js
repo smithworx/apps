@@ -15,11 +15,28 @@
 //   A  checked against an authoritative sheet (hymnal guitar chart, CS, HH&C, Hopkins)
 //   B  solid standard arrangement; hymnal lyrics OK or common PD chart, not syllable-audited
 //   C  workable singalong; simplified or approximate changes
+//
+// Collections are the books (Christmas, …). Each section names its collection; song and
+// section ids must stay unique across every collection because links, saved settings,
+// saved lyrics and share links are keyed by song id. To rename a song id, add the old id
+// to `redirects` so existing links keep working.
+// season: { from: "MM-DD", to: "MM-DD" } (may wrap the year end) or null for year-round.
 window.SONGBOOK = {
   title: "Christmas Songbook",
+  collections: [
+    {
+      id: "christmas",
+      title: "Christmas",
+      blurb: "Carols and holiday favorites.",
+      season: { from: "11-15", to: "01-06" },
+      theme: "winter",
+    },
+  ],
+  redirects: {},
   sections: [
     {
       id: "reverent",
+      collection: "christmas",
       title: "Christ-Centered Carols",
       blurb: "Quiet, worshipful carols about the birth of the Savior.",
       songs: [
@@ -613,6 +630,7 @@ That [Gm]blessed Christmas [C7]morn.
     },
     {
       id: "festive",
+      collection: "christmas",
       title: "Festive Family Favorites",
       blurb: "Bright, bouncy songs for the whole family to sing loud.",
       songs: [
@@ -947,6 +965,7 @@ So [C]bring some [D7]out [G]here!
     },
     {
       id: "cozy",
+      collection: "christmas",
       title: "Cozy Classics",
       blurb: "Slower songs that sound great on a single guitar or uke by the fire.",
       songs: [
