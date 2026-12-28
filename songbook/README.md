@@ -1,6 +1,6 @@
 # Songbook
 
-Lyrics and chords for family singalongs with guitar, ukulele, banjo, or mandolin, organized into books: **Christmas** (carols and holiday favorites), **Campfire** (folk songs, cowboy ballads and spirituals), and **Hymns** (classic hymns of praise, comfort, and heritage). Where a song is in the hymnbook, the app prefers that wording and (when possible) that harmony.
+Lyrics and chords for family singalongs with guitar, ukulele, banjo, or mandolin, organized into books: **Christmas** (carols and holiday favorites), **Campfire** (folk songs, cowboy ballads and spirituals), **Hymns** (classic hymns of praise, comfort, and heritage), and **Sea Shanties** (work shanties, tall-ship choruses, and harbor ballads). Where a song is in the hymnbook, the app prefers that wording and (when possible) that harmony.
 
 Live: <https://apps.smithworx.com/songbook>
 
@@ -57,11 +57,11 @@ Your master copy can live in `songbook/private/lyrics.json` (gitignored). On `lo
 
 The remaining Christmas songs are public-domain carols; several are aligned to *Hymns* wording.
 
-Every Campfire and Hymns song so far is traditional or public domain with words published before 1931, so it carries full lyrics, and its credit names the source and year. A newer song would join the chords-only list above.
+Every Campfire, Hymns, and Sea Shanties song so far is traditional or public domain with words published before 1931, so it carries full lyrics, and its credit names the source and year. A newer song would join the chords-only list above.
 
 ## Song data
 
-Songs live in `window.SONGBOOK`: `collections` (books) and `sections` that each name their collection. [`data/songs.js`](data/songs.js) sets up the songbook and holds Christmas; [`data/campfire.js`](data/campfire.js) and [`data/hymns.js`](data/hymns.js) load after it and add the Campfire and Hymns books. Song ids are unique across every collection and never change; `redirects` maps a retired id to its new one so old links still work. A song's optional `aka` lists other titles it goes by, for search. Song bodies use a small ChordPro-style format:
+Songs live in `window.SONGBOOK`: `collections` (books) and `sections` that each name their collection. [`data/songs.js`](data/songs.js) sets up the songbook and holds Christmas; [`data/campfire.js`](data/campfire.js), [`data/hymns.js`](data/hymns.js), and [`data/shanties.js`](data/shanties.js) load after it and add the Campfire, Hymns, and Sea Shanties books. Song ids are unique across every collection and never change; `redirects` maps a retired id to its new one so old links still work. A song's optional `aka` lists other titles it goes by, for search. Song bodies use a small ChordPro-style format:
 
 ```text
 # Verse 1             section heading ("Chorus" in the name gets chorus styling)
@@ -82,4 +82,4 @@ node songbook/tools/validate.mjs
 - `js/chords.js`: chord parsing, transposition, fretted voicings, capo suggestions, and SVG diagrams
 - `js/sheet.js`: parser for the song format
 - `js/app.js`: views (library, book, song, print), controls, the lyrics editor, and backup
-- `data/songs.js`, `data/campfire.js`, `data/hymns.js`: song data, one file per book
+- `data/songs.js`, `data/campfire.js`, `data/hymns.js`, `data/shanties.js`: song data, one file per book

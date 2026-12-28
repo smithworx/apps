@@ -97,6 +97,35 @@
   --chorus-bg: #1a2942;
 }
 
+/* Sea Shanties book: ocean teal, sailcloth & ship's brass palette. */
+[data-theme="light"][data-book="shanties"] {
+  --bg: #f3f7f6;
+  --bg-2: #d6e7e6;
+  --paper: #fcfffe;
+  --ink: #162629;
+  --muted: #52686c;
+  --line: #cde0df;
+  --accent: #0f5257;
+  --accent-ink: #f3f7f6;
+  --chord: #b03a2e;
+  --gold: #a67b27;
+  --chorus-bg: #e7f2f1;
+}
+
+[data-theme="dark"][data-book="shanties"] {
+  --bg: #0b1b1e;
+  --bg-2: #13343b;
+  --paper: #10252a;
+  --ink: #edf4f3;
+  --muted: #98b5b8;
+  --line: #21454d;
+  --accent: #67c7c2;
+  --accent-ink: #0b1b1e;
+  --chord: #f0c36d;
+  --gold: #f0c36d;
+  --chorus-bg: #153138;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -522,6 +551,10 @@ select {
   --card-accent: #1d3557;
 }
 
+.book-card[data-book="shanties"] {
+  --card-accent: #0f5257;
+}
+
 [data-theme="dark"] .book-card[data-book="winter"] {
   --card-accent: #6fbf8e;
 }
@@ -532,6 +565,10 @@ select {
 
 [data-theme="dark"] .book-card[data-book="hymns"] {
   --card-accent: #8cb4e8;
+}
+
+[data-theme="dark"] .book-card[data-book="shanties"] {
+  --card-accent: #67c7c2;
 }
 
 .book-card:hover {

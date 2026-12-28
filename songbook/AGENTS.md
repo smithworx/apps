@@ -1,7 +1,7 @@
 # Songbook — Agent Notes
 
 Live: https://apps.smithworx.com/songbook  
-Data: [`data/songs.js`](data/songs.js) (title, Christmas) · [`data/campfire.js`](data/campfire.js) (Campfire) · [`data/hymns.js`](data/hymns.js) (Hymns) · validate with `node tools/validate.mjs`  
+Data: [`data/songs.js`](data/songs.js) (title, Christmas) · [`data/campfire.js`](data/campfire.js) (Campfire) · [`data/hymns.js`](data/hymns.js) (Hymns) · [`data/shanties.js`](data/shanties.js) (Sea Shanties) · validate with `node tools/validate.mjs`  
 Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 
 ## Rules
@@ -10,7 +10,7 @@ Local: serve `apps/` (e.g. `python3 -m http.server 8765`) → `/songbook/`
 - Copyrighted songs stay chords-only in the public repo; lyrics live in `private/lyrics.json` (gitignored). Do not commit that folder.
 - Full public lyrics only for traditional songs whose words were published before 1931, using the old verse set with no modern added verses; the `credit` names the source and year. Everything else is `copyrighted: true`. When in doubt, chords only.
 - Song ids are permanent: links, saved settings, saved lyrics and share links are keyed by them. If an id must change, add the old id to `redirects` in `data/songs.js`.
-- Every section names its `collection` (Christmas in `data/songs.js`, Campfire in `data/campfire.js`, Hymns in `data/hymns.js`); every song needs a row (certified or pending) in the inventory below.
+- Every section names its `collection` (Christmas in `data/songs.js`, Campfire in `data/campfire.js`, Hymns in `data/hymns.js`, Sea Shanties in `data/shanties.js`); every song needs a row (certified or pending) in the inventory below.
 - After editing a `data/*.js` file, bump the `?v=` on its `<script>` in `index.html`, run validate, then commit/deploy only when asked.
 - When Matt corrects ChordPro, apply his exact hits and propagate the same map to other verses that share the melody.
 
@@ -122,5 +122,34 @@ Ordering below matches the data files (collection, then section, then song order
 | 13 | `the-spirit-of-god` | The Spirit of God | pending |
 | 14 | `a-poor-wayfaring-man-of-grief` | A Poor Wayfaring Man of Grief | pending |
 | 15 | `redeemer-of-israel` | Redeemer of Israel | pending |
+
+### Sea Shanties — Work & Capstan Shanties
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 1 | `drunken-sailor` | What Shall We Do with a Drunken Sailor? | pending |
+| 2 | `leave-her-johnny` | Leave Her, Johnny | pending |
+| 3 | `santiana` | Santiana | pending |
+| 4 | `south-australia` | South Australia | pending |
+| 5 | `blow-the-man-down` | Blow the Man Down | pending |
+| 6 | `haul-away-joe` | Haul Away, Joe | pending |
+
+### Sea Shanties — Tall-Ship & Voyage Songs
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 7 | `spanish-ladies` | Spanish Ladies | pending |
+| 8 | `rio-grande` | Rio Grande | pending |
+| 9 | `sloop-john-b` | The John B. Sails | pending |
+| 10 | `the-mermaid` | The Mermaid | pending |
+| 11 | `sailing-sailing` | Sailing, Sailing | pending |
+
+### Sea Shanties — Harbor & Homeward Ballads
+
+| # | id | Title | Status |
+|---|----|-------|--------|
+| 12 | `the-skye-boat-song` | The Skye Boat Song | pending |
+| 13 | `my-bonnie-lies-over-the-ocean` | My Bonnie Lies Over the Ocean | pending |
+| 14 | `the-water-is-wide` | The Water Is Wide | pending |
 
 When Matt certifies another song, flip its row to **certified** in this file, set `certified: true` on that song in its data file, bump that file's `?v=`, and only then treat the chart as locked. The song lists show a small certified mark from that flag.
