@@ -272,6 +272,9 @@
         --my: 50%;
         --rx: 0deg;
         --ry: 0deg;
+        --c: #34d399;
+        --c-rgb: 52, 211, 153;
+        --c2-rgb: 16, 185, 129;
         position: relative;
         overflow: hidden;
         display: flex;
@@ -280,9 +283,10 @@
         color: inherit;
         padding: 1.2rem 1.2rem 1.25rem;
         border-radius: 1rem;
-        border: 1px solid rgba(148, 163, 184, 0.26);
+        border: 1px solid rgba(148, 163, 184, 0.24);
         background:
-          linear-gradient(135deg, rgba(16, 185, 129, 0.2), transparent 50%),
+          radial-gradient(circle at 90% 14%, rgba(var(--c-rgb), 0.17), transparent 52%),
+          linear-gradient(145deg, rgba(var(--c2-rgb), 0.11), transparent 54%),
           var(--panel);
         backdrop-filter: blur(6px);
         box-shadow:
@@ -300,6 +304,18 @@
           box-shadow 180ms ease;
       }
 
+      /* Per-app color signatures pulled from each app's own theme */
+      .card[data-app="flip7"]      { --c: #34d399; --c-rgb: 52, 211, 153;  --c2-rgb: 251, 191, 36; }
+      .card[data-app="songbook"]   { --c: #f5c46b; --c-rgb: 245, 196, 107; --c2-rgb: 217, 119, 6; }
+      .card[data-app="fuse"]       { --c: #ff6b35; --c-rgb: 255, 107, 53;  --c2-rgb: 255, 59, 78; }
+      .card[data-app="hunch"]      { --c: #fb7185; --c-rgb: 251, 113, 133; --c2-rgb: 255, 208, 77; }
+      .card[data-app="stratagem"]  { --c: #818cf8; --c-rgb: 129, 140, 248; --c2-rgb: 229, 193, 108; }
+      .card[data-app="metronome"]  { --c: #fbbf24; --c-rgb: 251, 191, 36;  --c2-rgb: 194, 65, 12; }
+      .card[data-app="countdown"]  { --c: #e2c074; --c-rgb: 226, 192, 116; --c2-rgb: 148, 163, 184; }
+      .card[data-app="sharkboard"] { --c: #38bdf8; --c-rgb: 56, 189, 248;  --c2-rgb: 244, 63, 94; }
+      .card[data-app="feud"]       { --c: #6ea0ff; --c-rgb: 110, 160, 255; --c2-rgb: 255, 208, 77; }
+      .card[data-app="tuner"]      { --c: #2dd4bf; --c-rgb: 45, 212, 191;  --c2-rgb: 94, 234, 212; }
+
       /* Cursor-following spotlight */
       .card::before {
         content: "";
@@ -309,8 +325,8 @@
         opacity: 0;
         background:
           radial-gradient(
-            220px circle at var(--mx) var(--my),
-            rgba(52, 211, 153, 0.28),
+            230px circle at var(--mx) var(--my),
+            rgba(var(--c-rgb), 0.24),
             transparent 70%
           );
         transition: opacity 180ms ease;
@@ -335,18 +351,102 @@
         opacity: 0;
       }
 
-      .card > * {
+      .card > :not(.motif) {
         position: relative;
+        z-index: 1;
       }
+
+      /* Bespoke top-right corner motif */
+      .motif {
+        position: absolute;
+        top: 0.7rem;
+        right: 0.8rem;
+        width: 4.25rem;
+        height: 4.25rem;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.74;
+        transition: opacity 220ms ease, transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 220ms ease;
+      }
+
+      .card.hot .motif,
+      .card:focus-visible .motif {
+        opacity: 1;
+        transform: scale(1.06);
+        filter: drop-shadow(0 6px 14px rgba(var(--c-rgb), 0.26));
+      }
+
+      /* Per-app motif hover micro-animations */
+      .m-card-l, .m-card-r, .m-card-c,
+      .m-note, .m-wager, .m-chip, .m-knight,
+      .m-needle, .m-sb-l, .m-sb-r, .m-ring {
+        transition: transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 220ms ease;
+      }
+
+      /* Flip 7: cards fan open */
+      .m-card-l { transform-origin: 36px 56px; }
+      .m-card-r { transform-origin: 36px 56px; }
+      .card.hot .m-card-l, .card:focus-visible .m-card-l { transform: rotate(-11deg) translate(-2px, 1px); }
+      .card.hot .m-card-r, .card:focus-visible .m-card-r { transform: rotate(9deg) translate(2px, -1px); }
+
+      /* Songbook: music note floats gently */
+      .card.hot .m-note, .card:focus-visible .m-note { transform: translate(2px, -4px) rotate(7deg); }
+
+      /* Short Fuse: spark crackles */
+      .m-spark { transform-origin: 54px 18px; }
+      .card.hot .m-spark, .card:focus-visible .m-spark { animation: spark 480ms ease-in-out infinite alternate; }
+      @keyframes spark {
+        from { transform: scale(0.85) rotate(-12deg); opacity: 0.75; }
+        to   { transform: scale(1.22) rotate(14deg); opacity: 1; }
+      }
+
+      /* Hunch: wager card pops and chip slides */
+      .card.hot .m-wager, .card:focus-visible .m-wager { transform: translateY(-3px) rotate(4deg); }
+      .card.hot .m-chip,  .card:focus-visible .m-chip  { transform: translate(-3px, 2px); }
+
+      /* Stratagem: knight advances */
+      .card.hot .m-knight, .card:focus-visible .m-knight { transform: translate(2px, -4px); }
+
+      /* Metronome: pendulum ticks back and forth */
+      .m-arm { transform-origin: 36px 56px; transform: rotate(-16deg); transition: transform 240ms ease; }
+      .card.hot .m-arm, .card:focus-visible .m-arm { animation: pendulum 1.1s ease-in-out infinite alternate; }
+      @keyframes pendulum {
+        from { transform: rotate(-23deg); }
+        to   { transform: rotate(23deg); }
+      }
+
+      /* Countdown: colon blinks and progress arc shifts */
+      .m-ring { transform-origin: 36px 36px; }
+      .card.hot .m-ring, .card:focus-visible .m-ring { transform: rotate(28deg); }
+      .card.hot .m-colon, .card:focus-visible .m-colon { animation: blink 900ms steps(2, start) infinite; }
+      @keyframes blink {
+        to { opacity: 0.25; }
+      }
+
+      /* Scoreboard: split tiles lift slightly */
+      .card.hot .m-sb-l, .card:focus-visible .m-sb-l { transform: translate(-1.5px, -2px); }
+      .card.hot .m-sb-r, .card:focus-visible .m-sb-r { transform: translate(1.5px, -2px); }
+
+      /* Feud!: marquee bulbs twinkle */
+      .card.hot .m-bulbs-a, .card:focus-visible .m-bulbs-a { animation: bulbs 700ms ease-in-out infinite alternate; }
+      .card.hot .m-bulbs-b, .card:focus-visible .m-bulbs-b { animation: bulbs 700ms ease-in-out 350ms infinite alternate; }
+      @keyframes bulbs {
+        from { opacity: 0.35; }
+        to   { opacity: 1; }
+      }
+
+      /* Tuner: needle settles dead-center onto green */
+      .m-needle { transform-origin: 36px 52px; transform: rotate(-17deg); transition: transform 420ms cubic-bezier(0.22, 1.25, 0.36, 1); }
+      .card.hot .m-needle, .card:focus-visible .m-needle { transform: rotate(0deg); }
 
       .card.hot,
       .card:focus-visible {
         transform: perspective(800px) translateY(-4px) scale(1.02) rotateX(var(--rx)) rotateY(var(--ry));
-        border-color: #34d399;
+        border-color: var(--c);
         box-shadow:
           0 20px 40px rgba(2, 6, 23, 0.6),
-          0 0 0 1px #34d399,
-          0 0 28px rgba(16, 185, 129, 0.25);
+          0 0 0 1px var(--c),
+          0 0 28px rgba(var(--c-rgb), 0.28);
         outline: none;
       }
 
@@ -375,10 +475,10 @@
       .card.launching {
         z-index: 2;
         transform: perspective(800px) scale(1.06);
-        border-color: #6ee7b7;
+        border-color: var(--c);
         box-shadow:
-          0 0 0 2px #6ee7b7,
-          0 0 60px rgba(52, 211, 153, 0.55);
+          0 0 0 2px var(--c),
+          0 0 60px rgba(var(--c-rgb), 0.55);
         transition-duration: 220ms;
       }
 
@@ -390,6 +490,7 @@
 
       .card h2 {
         margin: 0 0 0.4rem;
+        padding-right: 4.3rem;
         font-family: "Roboto", sans-serif;
         font-size: 1.35rem;
         letter-spacing: -0.01em;
@@ -401,7 +502,7 @@
       /* Arrow slides in on hover */
       .card h2::after {
         content: "\2192";
-        color: #6ee7b7;
+        color: var(--c);
         opacity: 0;
         transform: translateX(-8px);
         transition: opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -445,30 +546,26 @@
         align-items: center;
         align-self: flex-start;
         margin-bottom: 0.75rem;
-        padding: 0.25rem 0.58rem;
-        font-size: 0.72rem;
+        padding: 0.24rem 0.58rem;
+        font-size: 0.69rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         border-radius: 999px;
-        color: #bbf7d0;
-        background: rgba(16, 185, 129, 0.38);
-        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #f8fafc;
+        color: color-mix(in srgb, var(--c) 45%, #ffffff);
+        background: rgba(var(--c-rgb), 0.16);
+        border: 1px solid rgba(var(--c-rgb), 0.38);
       }
 
       .pill::before {
         content: "";
-        width: 0.42rem;
-        height: 0.42rem;
+        width: 0.38rem;
+        height: 0.38rem;
         margin-right: 0.4rem;
         border-radius: 50%;
-        background: #6ee7b7;
-        animation: pulse 2.4s ease-out infinite;
-      }
-
-      @keyframes pulse {
-        0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0.6); }
-        70%, 100% { box-shadow: 0 0 0 6px rgba(110, 231, 183, 0); }
+        background: var(--c);
+        box-shadow: 0 0 8px rgba(var(--c-rgb), 0.65);
       }
 
       @keyframes sweep {
@@ -481,18 +578,22 @@
         .card::before,
         .card h2::after,
         .sort-btn,
-        .sort-dir {
+        .sort-dir,
+        .motif,
+        .motif * {
           transition: none;
         }
         .toolbar,
         .card,
-        .pill::before,
         .card.hot::after,
-        .card:focus-visible::after {
-          animation: none;
+        .card:focus-visible::after,
+        .motif * {
+          animation: none !important;
         }
         .card.hot,
-        .card:focus-visible {
+        .card:focus-visible,
+        .card.hot .motif,
+        .card:focus-visible .motif {
           transform: none;
         }
       }
@@ -568,10 +669,26 @@
           class="card"
           style="--i: 0"
           href="./flip7/"
+          data-app="flip7"
           data-created="2026-12-27T17:52"
           data-updated="2026-12-27T18:12"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <g class="m-card-l">
+              <rect x="14" y="18" width="26" height="36" rx="4.5" transform="rotate(-14 27 36)" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="1.6" />
+              <text x="20" y="34" transform="rotate(-14 27 36)" fill="#fb7185" font-family="Roboto,sans-serif" font-weight="900" font-size="10">×</text>
+            </g>
+            <g class="m-card-r">
+              <rect x="30" y="17" width="26" height="36" rx="4.5" transform="rotate(12 43 35)" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="1.6" />
+            </g>
+            <g class="m-card-c">
+              <rect x="22" y="15" width="28" height="39" rx="5" fill="#102926" stroke="#fbbf24" stroke-width="1.8" />
+              <circle cx="27" cy="21" r="1.4" fill="#fbbf24" />
+              <circle cx="45" cy="48" r="1.4" fill="#fbbf24" />
+              <text x="36" y="42" text-anchor="middle" fill="#fbbf24" font-family="Roboto,sans-serif" font-weight="900" font-size="22">7</text>
+            </g>
+          </svg>
+          <span class="pill">Card Game</span>
           <h2>Flip 7</h2>
           <p>Press-your-luck card game — Classic &amp; With a Vengeance editions: chase 7 numbers without busting, unleash take-that cards, race to 200.</p>
           <div class="dates">
@@ -582,10 +699,34 @@
           class="card"
           style="--i: 1"
           href="./songbook/"
+          data-app="songbook"
           data-created="2026-12-12T11:44"
           data-updated="2026-12-27T17:44"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Guitar chord chart -->
+            <rect x="13" y="19" width="32" height="36" rx="5" fill="rgba(245,196,107,0.1)" stroke="rgba(245,196,107,0.55)" stroke-width="1.5" />
+            <line x1="18" y1="25" x2="40" y2="25" stroke="#f5c46b" stroke-width="2.4" stroke-linecap="round" />
+            <g stroke="rgba(245,196,107,0.45)" stroke-width="1.2">
+              <line x1="19" y1="25" x2="19" y2="49" />
+              <line x1="26" y1="25" x2="26" y2="49" />
+              <line x1="33" y1="25" x2="33" y2="49" />
+              <line x1="40" y1="25" x2="40" y2="49" />
+              <line x1="19" y1="33" x2="40" y2="33" />
+              <line x1="19" y1="41" x2="40" y2="41" />
+              <line x1="19" y1="49" x2="40" y2="49" />
+            </g>
+            <circle cx="19" cy="37" r="2.6" fill="#fb923c" />
+            <circle cx="26" cy="29" r="2.6" fill="#f5c46b" />
+            <circle cx="40" cy="37" r="2.6" fill="#f5c46b" />
+            <!-- Floating eighth note -->
+            <g class="m-note">
+              <path d="M52 38V18l10-3v17" fill="none" stroke="#f5c46b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <ellipse cx="49" cy="39" rx="4" ry="3" transform="rotate(-18 49 39)" fill="#f5c46b" />
+              <ellipse cx="59" cy="33" rx="4" ry="3" transform="rotate(-18 59 33)" fill="#fb923c" />
+            </g>
+          </svg>
+          <span class="pill">Music</span>
           <h2>Songbook</h2>
           <p>Christmas carols and campfire songs. Lyrics and chords, with optional finger charts for popular string instruments.</p>
           <div class="dates">
@@ -598,10 +739,24 @@
           class="card"
           style="--i: 2"
           href="./fuse/"
+          data-app="fuse"
           data-created="2026-12-20T01:00"
           data-updated="2026-12-20T01:00"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Bomb body -->
+            <circle cx="32" cy="43" r="17" fill="rgba(255,138,43,0.16)" stroke="#ff8a2b" stroke-width="1.8" />
+            <path d="M23 36a10 10 0 0 1 8-5" fill="none" stroke="rgba(255,246,232,0.55)" stroke-width="2" stroke-linecap="round" />
+            <!-- Cap & fuse -->
+            <rect x="33" y="22" width="9" height="6" rx="1.8" transform="rotate(24 37.5 25)" fill="#ff8a2b" />
+            <path d="M40 24c4-7 9-8 14-6" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="round" />
+            <!-- Crackling spark -->
+            <g class="m-spark">
+              <path d="M54 9l1.8 6.2L62 17l-6.2 1.8L54 25l-1.8-6.2L46 17l6.2-1.8z" fill="#ffd23f" />
+              <circle cx="54" cy="17" r="2.6" fill="#ff3b4e" />
+            </g>
+          </svg>
+          <span class="pill">Party Game</span>
           <h2>Short Fuse</h2>
           <p>Hot-potato party game for any size group: name something, pass the bomb, and don't be holding it when it blows.</p>
           <div class="dates">
@@ -612,10 +767,24 @@
           class="card"
           style="--i: 3"
           href="./hunch/"
+          data-app="hunch"
           data-created="2026-12-20T00:36"
           data-updated="2026-12-20T00:51"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Betting chip -->
+            <g class="m-chip">
+              <circle cx="26" cy="46" r="13.5" fill="rgba(215,38,61,0.22)" stroke="#f43f5e" stroke-width="1.8" />
+              <circle cx="26" cy="46" r="8.5" fill="none" stroke="#ffd04d" stroke-width="1.5" stroke-dasharray="3.5 3.2" />
+              <circle cx="26" cy="46" r="3.2" fill="#ffd04d" />
+            </g>
+            <!-- Wager card with ? -->
+            <g class="m-wager">
+              <rect x="29" y="15" width="28" height="36" rx="5" transform="rotate(8 43 33)" fill="#0a2920" stroke="#ffd04d" stroke-width="1.8" />
+              <text x="43" y="40" transform="rotate(8 43 33)" text-anchor="middle" fill="#ffd04d" font-family="Roboto,sans-serif" font-weight="900" font-size="22">?</text>
+            </g>
+          </svg>
+          <span class="pill">Party Game</span>
           <h2>Hunch</h2>
           <p>Wits &amp; Wagers-style family game: guess on your phone, bet on the closest guess, board on the TV.</p>
           <div class="dates">
@@ -626,10 +795,26 @@
           class="card"
           style="--i: 4"
           href="./stratagem/"
+          data-app="stratagem"
           data-created="2026-12-20T00:25"
           data-updated="2026-12-20T00:25"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Mini tactical checkerboard -->
+            <g opacity="0.45">
+              <rect x="14" y="16" width="14" height="14" rx="2" fill="rgba(229,193,108,0.28)" />
+              <rect x="42" y="16" width="14" height="14" rx="2" fill="rgba(229,193,108,0.28)" />
+              <rect x="28" y="30" width="14" height="14" rx="2" fill="rgba(99,130,196,0.35)" />
+              <rect x="14" y="44" width="14" height="14" rx="2" fill="rgba(99,130,196,0.35)" />
+              <rect x="42" y="44" width="14" height="14" rx="2" fill="rgba(229,193,108,0.28)" />
+            </g>
+            <!-- Geometric chess knight -->
+            <g class="m-knight">
+              <path d="M25 54h23v4H25zm3-4c1-9 5-13 9-16-4-1-6 1-10 3l-2-5 7-8-2-4 6 2 3-4 2 4c5 2 9 8 9 16 0 5-2 9-4 12z" fill="rgba(229,193,108,0.22)" stroke="#e5c16c" stroke-width="1.8" stroke-linejoin="round" />
+              <circle cx="35" cy="27" r="1.4" fill="#e5c16c" />
+            </g>
+          </svg>
+          <span class="pill">Strategy</span>
           <h2>Stratagem</h2>
           <p>Chess meets Stratego: hidden armies, bluffing by movement, and a King to find.</p>
           <div class="dates">
@@ -640,10 +825,29 @@
           class="card"
           style="--i: 5"
           href="./metronome/"
+          data-app="metronome"
           data-created="2026-12-19T23:59"
           data-updated="2026-12-19T23:59"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Metronome pyramid body -->
+            <path d="M27 16h18l9 42H18z" fill="rgba(251,146,60,0.14)" stroke="#fb923c" stroke-width="1.8" stroke-linejoin="round" />
+            <line x1="21" y1="48" x2="51" y2="48" stroke="rgba(251,191,36,0.45)" stroke-width="1.4" />
+            <!-- Scale ticks -->
+            <g stroke="rgba(251,191,36,0.45)" stroke-width="1.3" stroke-linecap="round">
+              <line x1="33" y1="24" x2="39" y2="24" />
+              <line x1="34" y1="30" x2="38" y2="30" />
+              <line x1="33" y1="36" x2="39" y2="36" />
+              <line x1="34" y1="42" x2="38" y2="42" />
+            </g>
+            <!-- Swinging pendulum arm -->
+            <g class="m-arm">
+              <line x1="36" y1="56" x2="36" y2="14" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" />
+              <polygon points="31,26 41,26 39.5,33 32.5,33" fill="#fbbf24" />
+            </g>
+            <circle cx="36" cy="54" r="3" fill="#fb923c" />
+          </svg>
+          <span class="pill">Music</span>
           <h2>Metronome</h2>
           <p>Accents, subdivisions, tap tempo, and a speed trainer for practice.</p>
           <div class="dates">
@@ -654,10 +858,18 @@
           class="card"
           style="--i: 6"
           href="./countdown/"
+          data-app="countdown"
           data-created="2026-02-17T14:15"
           data-updated="2026-12-19T23:53"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r="22" fill="rgba(230,194,115,0.08)" stroke="rgba(230,194,115,0.28)" stroke-width="2" />
+            <circle class="m-ring" cx="36" cy="36" r="22" fill="none" stroke="#e6c273" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="96 44" transform="rotate(-90 36 36)" />
+            <text x="25.5" y="40.5" text-anchor="middle" fill="#f8fafc" font-family="Roboto,sans-serif" font-weight="900" font-size="13">00</text>
+            <text class="m-colon" x="36" y="39.5" text-anchor="middle" fill="#e6c273" font-family="Roboto,sans-serif" font-weight="900" font-size="13">:</text>
+            <text x="46.5" y="40.5" text-anchor="middle" fill="#e6c273" font-family="Roboto,sans-serif" font-weight="900" font-size="13">07</text>
+          </svg>
+          <span class="pill">Utility</span>
           <h2>Countdown</h2>
           <p>Simple countdown app.</p>
           <div class="dates">
@@ -670,10 +882,26 @@
           class="card"
           style="--i: 7"
           href="./sharkboard/"
+          data-app="sharkboard"
           data-created="2026-12-05T15:06"
           data-updated="2026-12-19T23:17"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Top arena clock pill -->
+            <rect x="25" y="13" width="22" height="8" rx="4" fill="rgba(253,224,71,0.18)" stroke="rgba(253,224,71,0.65)" stroke-width="1.3" />
+            <circle cx="36" cy="17" r="1.4" fill="#fde047" />
+            <!-- Left score tile (teal) -->
+            <g class="m-sb-l">
+              <rect x="11" y="26" width="23" height="29" rx="4.5" fill="rgba(45,212,191,0.16)" stroke="#2dd4bf" stroke-width="1.7" />
+              <text x="22.5" y="46" text-anchor="middle" fill="#2dd4bf" font-family="Roboto,sans-serif" font-weight="900" font-size="14">12</text>
+            </g>
+            <!-- Right score tile (coral) -->
+            <g class="m-sb-r">
+              <rect x="38" y="26" width="23" height="29" rx="4.5" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="1.7" />
+              <text x="49.5" y="46" text-anchor="middle" fill="#f43f5e" font-family="Roboto,sans-serif" font-weight="900" font-size="14">09</text>
+            </g>
+          </svg>
+          <span class="pill">Utility</span>
           <h2>Scoreboard</h2>
           <p>Big scoreboard, game presets, and a synced player display.</p>
           <div class="dates">
@@ -686,10 +914,38 @@
           class="card"
           style="--i: 8"
           href="./feud/"
+          data-app="feud"
           data-created="2026-11-26T11:48"
           data-updated="2026-12-12T14:31"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Game-show marquee board -->
+            <rect x="10" y="17" width="52" height="38" rx="10" fill="rgba(29,79,214,0.22)" stroke="#6ea0ff" stroke-width="1.8" />
+            <!-- Answer slots -->
+            <rect x="18" y="25" width="36" height="5.5" rx="2.2" fill="rgba(255,208,77,0.85)" />
+            <rect x="18" y="33.5" width="36" height="5.5" rx="2.2" fill="rgba(110,160,255,0.45)" />
+            <rect x="18" y="42" width="36" height="5.5" rx="2.2" fill="rgba(110,160,255,0.25)" />
+            <!-- Marquee lights -->
+            <g class="m-bulbs-a" fill="#ffd04d">
+              <circle cx="18" cy="20.5" r="1.4" />
+              <circle cx="30" cy="20.5" r="1.4" />
+              <circle cx="42" cy="20.5" r="1.4" />
+              <circle cx="54" cy="20.5" r="1.4" />
+              <circle cx="24" cy="51.5" r="1.4" />
+              <circle cx="36" cy="51.5" r="1.4" />
+              <circle cx="48" cy="51.5" r="1.4" />
+            </g>
+            <g class="m-bulbs-b" fill="#ffd04d">
+              <circle cx="24" cy="20.5" r="1.4" />
+              <circle cx="36" cy="20.5" r="1.4" />
+              <circle cx="48" cy="20.5" r="1.4" />
+              <circle cx="18" cy="51.5" r="1.4" />
+              <circle cx="30" cy="51.5" r="1.4" />
+              <circle cx="42" cy="51.5" r="1.4" />
+              <circle cx="54" cy="51.5" r="1.4" />
+            </g>
+          </svg>
+          <span class="pill">Party Game</span>
           <h2>Feud!</h2>
           <p>Family survey game with a TV board, host panel, and printable answers.</p>
           <div class="dates">
@@ -702,10 +958,27 @@
           class="card"
           style="--i: 9"
           href="./tuner/"
+          data-app="tuner"
           data-created="2026-12-05T23:28"
           data-updated="2026-12-05T23:28"
         >
-          <span class="pill">Available</span>
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <!-- Semicircular cents gauge -->
+            <path d="M14 50a22 22 0 0 1 44 0" fill="rgba(45,212,191,0.1)" stroke="rgba(45,212,191,0.35)" stroke-width="2" stroke-linecap="round" />
+            <!-- Flat / Center / Sharp tick marks -->
+            <line x1="18" y1="39" x2="22" y2="41" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <line x1="25" y1="30" x2="28" y2="33.5" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="36" y1="24" x2="36" y2="31" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="47" y1="30" x2="44" y2="33.5" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="54" y1="39" x2="50" y2="41" stroke="#fb7185" stroke-width="2" stroke-linecap="round" />
+            <!-- Tuning needle -->
+            <g class="m-needle">
+              <line x1="36" y1="52" x2="36" y2="28" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="36" cy="28" r="2.2" fill="#34d399" />
+            </g>
+            <circle cx="36" cy="52" r="3.6" fill="#2dd4bf" />
+          </svg>
+          <span class="pill">Music</span>
           <h2>Tuner</h2>
           <p>Mic-based tuner for string instruments.</p>
           <div class="dates">
