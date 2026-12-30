@@ -1,0 +1,97 @@
+# Tanks
+
+A top-down tank battle for a group. Put the arena on the TV, and everyone drives and shoots from their phone. No accounts and no server of ours: the TV page is the game, and the phones connect to it directly over WebRTC.
+
+Live: <https://apps.smithworx.com/tanks>
+
+## Play
+
+1. On the TV or laptop, open `tv.html`, pick a mode and arena, and click **Open the lobby**.
+2. Everyone scans the QR code (or opens `play.html` and types the 4-letter code) and enters a name.
+3. Press **Start match** (Space or Enter also works). You need at least two tanks.
+
+### Controls (phone)
+
+Hold the phone **sideways**.
+
+| Control | Action |
+|---------|--------|
+| Left stick | Drive |
+| Right stick | Aim the turret |
+| FIRE | Shoot (hold to keep firing) |
+| DASH | Quick dodge burst |
+
+Shells **ricochet** off walls. Wooden crates take 2 hits and break. Your own shells cannot hurt you.
+
+### Keyboard on the TV (optional)
+
+Press **K** in the lobby to add a local player, then drive with **WASD** / arrows, aim with the mouse, fire with click or Space, and dash with Shift.
+
+## Modes
+
+**Last Tank Standing** (default): one hit pool per round (default 3 HP). Last tank alive wins the round and scores 3, plus 1 per kill. After 40 seconds a shrinking ring forces the fight inward.
+
+**Deathmatch**: tanks respawn. Most kills when the clock hits zero wins.
+
+Settings on the setup screen: rounds or match length, tank health, bounce count (0–2), power-ups, and one of six arenas (or a random rotation).
+
+### Power-ups
+
+| Pickup | Effect |
+|--------|--------|
+| Triple Shot | 4 bursts of 3 shells |
+| Rail Laser | Fast piercing shot, 2 damage |
+| Energy Shield | Absorbs one hit |
+| Overdrive | Faster move, reload, and dash |
+| Mega Bomb | Slow bouncing explosive with splash |
+
+## How it connects
+
+- The TV page opens a [PeerJS](https://peerjs.com) room named `smithworx-tanks-<CODE>`. Phones dial that room by code. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
+- Everyone needs internet, but they do not have to be on the same Wi-Fi.
+- Phones that lose connection or go to sleep rejoin on their own.
+- `lib/peerjs.min.js` (PeerJS 1.5.4) and `lib/qrcode.js` (qrcode-generator 1.4.4, MIT) are vendored, so there is nothing to install.
+
+## TV keys
+
+| Key | Action |
+|-----|--------|
+| `Space` / `Enter` | Start the match from the lobby |
+| `B` | Add a bot |
+| `K` | Add a keyboard/mouse player on the TV |
+| `R` | Return to the lobby |
+| `F` | Fullscreen |
+| `M` | Mute |
+
+## Run locally
+
+```bash
+cd apps
+python3 -m http.server 8000
+# TV:    http://localhost:8000/tanks/tv.html
+# Phone: the QR code points at the same host, so use your laptop's LAN IP or the live site
+```
+
+Tests for the physics, combat, bots, and maps:
+
+```bash
+node --test tanks/test/
+```
+
+## Files
+
+```text
+tanks/
+  index.html          Landing: host / join
+  tv.html             TV arena (authoritative host)
+  play.html           Phone controller
+  css/                Shared, TV, and phone styles
+  js/maps.js          Six arenas, themes, spawn pads
+  js/engine.js        Pure simulation (movement, shells, scoring)
+  js/ai.js            Bot drivers
+  js/renderer.js      Canvas drawing, particles, screen shake
+  js/audio.js         Synthesized Web Audio SFX
+  js/tv.js            Host loop, lobby, PeerJS room
+  js/play.js          Phone joysticks and reconnect
+  test/engine.test.mjs
+```

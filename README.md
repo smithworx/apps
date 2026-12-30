@@ -18,6 +18,7 @@ This repository contains lightweight apps, each in its own folder.
 - `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)
 - `songbook`: redirect to [songbook.smithworx.com](https://songbook.smithworx.com) (moved to `github.com/smithworx/songbook` on Linode)
 - `stratagem`: chess with Stratego-style hidden armies (vs computer or pass-and-play)
+- `tanks`: top-down tank battle (TV arena, phones as controllers)
 - `tuner`: mic pitch tuner for guitar, banjo, ukulele, and chromatic
 
 ## Deployment

@@ -314,6 +314,7 @@
       .card[data-app="countdown"]  { --c: #e2c074; --c-rgb: 226, 192, 116; --c2-rgb: 148, 163, 184; }
       .card[data-app="sharkboard"] { --c: #38bdf8; --c-rgb: 56, 189, 248;  --c2-rgb: 244, 63, 94; }
       .card[data-app="feud"]       { --c: #6ea0ff; --c-rgb: 110, 160, 255; --c2-rgb: 255, 208, 77; }
+      .card[data-app="tanks"]      { --c: #fb923c; --c-rgb: 251, 146, 60;  --c2-rgb: 34, 211, 238; }
       .card[data-app="tuner"]      { --c: #2dd4bf; --c-rgb: 45, 212, 191;  --c2-rgb: 94, 234, 212; }
 
       /* Cursor-following spotlight */
@@ -434,6 +435,10 @@
         from { opacity: 0.35; }
         to   { opacity: 1; }
       }
+
+      /* Tanks: turret and barrel swing */
+      .m-turret { transform-origin: 36px 40px; transition: transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+      .card.hot .m-turret, .card:focus-visible .m-turret { transform: rotate(-18deg); }
 
       /* Tuner: needle settles dead-center onto green */
       .m-needle { transform-origin: 36px 52px; transform: rotate(-17deg); transition: transform 420ms cubic-bezier(0.22, 1.25, 0.36, 1); }
@@ -645,7 +650,7 @@
       </div>
 
       <div class="toolbar">
-        <span class="count">10 apps</span>
+        <span class="count">11 apps</span>
         <div class="sort-controls">
           <span class="sort-label" id="sort-label">Sort by</span>
           <div class="sort-group" role="group" aria-labelledby="sort-label">
@@ -952,6 +957,31 @@
             <time class="date-primary" datetime="2026-12-12">Updated Dec 12, 2026</time>
             <span class="date-sep" aria-hidden="true">&middot;</span>
             <time class="date-secondary" datetime="2026-11-26">Created Nov 26, 2026</time>
+          </div>
+        </a>
+        <a
+          class="card"
+          style="--i: 9"
+          href="./tanks/"
+          data-app="tanks"
+          data-created="2026-12-29T23:26"
+          data-updated="2026-12-29T23:26"
+        >
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <rect x="16" y="24" width="40" height="8" rx="3" fill="#0f172a" />
+            <rect x="16" y="40" width="40" height="8" rx="3" fill="#0f172a" />
+            <rect x="22" y="26" width="28" height="20" rx="5" fill="#9a3412" />
+            <rect x="25" y="29" width="22" height="14" rx="3" fill="#fb923c" />
+            <g class="m-turret">
+              <rect x="36" y="37" width="22" height="6" rx="2" fill="#7c2d12" />
+              <circle cx="36" cy="40" r="8" fill="#fb923c" stroke="#fdba74" stroke-width="1.6" />
+            </g>
+          </svg>
+          <span class="pill">Party Game</span>
+          <h2>Tanks</h2>
+          <p>Top-down tank battle: the arena on the TV, drive and shoot from your phone.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-29">Created Dec 29, 2026</time>
           </div>
         </a>
         <a
