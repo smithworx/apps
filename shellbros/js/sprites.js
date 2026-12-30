@@ -1,5 +1,5 @@
-import { GAME_W, GAME_H, PLATFORMS, PIPES, PHYSICS } from './constants.js?v=crouch';
-import { wrapX, wrappedDeltaX } from './engine.js?v=crouch';
+import { GAME_W, GAME_H, PLATFORMS, PIPES, PHYSICS } from './constants.js?v=duck';
+import { wrapX, wrappedDeltaX } from './engine.js?v=duck';
 
 // Palette keys for compact pixel-art sprite matrices
 // Plumber palettes

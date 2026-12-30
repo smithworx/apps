@@ -1,5 +1,5 @@
-import { POW_RECT } from './constants.js?v=crouch';
-import { wrapX, wrappedDeltaX } from './engine.js?v=crouch';
+import { POW_RECT } from './constants.js?v=duck';
+import { wrapX, wrappedDeltaX } from './engine.js?v=duck';
 
 const DIFFICULTY = {
   easy:   { reaction: 0.22, dodgeDist: 42, jumpBias: 0.65, aimAccuracy: 0.5 },
@@ -92,7 +92,7 @@ export function createBotController(difficulty = 'normal') {
         const wantDir = dx >= 0 ? 1 : -1;
         if (me.facing === wantDir) {
           grabPulse = !grabPulse;
-          return { left: wantDir < 0, right: wantDir > 0, jump: false, grab: grabPulse, crouch: false };
+          return { left: wantDir < 0, right: wantDir > 0, jump: false, grab: grabPulse, crouch: grabPulse };
         }
         return { left: wantDir < 0, right: wantDir > 0, jump: false, grab: false, crouch: false };
       }
@@ -227,7 +227,7 @@ export function createBotController(difficulty = 'normal') {
       right: dx > deadzone,
       jump: wantJump || jumpHoldTimer > 0,
       grab: wantGrab,
-      crouch: false,
+      crouch: wantGrab,
     };
 
     // Pop off respawn platform promptly

@@ -7,7 +7,7 @@ import {
   PHYSICS,
   MODES,
   PLAYER_DEFS,
-} from './constants.js?v=crouch';
+} from './constants.js?v=duck';
 
 export function wrapX(x) {
   let r = x % GAME_W;
@@ -68,6 +68,7 @@ function createPlayer(def, mode) {
     jumpBufferTimer: 0,
     prevJump: false,
     prevGrab: false,
+    prevCrouch: false,
     skidding: false,
     walkPhase: 0,
     carryingId: null,
@@ -752,8 +753,11 @@ function updatePlayer(state, p, input, dt, surfaces) {
   const jumpPressed = Boolean(input.jump) && !p.prevJump;
   const jumpReleased = !input.jump && p.prevJump;
   const grabPressed = Boolean(input.grab) && !p.prevGrab;
+  const crouchHeld = Boolean(input.crouch);
+  const crouchPressed = crouchHeld && !p.prevCrouch;
   p.prevJump = Boolean(input.jump);
   p.prevGrab = Boolean(input.grab);
+  p.prevCrouch = crouchHeld;
 
   const canControl = p.stunTimer <= 0;
   if (canControl) {
@@ -840,17 +844,18 @@ function updatePlayer(state, p, input, dt, surfaces) {
     p.vy *= PHYSICS.playerJumpCut;
   }
 
-  // Throw carried shell OR grab nearby flipped shell
-  if (grabPressed && canControl) {
-    if (p.carryingId !== null) {
+  // Grab / crouch: pick up a nearby flipped shell, then press again to throw.
+  if (canControl) {
+    if (p.carryingId !== null && (grabPressed || crouchPressed)) {
       const shell = state.turtles.find((t) => t.id === p.carryingId);
       p.carryingId = null;
       if (shell && shell.state === 'carried') {
         kickShell(state, shell, p, p.facing, true);
       }
-    } else {
-      // Look for a nearby flipped turtle to pick up
-      const reachBox = { x: p.x - 6, y: p.y - 2, w: p.w + 12, h: p.h + 4 };
+    } else if (p.carryingId === null && (grabPressed || crouchPressed || crouchHeld)) {
+      const feet = p.y + p.h;
+      const reachH = Math.max(p.h, PHYSICS.playerH);
+      const reachBox = { x: p.x - 8, y: feet - reachH - 4, w: p.w + 16, h: reachH + 8 };
       const target = state.turtles.find(
         (t) => t.state === 'flipped' && overlapsWrapped(reachBox, t)
       );

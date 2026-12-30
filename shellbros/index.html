@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./css/shellbros.css?v=crouch" />
+    <link rel="stylesheet" href="./css/shellbros.css?v=duck" />
   </head>
   <body>
     <div class="cabinet-shell">
@@ -140,17 +140,17 @@
           <span class="p-tag">P1 RED</span>
           <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
           <span><kbd>&uarr;</kbd> Jump</span>
-          <span><kbd>&darr;</kbd> Crouch</span>
+          <span><kbd>&darr;</kbd> Crouch·Grab·Throw</span>
           <span><kbd>/</kbd> Grab·Throw</span>
         </div>
         <div class="controls-tip">
-          Bump floors under turtles &middot; Land on turtles to flip them &middot; Grab a flipped turtle, then grab again to throw &middot; Jump on sliding shells to stop!
+          Bump floors under turtles &middot; Land on turtles to flip them &middot; Crouch by a flipped shell to pick it up, then press Down again to throw &middot; Jump on sliding shells to stop!
         </div>
         <div id="p2-keys" class="player-keys p2">
           <span class="p-tag">P2 GRN</span>
           <span><kbd>A</kbd><kbd>D</kbd> Move</span>
           <span><kbd>W</kbd> Jump</span>
-          <span><kbd>S</kbd> Crouch</span>
+          <span><kbd>S</kbd> Crouch·Grab·Throw</span>
           <span><kbd>F</kbd> Grab·Throw</span>
         </div>
       </footer>
@@ -192,10 +192,10 @@
             <strong>Bump From Underneath:</strong> Jump into the underside of a platform to ripple it upward. Walking turtles standing above flip onto their backs! Bumping directly under your rival pops them up and shakes a coin loose.
           </li>
           <li>
-            <strong>Grab and Throw Turtle Shells:</strong> Press <strong>Grab</strong> (<kbd>/</kbd> for P1, <kbd>F</kbd> for P2) next to a flipped turtle to pick it up. Press Grab again to throw it. A thrown shell drops a bonus coin. Walking into a flipped turtle no longer kicks it away.
+            <strong>Grab and Throw Turtle Shells:</strong> Crouch or press Down next to a flipped turtle to pick it up. Press Down again to throw it. Grab still works on <kbd>/</kbd> for P1 and <kbd>F</kbd> for P2. A thrown shell drops a bonus coin. Walking into a flipped turtle no longer kicks it away.
           </li>
           <li>
-            <strong>Crouch:</strong> Hold <strong>Down</strong> (<kbd>&darr;</kbd> for P1, <kbd>S</kbd> for P2) while big to duck. The smaller hitbox helps dodge shells and flames.
+            <strong>Crouch:</strong> Hold <strong>Down</strong> (<kbd>&darr;</kbd> for P1, <kbd>S</kbd> for P2) while big to duck. The smaller hitbox helps dodge shells and flames. If a flipped shell is beside you, Down picks it up instead.
           </li>
           <li>
             <strong>Pipe Ricochets:</strong> Kicked shells wrap around screen edges and warp into the bottom pipes &mdash; blasting straight out of the opposite top pipe! Watch out: after a split-second grace window, even your own shell can hit you!
@@ -220,6 +220,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="./js/app.js?v=crouch"></script>
+    <script type="module" src="./js/app.js?v=duck"></script>
   </body>
 </html>

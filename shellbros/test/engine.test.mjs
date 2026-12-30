@@ -85,6 +85,41 @@ test('walking into a flipped turtle does not kick it away', () => {
   assert.equal(p1.dead, false);
 });
 
+test('crouching by a flipped shell picks it up, and pressing down again throws it', () => {
+  const state = createGameState({ mode: 'classic', seed: 41 });
+  const p1 = state.players[0];
+  p1.x = 80;
+  p1.y = 224 - p1.h;
+  p1.facing = 1;
+  p1.onGround = true;
+  p1.invulnTimer = 0;
+
+  const turtle = spawnTurtle(state, {
+    x: 96,
+    y: 224 - PHYSICS.turtleH,
+    vx: 0,
+    vy: 0,
+    state: 'flipped',
+    kind: 'red',
+  });
+  turtle.onGround = true;
+
+  stepGame(state, [{ crouch: true }, {}], 1 / 60);
+  assert.equal(p1.carryingId, turtle.id);
+  assert.equal(turtle.state, 'carried');
+
+  // Holding down after the pickup should keep carrying the shell.
+  runFrames(state, 8, [{ crouch: true }, {}]);
+  assert.equal(p1.carryingId, turtle.id);
+  assert.equal(turtle.state, 'carried');
+
+  stepGame(state, [{ crouch: false }, {}], 1 / 60);
+  stepGame(state, [{ crouch: true }, {}], 1 / 60);
+  assert.equal(p1.carryingId, null);
+  assert.equal(turtle.state, 'shell');
+  assert.ok(turtle.vx > 180, 'thrown red shell moves at high speed');
+});
+
 test('grabbing and throwing a flipped turtle shell works with grab button', () => {
   const state = createGameState({ mode: 'classic', seed: 11 });
   const p1 = state.players[0];

@@ -1,8 +1,8 @@
-import { GAME_W, GAME_H, MODES, SERIES_TARGET } from './constants.js?v=crouch';
-import { createGameState, stepGame, spawnTurtle, spawnCoin } from './engine.js?v=crouch';
-import { createBotController } from './ai.js?v=crouch';
-import { renderGame } from './sprites.js?v=crouch';
-import { createAudio } from './audio.js?v=crouch';
+import { GAME_W, GAME_H, MODES, SERIES_TARGET } from './constants.js?v=duck';
+import { createGameState, stepGame, spawnTurtle, spawnCoin } from './engine.js?v=duck';
+import { createBotController } from './ai.js?v=duck';
+import { renderGame } from './sprites.js?v=duck';
+import { createAudio } from './audio.js?v=duck';
 
 const STORAGE_KEY = 'shellbros_prefs_v1';
 
@@ -190,7 +190,7 @@ function syncPrefsUI() {
       <span class="p-tag">P1 RED</span>
       <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
       <span><kbd>&uarr;</kbd> Jump</span>
-      <span><kbd>&darr;</kbd> Crouch</span>
+      <span><kbd>&darr;</kbd> Crouch&middot;Grab&middot;Throw</span>
       <span><kbd>/</kbd> Grab&middot;Throw</span>
     `;
     p2KeysEl.innerHTML = `<span class="p-tag">P2 CPU</span><span>AI Opponent (${cap})</span>`;
@@ -199,14 +199,14 @@ function syncPrefsUI() {
       <span class="p-tag">P1 RED</span>
       <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
       <span><kbd>&uarr;</kbd> Jump</span>
-      <span><kbd>&darr;</kbd> Crouch</span>
+      <span><kbd>&darr;</kbd> Crouch&middot;Grab&middot;Throw</span>
       <span><kbd>/</kbd> Grab&middot;Throw</span>
     `;
     p2KeysEl.innerHTML = `
       <span class="p-tag">P2 GRN</span>
       <span><kbd>A</kbd><kbd>D</kbd> Move</span>
       <span><kbd>W</kbd> Jump</span>
-      <span><kbd>S</kbd> Crouch</span>
+      <span><kbd>S</kbd> Crouch&middot;Grab&middot;Throw</span>
       <span><kbd>F</kbd> Grab&middot;Throw</span>
     `;
   }

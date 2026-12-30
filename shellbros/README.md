@@ -26,9 +26,9 @@ node --test shellbros/test/
 | Move | `←` / `→` | `A` / `D` |
 | Jump (hold for higher) | `↑` | `W` |
 | Crouch (while big) | `↓` | `S` |
-| Grab / Throw flipped shell | `/` or `Right Shift` | `F` or `Left Shift` |
+| Grab / Throw flipped shell | `↓` or `/` or `Right Shift` | `S` or `F` or `Left Shift` |
 
-- **Grab** a flipped turtle, then **Grab** again to throw it. Walking into a flipped turtle does not kick it.
+- **Crouch** by a flipped turtle to pick it up, then press **Down** again to throw it. Grab buttons still work. Walking into a flipped turtle does not kick it.
 - **Pause:** `P` or `Esc` · **Mute:** `M` · **Quick Rematch:** `R` / `Enter`
 - **Gamepads:** Connect 1 or 2 controllers (auto-mapped to P1 / P2).
 - **Touch:** On-screen controls appear on phones and tablets, or tap **Touch** to show them.
@@ -48,7 +48,7 @@ node --test shellbros/test/
 - **Stomp Counter:** Land on top of a walking turtle to flip it and bounce, then grab it, land on a sliding shell to stop it and flip it into ammo, or bounce off your rival's head to steal a coin. Side contact with a walking turtle bumps and stuns you. Shells and flames shrink a big player, and knock out a small one.
 - **Ready countdown:** Each match starts with 3-2-1-GO and a short spawn shield.
 - **Big and Small:** Players start big. The first shell or flame hit shrinks them. While small, the next hit costs a life. Rare pipe mushrooms grow a small player back to full size.
-- **Crouch:** Hold Down while big to duck. Grab stays on `/` and Shift for P1, `F` and Shift for P2.
+- **Crouch:** Hold Down while big to duck. Crouching beside a flipped shell picks it up; press Down again to throw it.
 - **POW Block:** 3 hits in the lower center flip every grounded turtle, shake grounded rivals, and banish sewer flames before recharging.
 
 ## Files
