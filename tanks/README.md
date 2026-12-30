@@ -7,7 +7,7 @@ Live: <https://apps.smithworx.com/tanks>
 ## Play
 
 1. On the TV or laptop, open `tv.html`, pick a mode and arena, and click **Open the lobby**.
-2. Everyone scans the QR code (or opens `play.html` and types the 4-letter code) and enters a name.
+2. Everyone scans the QR code (or opens `play.html` and types the 4-letter code), enters a name, picks a color, and taps Ready. Lobby practice is on as soon as a tank joins.
 3. Press **Start match** (Space or Enter also works). You need at least two tanks.
 
 ### Controls (phone)
@@ -16,12 +16,12 @@ Hold the phone **sideways**.
 
 | Control | Action |
 |---------|--------|
-| Left stick | Drive |
-| Right stick | Aim the turret |
+| One stick (default) | Drive and aim in the same direction |
+| Twin sticks | Left drives, right aims |
 | FIRE | Shoot (hold to keep firing) |
 | DASH | Quick dodge burst |
 
-Shells **ricochet** off walls. Wooden crates take 2 hits and break. Your own shells cannot hurt you.
+Shells travel slowly enough to dodge, lead, and bank. They **ricochet** off walls. Wooden crates take 2 hits and break. Your own shells cannot hurt you. Teammates are safe from your fire when team play is on.
 
 ### Keyboard on the TV (optional)
 
@@ -33,7 +33,7 @@ Press **K** in the lobby to add a local player, then drive with **WASD** / arrow
 
 **Deathmatch**: tanks respawn. Most kills when the clock hits zero wins.
 
-Settings on the setup screen: rounds or match length, tank health, bounce count (0–2), power-ups, and one of six arenas (or a random rotation).
+Settings on the setup screen: rounds or match length, tank health, bounce count (0–2), pace (Fast / Normal / Slow / Crawl — tanks and shells), live shells per tank (default 3, or Off), power-ups, team play, and one of six arenas (or a random rotation). A tank cannot fire again until one of its live shells hits, expires, or uses its last bounce.
 
 ### Power-ups
 

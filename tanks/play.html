@@ -9,41 +9,44 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/common.css" />
-    <link rel="stylesheet" href="css/play.css" />
+    <link rel="stylesheet" href="css/common.css?v=10" />
+    <link rel="stylesheet" href="css/play.css?v=10" />
   </head>
   <body class="phone">
     <div class="banner" id="banner" hidden>Reconnecting...</div>
     <main id="app"></main>
     <div id="ctrl">
       <div class="ctrl-top">
-        <div class="me-tag"><i id="meDot"></i><span id="meName">Tank</span></div>
+        <div class="me-tag"><i id="meDot"></i><span id="meName">Tank</span><span class="team-tag" id="meTeam" hidden></span></div>
         <div class="ctrl-mid">
           <span class="hp-pips" id="hpPips"></span>
           <span class="ammo-pips" id="ammoPips"></span>
+          <span class="live-pips" id="livePips" hidden></span>
         </div>
         <div class="ctrl-status" id="ctrlStatus"></div>
+        <button class="scheme-btn" id="schemeBtn" type="button">Twin stick</button>
       </div>
+      <div class="practice-bar" id="practiceBar" hidden></div>
       <div class="pads">
         <div class="stick-zone" id="driveZone">
-          <div class="zone-label">Drive</div>
+          <div class="zone-label" id="driveLabel">Drive &amp; aim</div>
           <div class="stick-base" id="driveBase"></div>
           <div class="stick-knob" id="driveKnob"></div>
         </div>
         <div class="stick-zone aim-zone" id="aimZone">
-          <div class="zone-label">Aim &amp; Fire</div>
+          <div class="zone-label">Aim</div>
           <div class="stick-base" id="aimBase"></div>
           <div class="stick-knob aim" id="aimKnob"></div>
-          <div class="action-col">
-            <button class="act-btn dash" id="dashBtn" type="button">DASH<span class="cd" id="dashCd"></span></button>
-            <button class="act-btn fire" id="fireBtn" type="button">FIRE</button>
-          </div>
+        </div>
+        <div class="action-col">
+          <button class="act-btn dash" id="dashBtn" type="button">DASH<span class="cd" id="dashCd"></span></button>
+          <button class="act-btn fire" id="fireBtn" type="button">FIRE</button>
         </div>
       </div>
     </div>
     <script src="lib/peerjs.min.js"></script>
-    <script src="js/maps.js"></script>
-    <script src="js/engine.js"></script>
-    <script src="js/play.js"></script>
+    <script src="js/maps.js?v=10"></script>
+    <script src="js/engine.js?v=10"></script>
+    <script src="js/play.js?v=10"></script>
   </body>
 </html>

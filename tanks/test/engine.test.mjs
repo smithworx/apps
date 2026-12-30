@@ -205,6 +205,174 @@ describe("hud", () => {
     const hud = Engine.hudForPlayer(m, "a");
     assert.equal(hud.you.id, "a");
     assert.equal(hud.you.maxAmmo, Engine.MAX_AMMO);
+    assert.equal(hud.you.maxLiveShells, 3);
     assert.equal(hud.phase, "countdown");
+    assert.equal(hud.you.ready, false);
+    assert.ok(hud.you.colorName);
+  });
+});
+
+describe("live shell cap", () => {
+  function holdFire(opts, steps) {
+    const m = twoPlayerMatch({ mapId: "courtyard", powerups: false, bounces: 2, bulletSpeed: "crawl", ...opts });
+    Engine.startMatch(m);
+    skipCountdown(m);
+    const a = m.tanks.find((t) => t.id === "a");
+    a.x = 380; a.y = 300; a.hullAngle = 0; a.turretAngle = 0; a.spawnShield = 0; a.ammo = 4;
+    m.tanks.find((t) => t.id === "b").x = 1100;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true, mx: 0, my: 0 });
+    let peak = 0;
+    for (let i = 0; i < steps; i++) {
+      Engine.step(m, 0.05);
+      a.ammo = 4;
+      a.fireCd = 0;
+      peak = Math.max(peak, m.bullets.filter((b) => b.ownerId === "a").length);
+    }
+    return { m, peak };
+  }
+
+  it("defaults to 3 live shells and blocks a fourth shot", () => {
+    const m = twoPlayerMatch();
+    assert.equal(m.liveShells, 3);
+    assert.equal(Engine.DEFAULT_LIVE_SHELLS, 3);
+    const { peak } = holdFire({}, 16);
+    assert.equal(peak, 3);
+  });
+
+  it("honors a tighter live-shell setting", () => {
+    const { peak } = holdFire({ liveShells: 1 }, 16);
+    assert.equal(peak, 1);
+  });
+
+  it("allows unlimited live shells when the cap is off", () => {
+    const { peak } = holdFire({ liveShells: 0 }, 16);
+    assert.ok(peak >= 4);
+  });
+
+  it("frees a slot when a live shell dies", () => {
+    const { m } = holdFire({ liveShells: 1 }, 8);
+    assert.equal(m.bullets.filter((b) => b.ownerId === "a").length, 1);
+    m.bullets = m.bullets.filter((b) => b.ownerId !== "a");
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true });
+    Engine.step(m, 0.05);
+    assert.equal(m.bullets.filter((b) => b.ownerId === "a").length, 1);
+  });
+});
+
+describe("slower shells, spawn, teams, practice", () => {
+  it("uses slower standard shells with a longer lifetime", () => {
+    assert.equal(Engine.BULLET_SPEED, 340);
+    assert.ok(Engine.SPAWN_SHIELD >= 2.4);
+    const m = twoPlayerMatch({ mapId: "courtyard", maxHp: 3 });
+    Engine.startMatch(m);
+    skipCountdown(m);
+    const a = m.tanks.find((t) => t.id === "a");
+    a.spawnShield = 0;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true });
+    Engine.step(m, 0.05);
+    assert.equal(m.bullets.length, 1);
+    assert.ok(Math.hypot(m.bullets[0].vx, m.bullets[0].vy) > 300);
+    assert.ok(Math.hypot(m.bullets[0].vx, m.bullets[0].vy) < 400);
+    assert.ok(m.bullets[0].life > 5);
+  });
+
+  it("honors a slower shell-speed setting and keeps travel range", () => {
+    const m = twoPlayerMatch({ mapId: "courtyard", maxHp: 3, bulletSpeed: "crawl" });
+    assert.equal(m.bulletSpeed, Engine.SHELL_SPEEDS.crawl);
+    Engine.startMatch(m);
+    skipCountdown(m);
+    const a = m.tanks.find((t) => t.id === "a");
+    a.spawnShield = 0;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true });
+    Engine.step(m, 0.05);
+    const spd = Math.hypot(m.bullets[0].vx, m.bullets[0].vy);
+    assert.ok(spd > 60 && spd < 90);
+    assert.ok(m.bullets[0].life > 24);
+  });
+
+  it("slows tank movement with the same pace setting", () => {
+    function drive(speed) {
+      const m = twoPlayerMatch({ mapId: "courtyard", bulletSpeed: speed, powerups: false });
+      Engine.startMatch(m);
+      skipCountdown(m);
+      const t = m.tanks.find((x) => x.id === "a");
+      t.x = 380; t.y = 300; t.hullAngle = 0; t.vx = 0; t.vy = 0; t.spawnShield = 0;
+      m.tanks.find((x) => x.id === "b").x = 1100;
+      Engine.setInput(m, "a", { mx: 1, my: 0 });
+      for (let i = 0; i < 20; i++) Engine.step(m, 0.05);
+      return t.x - 380;
+    }
+    const normal = drive("normal");
+    const crawl = drive("crawl");
+    assert.ok(normal > 80);
+    assert.ok(crawl > 10);
+    assert.ok(crawl < normal * 0.4);
+  });
+
+  it("keeps spawn invulnerability for a longer window", () => {
+    const m = twoPlayerMatch({ mapId: "courtyard", maxHp: 1 });
+    Engine.startMatch(m);
+    skipCountdown(m);
+    const a = m.tanks.find((t) => t.id === "a");
+    const b = m.tanks.find((t) => t.id === "b");
+    assert.ok(b.spawnShield > 1.4);
+    a.x = 380; a.y = 360; a.hullAngle = 0; a.turretAngle = 0; a.spawnShield = 0;
+    b.x = 560; b.y = 360;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true, mx: 0, my: 0 });
+    for (let i = 0; i < 16; i++) Engine.step(m, 0.05);
+    assert.ok(b.spawnShield > 0);
+    assert.equal(b.alive, true);
+    assert.equal(b.hp, 1);
+  });
+
+  it("lets a player claim a free color and rejects a taken one", () => {
+    const m = twoPlayerMatch();
+    assert.equal(Engine.setColor(m, "a", 5), true);
+    assert.equal(m.players.find((p) => p.id === "a").colorIdx, 5);
+    assert.equal(Engine.setColor(m, "b", 5), false);
+  });
+
+  it("skips friendly fire and ends last-team-standing when one side is gone", () => {
+    const m = Engine.createMatch({ mode: "lts", rounds: 3, maxHp: 1, mapId: "courtyard", teams: true, powerups: false });
+    Engine.addPlayer(m, { id: "a", name: "Alpha", team: 0 });
+    Engine.addPlayer(m, { id: "c", name: "Charlie", team: 0 });
+    Engine.addPlayer(m, { id: "b", name: "Bravo", team: 1 });
+    Engine.startMatch(m);
+    skipCountdown(m);
+    const a = m.tanks.find((t) => t.id === "a");
+    const c = m.tanks.find((t) => t.id === "c");
+    const b = m.tanks.find((t) => t.id === "b");
+    a.x = 380; a.y = 200; a.turretAngle = 0; a.spawnShield = 0;
+    c.x = 520; c.y = 200; c.spawnShield = 0;
+    b.x = 520; b.y = 420; b.spawnShield = 0; b.hp = 1;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true });
+    for (let i = 0; i < 40; i++) Engine.step(m, 0.05);
+    assert.equal(c.alive, true);
+    assert.equal(c.hp, 1);
+
+    a.x = 380; a.y = 420; a.turretAngle = 0;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true });
+    const ev = [];
+    for (let i = 0; i < 90 && m.phase === "playing"; i++) ev.push(...Engine.step(m, 0.05));
+    assert.ok(["roundEnd", "matchEnd"].includes(m.phase) || ev.some((e) => e.type === "roundEnd"));
+    assert.equal(m.players.find((p) => p.id === "a").roundWins, 1);
+    assert.equal(m.players.find((p) => p.id === "c").roundWins, 1);
+  });
+
+  it("runs lobby practice without ending the round", () => {
+    const m = twoPlayerMatch({ mapId: "courtyard", maxHp: 1 });
+    Engine.startPractice(m);
+    assert.equal(m.practice, true);
+    assert.equal(m.phase, "playing");
+    const a = m.tanks.find((t) => t.id === "a");
+    const b = m.tanks.find((t) => t.id === "b");
+    a.x = 380; a.y = 360; a.turretAngle = 0; a.spawnShield = 0;
+    b.x = 560; b.y = 360; b.spawnShield = 0; b.hp = 1;
+    Engine.setInput(m, "a", { fire: true, aim: 0, aimActive: true });
+    for (let i = 0; i < 80; i++) Engine.step(m, 0.05);
+    assert.equal(m.phase, "playing");
+    assert.equal(m.practice, true);
+    const hud = Engine.hudForPlayer(m, "b");
+    assert.equal(hud.practice, true);
   });
 });

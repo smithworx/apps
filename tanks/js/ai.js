@@ -92,6 +92,7 @@
       let targetDist = Infinity;
       for (const other of match.tanks) {
         if (!other.alive || other.id === t.id) continue;
+        if (match.teams && other.team === t.team) continue;
         const d = Math.hypot(other.x - t.x, other.y - t.y);
         if (d < targetDist) {
           targetDist = d;
@@ -180,8 +181,9 @@
       let fire = false;
 
       if (target) {
-        const bulletSpd = t.weapon === "rail" ? 860 : 520;
-        const flightTime = Math.min(0.65, targetDist / bulletSpd);
+        const scale = (match.bulletSpeed || Engine.BULLET_SPEED) / Engine.BULLET_SPEED;
+        const bulletSpd = (t.weapon === "rail" ? 540 : Engine.BULLET_SPEED) * scale;
+        const flightTime = Math.min(2.4 / scale, targetDist / bulletSpd);
         const predX = target.x + target.vx * flightTime * 0.65;
         const predY = target.y + target.vy * flightTime * 0.65;
         aimAngle = Math.atan2(predY - t.y, predX - t.x);

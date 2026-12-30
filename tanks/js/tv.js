@@ -18,9 +18,13 @@
       dmTime: 120,
       maxHp: 3,
       bounces: 1,
+      bulletSpeed: "normal",
+      liveShells: 3,
       powerups: true,
+      teams: false,
       mapId: "random",
       phase: "setup", // setup | lobby | inMatch
+      roster: [],
     };
   }
 
@@ -36,6 +40,7 @@
   let lastT = 0;
   let lastHud = 0;
   let lastPhase = "";
+  let goFlash = 0;
   let canvas = null;
   let ctx = null;
   let dpr = 1;
@@ -54,7 +59,8 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         code: C.code, mode: C.mode, rounds: C.rounds, dmTime: C.dmTime, maxHp: C.maxHp,
-        bounces: C.bounces, powerups: C.powerups, mapId: C.mapId, phase: C.phase,
+        bounces: C.bounces, bulletSpeed: C.bulletSpeed, liveShells: C.liveShells, powerups: C.powerups, teams: C.teams, mapId: C.mapId, phase: C.phase,
+        roster: snapshotRoster(),
       }));
     } catch (e) { /* ignore */ }
   };
@@ -105,6 +111,62 @@
     if (c && c.open) { try { c.send(msg); } catch (e) { /* ignore */ } }
   };
 
+  function snapshotRoster() {
+    if (!match) return C.roster || [];
+    return match.players.map((p) => ({
+      id: p.id, name: p.name, colorIdx: p.colorIdx, team: p.team, ready: p.ready,
+      bot: p.bot, local: p.local, score: p.score, kills: p.kills, deaths: p.deaths, roundWins: p.roundWins,
+    }));
+  }
+
+  function restoreRoster() {
+    if (!match || match.players.length) return;
+    for (const r of C.roster || []) {
+      const p = TankEngine.addPlayer(match, {
+        id: r.id, name: r.name, colorIdx: r.colorIdx, team: r.team, ready: r.ready,
+        bot: r.bot, local: r.local, score: r.score, kills: r.kills, deaths: r.deaths, roundWins: r.roundWins,
+      });
+      if (p && p.bot) brains.set(p.id, TankAI.createBrain(match.players.length));
+    }
+  }
+
+  function humansReady() {
+    if (!match) return false;
+    return match.players.filter((p) => !p.bot && !p.local).every((p) => p.ready);
+  }
+
+  function canStart() {
+    return !!(match && match.players.length >= 2);
+  }
+
+  function stopPractice() {
+    if (!match) return;
+    match.practice = false;
+    if (match.phase === "playing" && C.phase === "lobby") {
+      match.phase = "lobby";
+      match.tanks = [];
+      match.bullets = [];
+      match.powerups = [];
+    }
+  }
+
+  function syncPractice() {
+    if (!match || C.phase !== "lobby") return;
+    if (!match.players.length) {
+      stopPractice();
+      return;
+    }
+    if (!match.practice || match.phase !== "playing" || !match.arena) {
+      TankEngine.startPractice(match);
+      TankRenderer.clearRoundFX(fx);
+      return;
+    }
+    match.tanks = match.tanks.filter((t) => match.players.some((p) => p.id === t.id));
+    for (const p of match.players) {
+      if (!match.tanks.some((t) => t.id === p.id)) TankEngine.spawnPlayer(match, p.id);
+    }
+  }
+
   function onMsg(c, m) {
     if (!m || typeof m !== "object") return;
     if (m.t === "hello") return void hello(c, m);
@@ -115,6 +177,23 @@
     if (m.t === "input" && match) {
       TankEngine.setInput(match, p.id, m);
     }
+    if (C.phase === "lobby") {
+      if (m.t === "color" && TankEngine.setColor(match, p.id, Number(m.colorIdx))) {
+        save();
+        pushHud();
+        render();
+      } else if (m.t === "ready") {
+        TankEngine.setReady(match, p.id, !!m.ready);
+        save();
+        pushHud();
+        refreshHudDom();
+      } else if (m.t === "team") {
+        TankEngine.setTeam(match, p.id, Number(m.team));
+        save();
+        pushHud();
+        render();
+      }
+    }
   }
 
   function hello(c, m) {
@@ -123,7 +202,7 @@
     if (!p) {
       if (C.phase === "setup") return void c.send({ t: "closed", why: "This game is not open yet." });
       if (match.phase === "matchEnd") return void c.send({ t: "closed", why: "This match is over." });
-      if (match.phase !== "lobby" && match.phase !== "countdown" && match.players.length >= 1) {
+      if (C.phase !== "lobby" && match.phase !== "lobby" && match.phase !== "countdown" && match.players.length >= 1) {
         // Allow mid-round join only in deathmatch, seated if a slot is open.
         if (match.mode !== "deathmatch") {
           return void c.send({ t: "closed", why: "A round is in progress. Wait for the next match." });
@@ -135,10 +214,12 @@
       for (let k = 2; match.players.some((x) => x.name.toLowerCase() === name.toLowerCase()); k++) name = base + " " + k;
       p = TankEngine.addPlayer(match, { id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 99), name, bot: false });
       if (!p) return void c.send({ t: "closed", why: "This game is full." });
-      if (match.mode === "deathmatch" && (match.phase === "playing" || match.phase === "countdown")) {
+      if (match.practice || (match.mode === "deathmatch" && (match.phase === "playing" || match.phase === "countdown"))) {
         TankEngine.spawnPlayer(match, p.id);
       }
+      if (C.phase === "lobby") syncPractice();
       Sfx.join();
+      save();
       render();
     }
     const old = conns.get(p.id);
@@ -166,6 +247,7 @@
       if (hud) {
         hud.lobby = C.phase === "lobby";
         hud.n = match.players.length;
+        hud.teams = !!C.teams;
         send(p.id, hud);
       }
     }
@@ -178,10 +260,12 @@
     if (match.players.length >= MAX_PLAYERS) return;
     const used = new Set(match.players.map((p) => p.name));
     const name = TankAI.BOT_NAMES.find((n) => !used.has(n)) || "Bot " + (match.players.length + 1);
-    const p = TankEngine.addPlayer(match, { id: "bot" + Date.now().toString(36), name, bot: true });
+    const p = TankEngine.addPlayer(match, { id: "bot" + Date.now().toString(36), name, bot: true, ready: true });
     if (p) {
       brains.set(p.id, TankAI.createBrain(match.players.length));
+      syncPractice();
       Sfx.join();
+      save();
       render();
     }
   }
@@ -190,8 +274,8 @@
     if (!match || C.phase !== "lobby") return;
     if (match.players.some((p) => p.local)) return;
     if (match.players.length >= MAX_PLAYERS) return;
-    const p = TankEngine.addPlayer(match, { id: "local1", name: "TV", bot: false, local: true });
-    if (p) { Sfx.join(); render(); }
+    const p = TankEngine.addPlayer(match, { id: "local1", name: "TV", bot: false, local: true, ready: true });
+    if (p) { syncPractice(); Sfx.join(); save(); render(); }
   }
 
   function removePlayer(id) {
@@ -202,6 +286,8 @@
     if (c) { try { c.send({ t: "closed", why: "Removed from the game." }); c.close(); } catch (e) { /* ignore */ } conns.delete(id); }
     TankEngine.removePlayer(match, id);
     brains.delete(id);
+    if (C.phase === "lobby") syncPractice();
+    save();
     render();
   }
 
@@ -210,8 +296,9 @@
     if (match) return;
     match = TankEngine.createMatch({
       mode: C.mode, rounds: C.rounds, dmTime: C.dmTime, maxHp: C.maxHp,
-      bounces: C.bounces, powerups: C.powerups, mapId: C.mapId,
+      bounces: C.bounces, bulletSpeed: C.bulletSpeed, liveShells: C.liveShells, powerups: C.powerups, mapId: C.mapId, teams: C.teams,
     });
+    restoreRoster();
   }
 
   function openLobby() {
@@ -224,15 +311,19 @@
     match.dmTime = C.dmTime;
     match.maxHp = C.maxHp;
     match.bounces = C.bounces;
+    match.bulletSpeed = TankEngine.SHELL_SPEEDS[C.bulletSpeed] || TankEngine.SHELL_SPEEDS.normal;
+    match.liveShells = C.liveShells == null ? 3 : C.liveShells;
     match.powerupsEnabled = C.powerups;
     match.mapId = C.mapId;
+    match.teams = !!C.teams;
+    syncPractice();
     save();
     openRoom();
     render();
   }
 
   function startMatch() {
-    if (!match || match.players.length < 2) return;
+    if (!canStart()) return;
     Sfx.unlock();
     C.phase = "inMatch";
     match.mode = C.mode;
@@ -240,8 +331,12 @@
     match.dmTime = C.dmTime;
     match.maxHp = C.maxHp;
     match.bounces = C.bounces;
+    match.bulletSpeed = TankEngine.SHELL_SPEEDS[C.bulletSpeed] || TankEngine.SHELL_SPEEDS.normal;
+    match.liveShells = C.liveShells == null ? 3 : C.liveShells;
     match.powerupsEnabled = C.powerups;
     match.mapId = C.mapId;
+    match.teams = !!C.teams;
+    stopPractice();
     TankEngine.startMatch(match);
     TankRenderer.clearRoundFX(fx);
     lastPhase = "";
@@ -252,12 +347,17 @@
 
   function playAgain() {
     if (!match) return;
-    match.players.forEach((p) => { p.score = 0; p.kills = 0; p.deaths = 0; p.roundWins = 0; p.streak = 0; });
+    match.players.forEach((p) => {
+      p.score = 0; p.kills = 0; p.deaths = 0; p.roundWins = 0; p.streak = 0;
+      if (!p.bot && !p.local) p.ready = false;
+    });
     match.tanks = [];
     match.bullets = [];
     match.powerups = [];
     match.phase = "lobby";
+    match.practice = false;
     C.phase = "lobby";
+    syncPractice();
     save();
     render();
     pushHud();
@@ -362,12 +462,23 @@
       else if (ev.type === "dash") Sfx.dash();
       else if (ev.type === "pickup") Sfx.pickup();
       else if (ev.type === "countdown") Sfx.countdown(ev.sec);
-      else if (ev.type === "go") Sfx.go();
+      else if (ev.type === "go") { Sfx.go(); goFlash = 0.95; }
       else if (ev.type === "roundEnd") Sfx.roundWin();
       else if (ev.type === "matchEnd") Sfx.matchWin();
       else if (ev.type === "roundStart") TankRenderer.clearRoundFX(fx);
+
+      if (ev.type === "hit" && ev.tankId) send(ev.tankId, { t: "fx", kind: "hit" });
+      else if (ev.type === "kill") {
+        if (ev.victimId) send(ev.victimId, { t: "fx", kind: "kill" });
+        if (ev.attackerId && ev.attackerId !== ev.victimId) send(ev.attackerId, { t: "fx", kind: "killCam" });
+      } else if (ev.type === "pickup" && ev.tankId) send(ev.tankId, { t: "fx", kind: "pickup" });
+      else if (ev.type === "dash" && ev.tankId) send(ev.tankId, { t: "fx", kind: "dash" });
+      else if (ev.type === "go") {
+        for (const p of match.players) if (!p.bot && !p.local) send(p.id, { t: "fx", kind: "go" });
+      } else if (ev.type === "respawn" && ev.tankId) send(ev.tankId, { t: "fx", kind: "respawn" });
+      else if (ev.type === "shieldBreak" && ev.tankId) send(ev.tankId, { t: "fx", kind: "hit" });
     }
-    if (events.some((e) => ["kill", "roundEnd", "matchEnd", "go", "roundStart", "respawn"].includes(e.type))) {
+    if (events.some((e) => ["kill", "roundEnd", "matchEnd", "go", "roundStart", "respawn", "hit"].includes(e.type))) {
       pushHud();
       refreshHudDom();
     }
@@ -388,59 +499,117 @@
   function render() {
     const el = $("#screen");
     const phase = C.phase;
+    const practicing = phase === "lobby" && match && match.practice && match.players.length;
     if (phase === "setup") el.className = "scr";
-    else if (phase === "lobby") el.className = "scr";
+    else if (phase === "lobby" && !practicing) el.className = "scr";
     else if (match && match.phase === "matchEnd") el.className = "scr";
     else el.className = "scr arena-mode";
 
     if (phase === "setup") el.innerHTML = setupHtml();
+    else if (practicing) el.innerHTML = practiceHtml();
     else if (phase === "lobby") el.innerHTML = lobbyHtml();
     else if (match && match.phase === "matchEnd") el.innerHTML = podiumHtml();
     else el.innerHTML = arenaHtml();
 
-    if (phase !== "setup" && match && match.phase !== "matchEnd" && C.phase === "inMatch") bindCanvas();
+    if ((practicing || (phase !== "setup" && match && match.phase !== "matchEnd" && C.phase === "inMatch"))) bindCanvas();
     paintKeys();
     paintConn();
     refreshHudDom();
   }
 
   function setupHtml() {
-    const maps = [{ id: "random", name: "Random rotation", tagline: "A different arena each round" }].concat(TankMaps.MAPS);
-    const keyOf = { dmtime: "dmTime", maxhp: "maxHp" };
+    const maps = [{ id: "random", name: "Random rotation", tagline: "A different arena each round", theme: { floor: "#1e293b", accent: "#fb923c" } }].concat(TankMaps.MAPS);
+    const keyOf = { dmtime: "dmTime", maxhp: "maxHp", liveshells: "liveShells" };
     const seg = (key, vals, lab) => {
       const prop = keyOf[key] || key;
       return `<div class="seg">${vals.map((v) => `<button data-${key}="${v}" class="${C[prop] === v ? "on" : ""}">${lab(v)}</button>`).join("")}</div>`;
     };
-    const boolSeg = (key, onLab, offLab) => `<div class="seg">
-      <button data-${key}="1" class="${C[key] ? "on" : ""}">${onLab}</button>
-      <button data-${key}="0" class="${!C[key] ? "on" : ""}">${offLab}</button>
-    </div>`;
+    const mapName = C.mapId === "random" ? "Random arenas" : TankMaps.getMap(C.mapId).name;
+    const chips = [
+      C.mode === "lts" ? "Last Tank Standing" : "Deathmatch",
+      C.mode === "lts" ? C.rounds + " rounds" : (C.dmTime / 60) + " min",
+      C.maxHp === 1 ? "1 hit" : C.maxHp + " HP",
+      C.bounces === 0 ? "No bounces" : C.bounces + (C.bounces === 1 ? " bounce" : " bounces"),
+      ({ fast: "Fast pace", normal: "Normal pace", slow: "Slow pace", crawl: "Crawl pace" }[C.bulletSpeed] || "Normal pace"),
+      C.liveShells === 1 ? "1 live shell" : C.liveShells ? C.liveShells + " live shells" : "No shell cap",
+      C.powerups ? "Power-ups on" : "Power-ups off",
+      C.teams ? "Red vs Blue" : "Free for all",
+      mapName,
+    ];
     return `
-      <div class="bar"><div><div class="logo">Tanks</div><p class="sub">Top-down tank battle. TV shows the fight; phones are the controllers.</p></div></div>
-      <div class="setup-grid">
-        <div class="card">
-          <h2>Game mode</h2>
-          <div class="seg">
-            <button data-mode="lts" class="${C.mode === "lts" ? "on" : ""}">Last Tank Standing</button>
-            <button data-mode="deathmatch" class="${C.mode === "deathmatch" ? "on" : ""}">Deathmatch</button>
+      <div class="setup">
+        <div class="setup-head">
+          <div>
+            <div class="logo">Tanks</div>
+            <p class="sub">Set the match, then put the arena on this screen. Phones join as controllers.</p>
           </div>
-          ${C.mode === "lts"
-            ? `<h2>Rounds</h2>${seg("rounds", [3, 5, 7, 10], (v) => v)}`
-            : `<h2>Match length</h2>${seg("dmtime", [60, 120, 180], (v) => (v / 60) + " min")}`}
-          <h2>Tank health</h2>
-          ${seg("maxhp", [1, 2, 3, 5], (v) => (v === 1 ? "1 hit" : v + " HP"))}
-          <h2>Wall bounces</h2>
-          ${seg("bounces", [0, 1, 2], (v) => (v === 0 ? "None" : v + (v === 1 ? " bounce" : " bounces")))}
-          <h2>Power-ups</h2>
-          ${boolSeg("powerups", "On", "Off")}
+          <div class="setup-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
         </div>
-        <div class="card">
-          <h2>Arena</h2>
-          <div class="map-grid">
-            ${maps.map((m) => `<button class="map-btn ${m.id === "random" ? "wide" : ""} ${C.mapId === m.id ? "on" : ""}" data-map="${m.id}"><b>${esc(m.name)}</b><span>${esc(m.tagline)}</span></button>`).join("")}
+        <div class="setup-grid">
+          <div class="card setup-rules">
+            <h2>Game mode</h2>
+            <div class="mode-cards">
+              <button class="mode-card ${C.mode === "lts" ? "on" : ""}" data-mode="lts">
+                <b>Last Tank Standing</b>
+                <span>One life each round. Last tank, or last team, wins.</span>
+              </button>
+              <button class="mode-card ${C.mode === "deathmatch" ? "on" : ""}" data-mode="deathmatch">
+                <b>Deathmatch</b>
+                <span>Tanks respawn. Most kills when the clock hits zero.</span>
+              </button>
+            </div>
+            <div class="opt-row">
+              <div class="opt-lab">${C.mode === "lts" ? "Rounds" : "Match length"}</div>
+              ${C.mode === "lts" ? seg("rounds", [3, 5, 7, 10], (v) => v) : seg("dmtime", [60, 120, 180], (v) => (v / 60) + " min")}
+            </div>
+            <div class="opt-row">
+              <div class="opt-lab">Tank health</div>
+              ${seg("maxhp", [1, 2, 3, 5], (v) => (v === 1 ? "1 hit" : v + " HP"))}
+            </div>
+            <div class="opt-row">
+              <div class="opt-lab">Wall bounces</div>
+              ${seg("bounces", [0, 1, 2], (v) => (v === 0 ? "None" : String(v)))}
+            </div>
+            <div class="opt-row">
+              <div class="opt-lab">Pace</div>
+              <div class="seg">
+                <button data-speed="fast" class="${C.bulletSpeed === "fast" ? "on" : ""}">Fast</button>
+                <button data-speed="normal" class="${C.bulletSpeed === "normal" ? "on" : ""}">Normal</button>
+                <button data-speed="slow" class="${C.bulletSpeed === "slow" ? "on" : ""}">Slow</button>
+                <button data-speed="crawl" class="${C.bulletSpeed === "crawl" ? "on" : ""}">Crawl</button>
+              </div>
+            </div>
+            <div class="opt-row">
+              <div class="opt-lab">Live shells</div>
+              ${seg("liveshells", [1, 2, 3, 5, 0], (v) => (v === 0 ? "Off" : String(v)))}
+            </div>
+            <div class="opt-row">
+              <div class="opt-lab">Power-ups</div>
+              <div class="seg">
+                <button data-powerups="1" class="${C.powerups ? "on" : ""}">On</button>
+                <button data-powerups="0" class="${!C.powerups ? "on" : ""}">Off</button>
+              </div>
+            </div>
+            <h2>Sides</h2>
+            <div class="team-picks">
+              <button class="team-pick ${!C.teams ? "on" : ""}" data-teams="0">
+                <b>Free for all</b>
+                <span>Every tank for itself. Colors mark each player.</span>
+              </button>
+              <button class="team-pick teams ${C.teams ? "on" : ""}" data-teams="1">
+                <b>Red vs Blue</b>
+                <span>Player colors stay unique. A red or blue ring marks the team.</span>
+              </button>
+            </div>
           </div>
-          <button class="btn open-cta" data-act="open">Open the lobby</button>
+          <div class="card setup-arenas">
+            <h2>Arena</h2>
+            <div class="map-grid">
+              ${maps.map((m) => `<button class="map-btn ${m.id === "random" ? "wide" : ""} ${C.mapId === m.id ? "on" : ""}" data-map="${m.id}" style="--map:${m.theme.floor};--acc:${m.theme.accent}"><i></i><b>${esc(m.name)}</b><span>${esc(m.tagline)}</span></button>`).join("")}
+            </div>
+          </div>
         </div>
+        <button class="btn open-cta" data-act="open">Open the lobby</button>
       </div>`;
   }
 
@@ -454,8 +623,9 @@
     try { const q = qrcode(0, "M"); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { /* code only */ }
     const mapName = C.mapId === "random" ? "Random arenas" : TankMaps.getMap(C.mapId).name;
     const mode = C.mode === "lts" ? `Last Tank Standing · ${C.rounds} rounds` : `Deathmatch · ${C.dmTime / 60} min`;
+    const teams = C.teams ? " · Teams" : "";
     return `
-      <div class="bar"><div class="logo">Tanks</div><div class="sub">${esc(mode)} · ${esc(mapName)}</div></div>
+      <div class="bar"><div class="logo">Tanks</div><div class="sub">${esc(mode)}${teams} · ${esc(mapName)}</div></div>
       <div class="lobby-grid">
         <div class="join-box">
           <div class="qr">${qr}</div>
@@ -464,10 +634,10 @@
         </div>
         <div class="roster-col">
           <p class="sub" style="font-size:20px"><b>Scan the code</b> with your phone camera, or open the link and type the code.</p>
-          <div class="pgrid" id="players">${rosterHtml()}</div>
-          <p class="lobby-status">${match && match.players.length < 2 ? "Need at least 2 tanks to start. Press B to add a bot." : (match ? match.players.length + " tanks ready" : "")}</p>
+          <div class="pgrid ${C.teams ? "teams" : ""}" id="players">${rosterHtml()}</div>
+          <p class="lobby-status" id="lobbyStatus">${lobbyStatusText()}</p>
           <div class="lobby-actions">
-            <button class="btn good" data-act="start" ${!match || match.players.length < 2 ? "disabled" : ""}>Start match</button>
+            <button class="btn good" data-act="start" ${!canStart() ? "disabled" : ""}>Start match</button>
             <button class="btn ghost" data-act="bot">Add bot</button>
             <button class="btn ghost" data-act="local">Play from TV</button>
             <button class="btn ghost" data-act="new">New game</button>
@@ -476,17 +646,107 @@
       </div>`;
   }
 
-  function rosterHtml() {
-    if (!match || !match.players.length) return '<span class="sub">Waiting for tanks to roll in...</span>';
-    return match.players.map((p) => `
-      <div class="pcard ${active(p) ? "" : "off"}" style="--c:${p.color}">
+  function lobbyStatusText() {
+    if (!match || match.players.length < 2) return "Need at least 2 tanks to start. Press B to add a bot.";
+    const humans = match.players.filter((p) => !p.bot && !p.local);
+    const ready = humans.filter((p) => p.ready).length;
+    if (humans.length && ready < humans.length) return ready + " of " + humans.length + " phones ready. Practice while you wait.";
+    return match.players.length + " tanks ready";
+  }
+
+  function practiceHtml() {
+    const url = joinUrl();
+    let qr = "";
+    try { const q = qrcode(0, "M"); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }); } catch (e) { /* code only */ }
+    return `
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="badge">LOBBY PRACTICE</span>
+          <span class="room-code mini">${C.code}</span>
+        </div>
+        <div class="hud-scores ${C.teams ? "teams" : ""}" id="players">${rosterHtml()}</div>
+        <div class="hud-right">
+          <button class="btn good" data-act="start" ${!canStart() ? "disabled" : ""}>Start match</button>
+          <button class="icon-btn" data-act="bot">Bot</button>
+          <button class="icon-btn" data-act="mute">${Sfx.isMuted() ? "Unmute" : "Mute"}</button>
+          <button class="icon-btn" data-act="full">Fullscreen</button>
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <div class="canvas-box">
+          <canvas id="arena"></canvas>
+          <div class="kill-feed" id="killFeed"></div>
+          <div class="practice-join">
+            <div class="qr tiny">${qr}</div>
+            <div>
+              <div class="room-code mini">${C.code}</div>
+              <div class="sub" id="lobbyStatus">${lobbyStatusText()}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function playerCard(p) {
+    const teamClass = C.teams ? (p.team ? " team-blue" : " team-red") : "";
+    return `
+      <div class="pcard ${active(p) ? "" : "off"} ${p.ready ? "ready" : ""}${teamClass}" style="--c:${p.color}">
         ${tankSvg(p.color, p.dark)}
         <div class="pmeta">
           <div class="pname">${esc(p.name)}</div>
-          <div class="ptag">${p.bot ? "Bot" : p.local ? "Keyboard / mouse" : active(p) ? "Phone" : "Away"}</div>
+          <div class="ptag">${p.bot ? "Bot" : p.local ? "Keyboard / mouse" : active(p) ? (p.ready ? "Ready" : "Picking color") : "Away"}</div>
         </div>
+        ${C.teams ? `<span class="team-badge ${p.team ? "blue" : "red"}">${p.team ? "Blue" : "Red"}</span>` : ""}
+        ${C.teams ? `<button class="kick team" data-team="${esc(p.id)}" title="Switch team">⇄</button>` : ""}
         <button class="kick" data-kick="${esc(p.id)}" title="Remove">×</button>
-      </div>`).join("");
+      </div>`;
+  }
+
+  function rosterHtml() {
+    if (!match || !match.players.length) return '<span class="sub">Waiting for tanks to roll in...</span>';
+    if (!C.teams) return match.players.map(playerCard).join("");
+    return [0, 1].map((team) => {
+      const members = match.players.filter((p) => p.team === team);
+      return `<div class="team-col ${team ? "blue" : "red"}"><h3>${team ? "Blue team" : "Red team"} · ${members.length}</h3>${members.map(playerCard).join("") || '<span class="sub">No tanks yet</span>'}</div>`;
+    }).join("");
+  }
+
+  function rosterSig() {
+    if (!match) return "";
+    return C.teams + "|" + match.players.map((p) =>
+      [p.id, p.name, p.color, p.dark, p.ready ? 1 : 0, p.team, p.bot ? 1 : 0, p.local ? 1 : 0, active(p) ? 1 : 0].join(":")
+    ).join("|");
+  }
+
+  function paintRoster() {
+    const box = $("#players");
+    if (!box) return;
+    const sig = rosterSig();
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = rosterHtml();
+  }
+
+  function paintScores() {
+    const scores = $("#hudScores");
+    if (!scores || !match) return;
+    const ranked = TankEngine.ranking(match);
+    const pill = (p) => {
+      const t = match.tanks.find((x) => x.id === p.id);
+      const dead = match.mode === "lts" && t && !t.alive;
+      return `<span class="score-pill ${dead ? "dead" : ""} ${match.teams ? (p.team ? "team-blue" : "team-red") : ""}" style="--c:${p.color}"><span class="dot"></span>${esc(p.name)} <span class="pts num">${p.score}</span></span>`;
+    };
+    const html = match.teams
+      ? [0, 1].map((team) => {
+        const members = ranked.filter((p) => p.team === team);
+        const score = members.reduce((s, p) => s + p.score, 0);
+        return `<div class="team-score ${team ? "blue" : "red"}"><b>${team ? "Blue" : "Red"} ${score}</b>${members.map(pill).join("")}</div>`;
+      }).join("")
+      : ranked.map(pill).join("");
+    scores.classList.toggle("teams", !!match.teams);
+    if (scores.dataset.sig === html) return;
+    scores.dataset.sig = html;
+    scores.innerHTML = html;
   }
 
   function arenaHtml() {
@@ -525,59 +785,93 @@
   }
 
   function refreshHudDom() {
-    if (!match || C.phase !== "inMatch" || match.phase === "matchEnd") {
-      const box = $("#players");
-      if (box && C.phase === "lobby") box.innerHTML = rosterHtml();
+    if (!match || (C.phase !== "inMatch" && !(C.phase === "lobby" && match.practice)) || match.phase === "matchEnd") {
+      if (C.phase === "lobby") paintRoster();
       const start = $('[data-act="start"]');
-      if (start) start.disabled = !match || match.players.length < 2;
+      if (start) start.disabled = !canStart();
+      const st = $("#lobbyStatus");
+      if (st) st.textContent = lobbyStatusText();
+      return;
+    }
+    if (C.phase === "lobby" && match.practice) {
+      paintRoster();
+      const start = $('[data-act="start"]');
+      if (start) start.disabled = !canStart();
+      const st = $("#lobbyStatus");
+      if (st) st.textContent = lobbyStatusText();
+      paintKillFeed();
       return;
     }
     const left = $("#hudLeft");
     if (left) {
+      let leftHtml;
       if (match.mode === "deathmatch") {
         const t = Math.ceil(match.dmRemaining);
         const m = Math.floor(t / 60);
         const s = String(t % 60).padStart(2, "0");
-        left.innerHTML = `<span class="badge">DEATHMATCH</span> <span class="num" style="font-weight:900;font-size:22px">${m}:${s}</span>`;
+        leftHtml = `<span class="badge">DEATHMATCH</span> <span class="num" style="font-weight:900;font-size:22px">${m}:${s}</span>`;
       } else {
-        left.innerHTML = `<span class="badge">ROUND ${match.round} / ${match.rounds}</span> <span class="sub" style="margin:0">${esc(match.arena.name)}</span>`;
+        leftHtml = `<span class="badge">ROUND ${match.round} / ${match.rounds}</span> <span class="sub" style="margin:0">${esc(match.arena.name)}</span>`;
+      }
+      if (left.dataset.sig !== leftHtml) {
+        left.dataset.sig = leftHtml;
+        left.innerHTML = leftHtml;
       }
     }
-    const scores = $("#hudScores");
-    if (scores) {
-      const ranked = TankEngine.ranking(match);
-      scores.innerHTML = ranked.map((p) => {
-        const t = match.tanks.find((x) => x.id === p.id);
-        const dead = match.mode === "lts" && t && !t.alive;
-        return `<span class="score-pill ${dead ? "dead" : ""}" style="--c:${p.color}"><span class="dot"></span>${esc(p.name)} <span class="pts num">${p.score}</span></span>`;
-      }).join("");
-    }
-    const feed = $("#killFeed");
-    if (feed) {
-      feed.innerHTML = match.killFeed.map((k) => `<div class="kf-item" style="--c:${k.killerColor}">${esc(k.text)}</div>`).join("");
-    }
-    const ban = $("#centerBanner");
-    if (ban) {
-      if (match.phase === "countdown") {
-        const n = Math.max(1, Math.ceil(match.phaseTimer));
-        const label = n > 2 ? "GET READY" : String(n);
-        ban.className = "center-banner";
-        ban.innerHTML = `<div class="round-sub">Round ${match.round} · ${esc(match.arena.name)}</div><div class="big-count">${label}</div>`;
-      } else if (match.phase === "roundEnd") {
-        ban.className = "center-banner dim";
-        const winner = match.roundWinnerId ? match.players.find((p) => p.id === match.roundWinnerId) : null;
-        const title = match.roundDraw ? "Draw!" : winner ? `${esc(winner.name)} takes the round` : "Round over";
-        ban.innerHTML = `<div class="round-title" style="color:${winner ? winner.color : "#f8fafc"}">${title}</div>
-          <div class="round-sub">${TankEngine.ranking(match).map((p) => esc(p.name) + " " + p.score).join("  ·  ")}</div>`;
-      } else {
-        ban.className = "center-banner";
-        ban.innerHTML = "";
-      }
-    }
+    paintScores();
+    paintKillFeed();
+    paintBanner();
     const sudden = $("#sudden");
     if (sudden) {
       const show = match.mode === "lts" && match.phase === "playing" && match.roundTime > TankEngine.SUDDEN_DEATH_START - 3;
       sudden.hidden = !show;
+    }
+  }
+
+  function paintBanner() {
+    const ban = $("#centerBanner");
+    if (!ban || !match) return;
+    let cls = "center-banner";
+    let html = "";
+    if (match.phase === "countdown") {
+      const n = Math.max(1, Math.ceil(match.phaseTimer));
+      const label = n > 2 ? "GET READY" : String(n);
+      html = `<div class="round-sub">Round ${match.round} · ${esc(match.arena.name)}</div><div class="big-count">${label}</div>`;
+    } else if (goFlash > 0) {
+      html = `<div class="big-count go">GO!</div>`;
+    } else if (match.phase === "roundEnd") {
+      cls = "center-banner dim";
+      const winner = match.roundWinnerId ? match.players.find((p) => p.id === match.roundWinnerId) : null;
+      const teamName = winner ? (winner.team ? "Blue Team" : "Red Team") : "";
+      const title = match.roundDraw ? "Draw!" : winner ? `${match.teams ? teamName : esc(winner.name)} takes the round` : "Round over";
+      html = `<div class="round-title" style="color:${winner ? winner.color : "#f8fafc"}">${title}</div>
+          <div class="round-sub">${TankEngine.ranking(match).map((p) => esc(p.name) + " " + p.score).join("  ·  ")}</div>`;
+    }
+    const sig = cls + "|" + html;
+    if (ban.dataset.sig === sig) return;
+    ban.dataset.sig = sig;
+    ban.className = cls;
+    ban.innerHTML = html;
+  }
+
+  function paintKillFeed() {
+    const feed = $("#killFeed");
+    if (!feed || !match) return;
+    const FEED_HOLD = 2.4;
+    const FEED_FADE = 1.1;
+    const now = match.roundTime;
+    const live = match.phase === "playing"
+      ? match.killFeed.filter((k) => now - k.at < FEED_HOLD + FEED_FADE)
+      : [];
+    const sig = live.map((k) => k.at + ":" + k.text).join("|");
+    if (feed.dataset.sig !== sig) {
+      feed.dataset.sig = sig;
+      feed.innerHTML = live.map((k) => `<div class="kf-item" data-at="${k.at}" style="--c:${k.killerColor}">${esc(k.text)}</div>`).join("");
+    }
+    for (const el of feed.children) {
+      const age = now - Number(el.dataset.at);
+      const fade = age <= FEED_HOLD ? 1 : Math.max(0, 1 - (age - FEED_HOLD) / FEED_FADE);
+      el.style.opacity = String(0.22 + fade * 0.58);
     }
   }
 
@@ -599,8 +893,10 @@
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
 
-    if (match && C.phase === "inMatch" && match.phase !== "lobby") {
-      if (match.phase !== lastPhase) {
+    const practicing = !!(match && C.phase === "lobby" && match.practice && match.phase === "playing");
+    const inPlay = !!(match && C.phase === "inMatch" && match.phase !== "lobby");
+    if (practicing || inPlay) {
+      if (inPlay && match.phase !== lastPhase) {
         lastPhase = match.phase;
         if (match.phase === "matchEnd") {
           render();
@@ -612,9 +908,10 @@
           render();
         }
       }
-      if (match.phase === "matchEnd") {
+      if (inPlay && match.phase === "matchEnd") {
         return;
       }
+      if (goFlash > 0) goFlash = Math.max(0, goFlash - dt);
       TankAI.updateBots(match, brains, dt);
       applyLocalInput();
       const events = TankEngine.step(match, dt);
@@ -629,8 +926,9 @@
       }
     } else if (C.phase === "lobby" && now - lastHud > 500) {
       lastHud = now;
-      const box = $("#players");
-      if (box) box.innerHTML = rosterHtml();
+      paintRoster();
+      const start = $('[data-act="start"]');
+      if (start) start.disabled = !canStart();
     }
   }
 
@@ -638,6 +936,17 @@
   document.addEventListener("click", (e) => {
     const kick = e.target.closest("[data-kick]");
     if (kick) { removePlayer(kick.dataset.kick); return; }
+    const teamBtn = e.target.closest("[data-team]");
+    if (teamBtn && match) {
+      const p = match.players.find((x) => x.id === teamBtn.dataset.team);
+      if (p) {
+        TankEngine.setTeam(match, p.id, p.team ? 0 : 1);
+        save();
+        pushHud();
+        render();
+      }
+      return;
+    }
     const t = e.target.closest("button, a[data-act]");
     if (!t) return;
     if (t.tagName === "A") e.preventDefault();
@@ -647,7 +956,10 @@
     else if (d.dmTime || d.dmtime) { C.dmTime = +(d.dmTime || d.dmtime); save(); render(); }
     else if (d.maxHp || d.maxhp) { C.maxHp = +(d.maxHp || d.maxhp); save(); render(); }
     else if (d.bounces != null && t.closest(".seg")) { C.bounces = +d.bounces; save(); render(); }
+    else if (d.speed) { C.bulletSpeed = d.speed; save(); render(); }
+    else if (d.liveshells != null && t.closest(".seg")) { C.liveShells = +d.liveshells; save(); render(); }
     else if (d.powerups != null && t.closest(".seg")) { C.powerups = d.powerups === "1"; save(); render(); }
+    else if (d.teams != null) { C.teams = d.teams === "1"; save(); render(); }
     else if (d.map) { C.mapId = d.map; save(); render(); }
     else if (d.act === "open") openLobby();
     else if (d.act === "start") startMatch();
@@ -663,7 +975,7 @@
   document.addEventListener("keydown", (e) => {
     if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (match && match.players.some((p) => p.local) && C.phase === "inMatch") {
+    if (match && match.players.some((p) => p.local) && (C.phase === "inMatch" || (C.phase === "lobby" && match.practice))) {
       localKeys.add(k);
       if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
     }
@@ -685,6 +997,8 @@
     ensureMatch();
     match.phase = "lobby";
     C.phase = "lobby";
+    match.teams = !!C.teams;
+    syncPractice();
     openRoom();
     render();
   }

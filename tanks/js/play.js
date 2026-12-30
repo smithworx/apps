@@ -20,12 +20,14 @@
 
   const input = { mx: 0, my: 0, aim: 0, aimActive: false, fire: false, fireSeq: 0, dash: false, dashSeq: 0 };
   let firing = false;
+  let scheme = (saved && saved.scheme) || "simple";
+  let goUntil = 0;
 
   const send = (m) => { if (conn && conn.open) { try { conn.send(m); } catch (e) { /* ignore */ } } };
   const sendInput = () => send({ t: "input", ...input });
 
   function connect(code, name) {
-    saved = { code, name, pid: saved && saved.code === code ? saved.pid : null };
+    saved = { code, name, pid: saved && saved.code === code ? saved.pid : null, scheme };
     persist();
     status = "connecting";
     joinMsg = "";
@@ -112,8 +114,23 @@
       view = m;
       banner(false);
       renderView();
+    } else if (m.t === "fx") {
+      buzz(m.kind);
     } else if (m.t === "pong") {
       /* keep-alive */
+    }
+  }
+
+  function buzz(kind) {
+    const pat = { hit: 40, kill: [80, 40, 140], pickup: 22, dash: 14, go: 30, respawn: 20, killCam: 18 }[kind];
+    try { if (pat) navigator.vibrate && navigator.vibrate(pat); } catch (e) { /* optional */ }
+    document.body.classList.remove("flash-hit", "flash-kill", "flash-go");
+    void document.body.offsetWidth;
+    if (kind === "hit") document.body.classList.add("flash-hit");
+    else if (kind === "kill") document.body.classList.add("flash-kill");
+    else if (kind === "go") {
+      document.body.classList.add("flash-go");
+      goUntil = Date.now() + 900;
     }
   }
 
@@ -144,11 +161,22 @@
     </div>`;
   }
 
+  function paintScheme() {
+    document.body.classList.toggle("simple", scheme === "simple");
+    const btn = $("#schemeBtn");
+    if (btn) btn.textContent = scheme === "simple" ? "Twin stick" : "One stick";
+    const lab = $("#driveLabel");
+    if (lab) lab.textContent = scheme === "simple" ? "Drive & aim" : "Drive";
+    if (saved) { saved.scheme = scheme; persist(); }
+  }
+
   function renderView() {
     const v = view;
     const app = $("#app");
-    const playing = !v.lobby && ["countdown", "playing", "roundEnd"].includes(v.phase);
+    const practicing = !!(v.practice && v.phase === "playing");
+    const playing = practicing || (!v.lobby && ["countdown", "playing", "roundEnd"].includes(v.phase));
     document.body.classList.toggle("playing", playing && status === "in");
+    paintScheme();
 
     if (v.you && v.you.color) {
       document.documentElement.style.setProperty("--c", v.you.color);
@@ -156,21 +184,46 @@
       if (dot) { dot.style.setProperty("--c", v.you.color); dot.style.background = v.you.color; }
       const nm = $("#meName");
       if (nm) nm.textContent = v.you.name;
+      const teamEl = $("#meTeam");
+      if (teamEl) {
+        teamEl.hidden = !v.teams;
+        teamEl.textContent = v.you.team ? "Blue" : "Red";
+        teamEl.className = "team-tag " + (v.you.team ? "blue" : "red");
+      }
     }
 
     if (playing) {
       paintHud(v);
+      paintPracticeBar(v);
       overlay(v);
       return;
     }
+    const bar = $("#practiceBar");
+    if (bar) bar.hidden = true;
 
     document.body.classList.remove("playing");
     if (v.phase === "lobby" || v.lobby) {
+      const taken = new Set(v.takenColors || []);
+      const swatches = TankEngine.PALETTE.map((c, i) => {
+        const mine = v.you.colorIdx === i;
+        const used = taken.has(i) && !mine;
+        return `<button class="swatch ${mine ? "on" : ""}" data-color="${i}" style="--c:${c.hex}" ${used ? "disabled" : ""} title="${esc(c.name)}"></button>`;
+      }).join("");
+      const teams = v.teams ? `<div class="team-row">
+          <button class="team-btn ${v.you.team === 0 ? "on red" : ""}" data-team="0">Red</button>
+          <button class="team-btn ${v.you.team === 1 ? "on blue" : ""}" data-team="1">Blue</button>
+        </div>` : "";
       app.innerHTML = `<div class="screen">
-        <div class="you-banner" style="--c:${v.you.color}"><div class="muted">You're in</div><div class="nm">${esc(v.you.name)}</div></div>
-        <div class="phone-card center"><p style="font-size:20px"><span class="pulse"></span>Waiting for the host to start...</p>
-        <p class="muted">${v.n} tank${v.n === 1 ? "" : "s"} in the lobby</p>
-        <p class="muted">Turn your phone sideways for the controls.</p></div>
+        <div class="you-banner" style="--c:${v.you.color}"><div class="muted">You're in as ${esc(v.you.colorName || "a tank")}</div><div class="nm">${esc(v.you.name)}</div></div>
+        <div class="phone-card">
+          <label>Tank color</label>
+          <div class="color-row">${swatches}</div>
+          ${teams}
+          <button class="btn wide ${v.you.ready ? "good" : ""}" type="button" id="readyBtn">${v.you.ready ? "Ready" : "Tap when ready"}</button>
+        </div>
+        <div class="phone-card center"><p style="font-size:20px"><span class="pulse"></span>${v.practice ? "Lobby practice is on. Turn sideways to drive." : "Waiting for the host to start..."}</p>
+        <p class="muted">${v.n} tank${v.n === 1 ? "" : "s"} in the lobby · ${v.readyCount || 0} ready</p>
+        <p class="muted">One stick drives and aims. Switch to twin sticks from the controls.</p></div>
       </div>`;
     } else if (v.phase === "matchEnd") {
       const y = v.you;
@@ -185,6 +238,26 @@
     }
   }
 
+  function paintPracticeBar(v) {
+    const bar = $("#practiceBar");
+    if (!bar) return;
+    const show = !!(v.practice && (v.lobby || v.practice));
+    bar.hidden = !show;
+    if (!show) return;
+    const taken = new Set(v.takenColors || []);
+    const swatches = TankEngine.PALETTE.map((c, i) => {
+      const mine = v.you.colorIdx === i;
+      const used = taken.has(i) && !mine;
+      return `<button class="swatch ${mine ? "on" : ""}" data-color="${i}" style="--c:${c.hex}" ${used ? "disabled" : ""}></button>`;
+    }).join("");
+    const teams = v.teams ? `<button class="team-btn ${v.you.team === 0 ? "on red" : ""}" data-team="0">Red</button><button class="team-btn ${v.you.team === 1 ? "on blue" : ""}" data-team="1">Blue</button>` : "";
+    const html = `<div class="color-row">${swatches}</div>${teams}<button class="btn ${v.you.ready ? "good" : ""}" type="button" id="readyBtn">${v.you.ready ? "Ready" : "Ready?"}</button>`;
+    if (bar.dataset.sig !== html) {
+      bar.dataset.sig = html;
+      bar.innerHTML = html;
+    }
+  }
+
   function paintHud(v) {
     const y = v.you;
     const hp = $("#hpPips");
@@ -195,6 +268,14 @@
     if (ammo) {
       ammo.innerHTML = Array.from({ length: y.maxAmmo }, (_, i) => `<span class="${i < y.ammo ? "" : "empty"}"></span>`).join("");
     }
+    const live = $("#livePips");
+    if (live) {
+      const cap = y.maxLiveShells || 0;
+      live.hidden = cap <= 0;
+      if (cap > 0) {
+        live.innerHTML = Array.from({ length: cap }, (_, i) => `<span class="${i < y.liveShells ? "out" : ""}"></span>`).join("");
+      }
+    }
     const st = $("#ctrlStatus");
     if (st) {
       if (!y.alive && y.respawn) st.textContent = "Respawn " + y.respawn;
@@ -202,7 +283,14 @@
       else if (y.shield) st.textContent = "SHIELD";
       else if (y.weapon) st.textContent = y.weapon.toUpperCase() + " ×" + y.weaponAmmo;
       else if (y.speed) st.textContent = "BOOST";
+      else if (y.maxLiveShells && y.liveShells >= y.maxLiveShells) st.textContent = "WAIT";
+      else if (v.practice) st.textContent = "PRACTICE";
       else st.textContent = v.mode === "deathmatch" ? (v.dmRemaining + "s") : ("R" + v.round);
+    }
+    const fire = $("#fireBtn");
+    if (fire) {
+      const blocked = !!(y.maxLiveShells && y.liveShells >= y.maxLiveShells);
+      fire.classList.toggle("blocked", blocked);
     }
     const dash = $("#dashBtn");
     if (dash) {
@@ -213,16 +301,29 @@
   }
 
   function overlay(v) {
-    document.querySelectorAll(".overlay-msg").forEach((n) => n.remove());
     let html = "";
     if (v.phase === "countdown") html = `<div class="box"><h2>Get ready</h2><p>Round ${v.round} · ${esc(v.mapName)}</p></div>`;
+    else if (Date.now() < goUntil) html = `<div class="box"><h2>GO!</h2><p>Find your color on the TV</p></div>`;
     else if (v.phase === "roundEnd") html = `<div class="box"><h2>${v.roundDraw ? "Draw" : v.roundWinner ? esc(v.roundWinner) + " wins" : "Round over"}</h2><p>Score ${v.you.score}</p></div>`;
-    else if (!v.you.alive) html = `<div class="box"><h2>Destroyed</h2><p>${v.you.respawn ? "Respawning in " + v.you.respawn + "..." : "Watch the TV. Next round soon."}</p></div>`;
-    if (html) {
-      const el = document.createElement("div");
+    else if (!v.you.alive) {
+      const killer = v.you.killedBy ? "Destroyed by " + esc(v.you.killedBy) : "Destroyed";
+      const left = (v.aliveCount || 0) + " tank" + (v.aliveCount === 1 ? "" : "s") + " still rolling";
+      const wait = v.you.respawn ? "Respawning in " + v.you.respawn + "..." : "Watch the TV";
+      html = `<div class="box"><h2>${killer}</h2><p>${wait}</p><p>${left}</p></div>`;
+    }
+    let el = document.querySelector(".overlay-msg");
+    if (!html) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("div");
       el.className = "overlay-msg";
-      el.innerHTML = html;
       document.body.appendChild(el);
+    }
+    if (el.dataset.sig !== html) {
+      el.dataset.sig = html;
+      el.innerHTML = html;
     }
   }
 
@@ -245,8 +346,10 @@
     const reset = () => {
       zone.classList.remove("active");
       pid = null;
-      if (kind === "drive") { input.mx = 0; input.my = 0; }
-      else { input.aimActive = false; }
+      if (kind === "drive") {
+        input.mx = 0; input.my = 0;
+        if (scheme === "simple") input.aimActive = false;
+      } else { input.aimActive = false; }
       sendInput();
     };
 
@@ -266,6 +369,14 @@
         const m = Math.hypot(nx, ny);
         if (m < 0.12) { input.mx = 0; input.my = 0; }
         else { input.mx = nx; input.my = ny; }
+        if (scheme === "simple") {
+          if (m > 0.18) {
+            input.aim = Math.atan2(ny, nx);
+            input.aimActive = true;
+          } else {
+            input.aimActive = false;
+          }
+        }
       } else {
         if (Math.hypot(nx, ny) > 0.18) {
           input.aim = Math.atan2(ny, nx);
@@ -333,6 +444,20 @@
   bindFire();
   bindDash();
 
+  document.addEventListener("click", (e) => {
+    const sw = e.target.closest("[data-color]");
+    if (sw && !sw.disabled) { send({ t: "color", colorIdx: Number(sw.dataset.color) }); return; }
+    const tm = e.target.closest("[data-team]");
+    if (tm) { send({ t: "team", team: Number(tm.dataset.team) }); return; }
+    if (e.target.id === "readyBtn" && view && view.you) send({ t: "ready", ready: !view.you.ready });
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.id === "schemeBtn") {
+      scheme = scheme === "simple" ? "dual" : "simple";
+      paintScheme();
+    }
+  });
+
   $("#app").addEventListener("submit", (e) => {
     e.preventDefault();
     if (e.target.id !== "jf") return;
@@ -346,6 +471,7 @@
     if (e.target.id === "cd") e.target.value = TankEngine.cleanCode(e.target.value);
   });
 
+  paintScheme();
   const urlCode = TankEngine.cleanCode(new URLSearchParams(location.search).get("c") || "");
   if (saved && saved.pid && saved.code && (!urlCode || urlCode === saved.code)) connect(saved.code, saved.name);
   else render();

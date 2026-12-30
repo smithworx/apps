@@ -115,6 +115,74 @@ input.code {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18), 0 0 14px var(--c);
 }
 
+.swatch:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.team-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.team-btn {
+  appearance: none;
+  border: 2px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  border-radius: 14px;
+  padding: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.team-btn.on.red { border-color: #ff4d5a; background: rgba(255, 77, 90, 0.18); }
+.team-btn.on.blue { border-color: #60a5fa; background: rgba(96, 165, 250, 0.18); }
+
+.practice-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  flex-shrink: 0;
+}
+
+.practice-bar[hidden] { display: none; }
+
+.practice-bar .color-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.practice-bar .swatch {
+  min-height: 22px;
+}
+
+.practice-bar .btn {
+  padding: 8px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.practice-bar .team-btn {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.scheme-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .msg {
   min-height: 22px;
   text-align: center;
@@ -189,6 +257,19 @@ body.playing #app {
   display: inline-block;
 }
 
+.team-tag {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.team-tag[hidden] { display: none; }
+.team-tag.red { color: #fecaca; background: rgba(239, 68, 68, 0.25); }
+.team-tag.blue { color: #bfdbfe; background: rgba(59, 130, 246, 0.25); }
+
 .ctrl-mid {
   display: flex;
   align-items: center;
@@ -231,6 +312,23 @@ body.playing #app {
   background: rgba(148, 163, 184, 0.25);
 }
 
+.live-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.live-pips span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.28);
+}
+
+.live-pips span.out {
+  background: #fb7185;
+  box-shadow: 0 0 6px rgba(251, 113, 133, 0.55);
+}
+
 .ctrl-status {
   font-size: 12px;
   font-weight: 800;
@@ -243,12 +341,21 @@ body.playing #app {
 }
 
 .pads {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px max(10px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+body.simple .pads {
+  grid-template-columns: 1fr;
+}
+
+body.simple .aim-zone {
+  display: none;
 }
 
 .stick-zone {
@@ -313,8 +420,8 @@ body.playing #app {
 
 .action-col {
   position: absolute;
-  right: 10px;
-  bottom: 12px;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -346,6 +453,10 @@ body.playing #app {
 .act-btn.fire.held {
   transform: scale(0.94);
   box-shadow: 0 2px 0 #9f1239;
+}
+
+.act-btn.fire.blocked {
+  opacity: 0.5;
 }
 
 .act-btn.dash {
@@ -391,17 +502,18 @@ body.playing #app {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(2, 6, 23, 0.55);
+  background: rgba(2, 6, 23, 0.18);
   pointer-events: none;
 }
 
 .overlay-msg .box {
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   border-radius: 18px;
   padding: 18px 22px;
   text-align: center;
   max-width: 320px;
+  backdrop-filter: blur(2px);
 }
 
 .overlay-msg h2 {
@@ -414,9 +526,39 @@ body.playing #app {
   color: var(--muted);
 }
 
+body.flash-hit {
+  animation: flashHit 180ms ease;
+}
+
+body.flash-kill {
+  animation: flashKill 280ms ease;
+}
+
+body.flash-go {
+  animation: flashGo 280ms ease;
+}
+
+@keyframes flashHit {
+  0% { filter: brightness(1.7) saturate(1.4); }
+  100% { filter: none; }
+}
+
+@keyframes flashKill {
+  0% { filter: brightness(0.55) saturate(0.4); }
+  100% { filter: none; }
+}
+
+@keyframes flashGo {
+  0% { filter: brightness(1.45); }
+  100% { filter: none; }
+}
+
 @media (orientation: portrait) {
   .pads {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
+  }
+  body.simple .pads {
+    grid-template-rows: 1fr;
   }
 }

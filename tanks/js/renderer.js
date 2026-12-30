@@ -416,7 +416,7 @@
     // 7. Tanks
     for (const t of match.tanks) {
       if (!t.alive) continue;
-      drawTank(ctx, t, fx.time);
+      drawTank(ctx, t, fx.time, match.teams);
     }
 
     // 8. Bullets
@@ -504,7 +504,7 @@
     // 12. Floating combat popups
     for (const pop of fx.popups) {
       ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / pop.maxLife * 1.4));
+      ctx.globalAlpha = Math.max(0, Math.min(0.72, pop.life / pop.maxLife * 0.95));
       ctx.font = "900 17px system-ui, -apple-system, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -519,7 +519,9 @@
     ctx.restore();
   }
 
-  function drawTank(ctx, t, time) {
+  const TEAM_COLOR = ["#ef4444", "#3b82f6"];
+
+  function drawTank(ctx, t, time, teams) {
     ctx.save();
     ctx.translate(t.x, t.y);
 
@@ -528,6 +530,18 @@
     ctx.beginPath();
     ctx.ellipse(3, 6, 23, 19, t.hullAngle, 0, Math.PI * 2);
     ctx.fill();
+
+    // Team plate stays red/blue so sides read even though hulls keep player colors
+    if (teams) {
+      const tc = TEAM_COLOR[t.team ? 1 : 0];
+      ctx.fillStyle = tc + "33";
+      ctx.strokeStyle = tc;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 3, 32, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Overdrive speed aura
     if (t.speedTimer > 0) {
@@ -540,15 +554,27 @@
       ctx.globalAlpha = 1;
     }
 
-    // Spawn invulnerability blink ring
+    // Always-on color ring so tanks stay findable on a big TV
+    ctx.strokeStyle = t.color;
+    ctx.lineWidth = 2.4;
+    ctx.globalAlpha = 0.55 + Math.sin(time * 5 + t.x * 0.02) * 0.12;
+    ctx.beginPath();
+    ctx.arc(0, 0, 27.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Spawn invulnerability pulse
     if (t.spawnShield > 0) {
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
+      const pulse = 0.55 + Math.sin(time * 10) * 0.35;
+      ctx.strokeStyle = t.light || t.color;
+      ctx.lineWidth = 3.2;
+      ctx.globalAlpha = pulse;
+      ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.arc(0, 0, 28, time * 4, time * 4 + Math.PI * 2);
+      ctx.arc(0, 0, 33, time * 5, time * 5 + Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
     }
 
     // Hull & treads
@@ -646,16 +672,25 @@
       ctx.stroke();
     }
 
-    // Floating Nameplate + HP pips above tank
-    ctx.font = "800 13px system-ui, -apple-system, sans-serif";
+    // Color chevron + nameplate so each phone can find its tank
+    ctx.fillStyle = t.color;
+    ctx.beginPath();
+    ctx.moveTo(0, -42);
+    ctx.lineTo(-7, -51);
+    ctx.lineTo(7, -51);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = "800 14px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
-    const nameY = -30;
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = "rgba(2, 6, 23, 0.85)";
-    ctx.strokeText(t.name, 0, nameY);
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillText(t.name, 0, nameY);
+    const nameY = -52;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(2, 6, 23, 0.9)";
+    const label = teams ? ((t.team ? "BLUE " : "RED ") + t.name) : t.name;
+    ctx.strokeText(label, 0, nameY);
+    ctx.fillStyle = teams ? TEAM_COLOR[t.team ? 1 : 0] : (t.light || "#f8fafc");
+    ctx.fillText(label, 0, nameY);
 
     // HP bar pips
     if (t.maxHp > 1) {
@@ -663,7 +698,7 @@
       const gap = 3;
       const totalW = t.maxHp * pipW + (t.maxHp - 1) * gap;
       const startX = -totalW / 2;
-      const barY = -28;
+      const barY = -48;
       for (let i = 0; i < t.maxHp; i++) {
         ctx.fillStyle = i < t.hp ? t.color : "rgba(15, 23, 42, 0.75)";
         ctx.strokeStyle = "rgba(2, 6, 23, 0.85)";

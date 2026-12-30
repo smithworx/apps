@@ -25,10 +25,19 @@
   const MAX_AMMO = 4;
   const RELOAD_TIME = 0.68;
   const FIRE_CD = 0.22;
+  const DEFAULT_LIVE_SHELLS = 3;
 
   const BULLET_R = 5.5;
-  const BULLET_SPEED = 520;
-  const BULLET_LIFE = 4.2;
+  const BULLET_SPEED = 340;
+  const BULLET_LIFE = 6.2;
+  const SHELL_SPEEDS = {
+    fast: 520,
+    normal: 340,
+    slow: 220,
+    crawl: 75,
+  };
+  const SPAWN_SHIELD = 2.6;
+  const COUNTDOWN = 3.2;
 
   const POWERUP_R = 17;
   const POWERUP_INTERVAL = 8.0;
@@ -86,6 +95,10 @@
     return v < lo ? lo : v > hi ? hi : v;
   }
 
+  function paceScale(match) {
+    return (match.bulletSpeed || BULLET_SPEED) / BULLET_SPEED;
+  }
+
   function shuffle(arr, rng) {
     const r = rng || Math.random;
     const out = arr.slice();
@@ -106,6 +119,9 @@
     const bounces = clamp(opts.bounces != null ? Number(opts.bounces) : 1, 0, 3);
     const powerupsEnabled = opts.powerups !== false;
     const mapId = opts.mapId || "random";
+    const teams = !!opts.teams;
+    const bulletSpeed = SHELL_SPEEDS[opts.bulletSpeed] || SHELL_SPEEDS.normal;
+    const liveShells = opts.liveShells == null ? DEFAULT_LIVE_SHELLS : clamp(Number(opts.liveShells) || 0, 0, 8);
 
     return {
       mode,
@@ -114,6 +130,10 @@
       maxHp,
       bounces,
       powerupsEnabled,
+      teams,
+      bulletSpeed,
+      liveShells,
+      practice: false,
       mapId,
       round: 0,
       phase: "lobby", // lobby | countdown | playing | roundEnd | matchEnd
@@ -139,10 +159,14 @@
   function addPlayer(match, info) {
     if (match.players.length >= MAX_PLAYERS) return null;
     const used = new Set(match.players.map((p) => p.colorIdx));
-    let colorIdx = 0;
-    while (used.has(colorIdx) && colorIdx < PALETTE.length) colorIdx++;
-    colorIdx = colorIdx % PALETTE.length;
+    let colorIdx = Number.isInteger(info.colorIdx) ? info.colorIdx : 0;
+    if (!Number.isInteger(info.colorIdx) || used.has(colorIdx) || colorIdx < 0 || colorIdx >= PALETTE.length) {
+      colorIdx = 0;
+      while (used.has(colorIdx) && colorIdx < PALETTE.length) colorIdx++;
+      colorIdx = colorIdx % PALETTE.length;
+    }
     const pal = PALETTE[colorIdx];
+    const team = match.teams ? (Number.isInteger(info.team) ? info.team & 1 : match.players.length % 2) : 0;
     const p = {
       id: info.id,
       name: String(info.name || "Tank").trim().slice(0, 14) || "Tank",
@@ -150,12 +174,15 @@
       color: pal.hex,
       dark: pal.dark,
       light: pal.light,
+      colorName: pal.name,
       bot: !!info.bot,
       local: !!info.local,
-      score: 0,
-      kills: 0,
-      deaths: 0,
-      roundWins: 0,
+      ready: !!(info.bot || info.local || info.ready),
+      team,
+      score: Number(info.score) || 0,
+      kills: Number(info.kills) || 0,
+      deaths: Number(info.deaths) || 0,
+      roundWins: Number(info.roundWins) || 0,
       streak: 0,
       bestStreak: 0,
     };
@@ -166,6 +193,62 @@
   function removePlayer(match, playerId) {
     match.players = match.players.filter((p) => p.id !== playerId);
     match.tanks = match.tanks.filter((t) => t.id !== playerId);
+  }
+
+  function sameTeam(match, aId, bId) {
+    if (!match.teams || !aId || !bId || aId === bId) return false;
+    const a = match.players.find((p) => p.id === aId);
+    const b = match.players.find((p) => p.id === bId);
+    return !!(a && b && a.team === b.team);
+  }
+
+  function setColor(match, playerId, colorIdx) {
+    const p = match.players.find((x) => x.id === playerId);
+    if (!p || !Number.isInteger(colorIdx) || colorIdx < 0 || colorIdx >= PALETTE.length) return false;
+    if (match.players.some((x) => x.id !== playerId && x.colorIdx === colorIdx)) return false;
+    const pal = PALETTE[colorIdx];
+    p.colorIdx = colorIdx;
+    p.color = pal.hex;
+    p.dark = pal.dark;
+    p.light = pal.light;
+    p.colorName = pal.name;
+    const t = match.tanks.find((x) => x.id === playerId);
+    if (t) {
+      t.color = pal.hex;
+      t.dark = pal.dark;
+      t.light = pal.light;
+    }
+    return true;
+  }
+
+  function setTeam(match, playerId, team) {
+    const p = match.players.find((x) => x.id === playerId);
+    if (!p || !match.teams) return false;
+    p.team = team & 1;
+    const t = match.tanks.find((x) => x.id === playerId);
+    if (t) t.team = p.team;
+    return true;
+  }
+
+  function setReady(match, playerId, ready) {
+    const p = match.players.find((x) => x.id === playerId);
+    if (!p) return;
+    p.ready = !!ready;
+  }
+
+  function startPractice(match, rng) {
+    match.practice = true;
+    match.round = 0;
+    match.arena = TankMaps.buildArena(match.mapId && match.mapId !== "random" ? match.mapId : "courtyard");
+    match.bullets = [];
+    match.powerups = [];
+    match.powerupTimer = 2.5;
+    match.roundTime = 0;
+    match.killFeed = [];
+    match.phase = "playing";
+    match.phaseTimer = 0;
+    const spawns = shuffle(match.arena.spawns, rng);
+    match.tanks = match.players.map((p, i) => makeTank(p, spawns[i % spawns.length], match.maxHp));
   }
 
   function pickMapForRound(match, rng) {
@@ -185,6 +268,7 @@
       light: player.light,
       bot: player.bot,
       local: player.local,
+      team: player.team || 0,
       x: spawn.x,
       y: spawn.y,
       vx: 0,
@@ -195,7 +279,8 @@
       maxHp,
       alive: true,
       respawnTimer: 0,
-      spawnShield: 1.4,
+      spawnShield: SPAWN_SHIELD,
+      killedBy: null,
       shield: 0,
       ammo: MAX_AMMO,
       reloadTimer: 0,
@@ -254,8 +339,10 @@
     match.ringRadius = RING_START_R;
     match.roundWinnerId = null;
     match.roundDraw = false;
+    match.killFeed = [];
+    match.practice = false;
     match.phase = "countdown";
-    match.phaseTimer = 2.4;
+    match.phaseTimer = COUNTDOWN;
 
     const spawns = shuffle(match.arena.spawns, rng);
     match.tanks = match.players.map((p, i) => makeTank(p, spawns[i % spawns.length], match.maxHp));
@@ -335,10 +422,29 @@
     return true;
   }
 
+  function liveShellCount(match, tankId) {
+    let n = 0;
+    for (const b of match.bullets) {
+      if (b.ownerId === tankId) n++;
+    }
+    return n;
+  }
+
+  function canFireLive(match, tank) {
+    const cap = match.liveShells || 0;
+    if (cap <= 0) return true;
+    const live = liveShellCount(match, tank.id);
+    const hasSpecial = tank.weapon && tank.weaponAmmo > 0;
+    const needed = hasSpecial && tank.weapon === "triple" ? 3 : 1;
+    if (live + needed <= cap) return true;
+    return needed > cap && live === 0;
+  }
+
   function fireTank(match, tank, events) {
     if (!tank.alive || tank.fireCd > 0) return false;
     const hasSpecial = tank.weapon && tank.weaponAmmo > 0;
     if (!hasSpecial && tank.ammo <= 0) return false;
+    if (!canFireLive(match, tank)) return false;
 
     const muzzleX = tank.x + Math.cos(tank.turretAngle) * (BARREL_LEN + 2);
     const muzzleY = tank.y + Math.sin(tank.turretAngle) * (BARREL_LEN + 2);
@@ -378,15 +484,16 @@
       });
     };
 
+    const scale = paceScale(match);
     if (weapon === "triple") {
       const spread = 0.21;
       for (const off of [-spread, 0, spread]) {
         spawnBullet(tank.turretAngle + off, {
-          speed: BULLET_SPEED * 1.05,
+          speed: BULLET_SPEED * 1.05 * scale,
           r: 4.8,
           dmg: 1,
           bounces: match.bounces,
-          life: BULLET_LIFE * 0.78,
+          life: (BULLET_LIFE * 0.78) / scale,
           kind: "triple",
         });
       }
@@ -394,11 +501,11 @@
       tank.fireCd = FIRE_CD * 1.2;
     } else if (weapon === "rail") {
       spawnBullet(tank.turretAngle, {
-        speed: 880,
+        speed: 540 * scale,
         r: 5.5,
         dmg: 2,
         bounces: Math.max(1, match.bounces),
-        life: 1.9,
+        life: 2.6 / scale,
         kind: "rail",
         pierce: true,
       });
@@ -406,11 +513,11 @@
       tank.fireCd = FIRE_CD * 1.35;
     } else if (weapon === "mega") {
       spawnBullet(tank.turretAngle, {
-        speed: 400,
+        speed: 270 * scale,
         r: 9.5,
         dmg: 2,
         bounces: Math.max(3, match.bounces + 2),
-        life: 5.4,
+        life: 6.4 / scale,
         kind: "mega",
         splash: 78,
       });
@@ -418,11 +525,11 @@
       tank.fireCd = FIRE_CD * 1.6;
     } else {
       spawnBullet(tank.turretAngle, {
-        speed: BULLET_SPEED,
+        speed: BULLET_SPEED * scale,
         r: BULLET_R,
         dmg: 1,
         bounces: match.bounces,
-        life: BULLET_LIFE,
+        life: BULLET_LIFE / scale,
         kind: "standard",
       });
       tank.ammo--;
@@ -453,6 +560,7 @@
 
   function damageTank(match, victim, dmg, attackerId, weapon, events) {
     if (!victim.alive || victim.spawnShield > 0) return false;
+    if (sameTeam(match, attackerId, victim.id)) return false;
 
     if (victim.shield > 0) {
       victim.shield = 0;
@@ -489,12 +597,13 @@
     victim.weapon = null;
     victim.weaponAmmo = 0;
     victim.speedTimer = 0;
-    if (match.mode === "deathmatch") {
+    victim.killedBy = attackerId || null;
+    if (match.practice || match.mode === "deathmatch") {
       victim.respawnTimer = 2.4;
     }
 
     const vp = match.players.find((p) => p.id === victim.id);
-    if (vp) {
+    if (vp && !match.practice) {
       vp.deaths += 1;
       vp.streak = 0;
     }
@@ -503,7 +612,7 @@
     let streak = 0;
     if (attackerId && attackerId !== victim.id) {
       kp = match.players.find((p) => p.id === attackerId);
-      if (kp) {
+      if (kp && !match.practice) {
         kp.kills += 1;
         kp.score += 1;
         kp.streak += 1;
@@ -648,13 +757,13 @@
     }
 
     // 2. Sudden Death ring (LTS only)
-    if (match.mode === "lts" && match.roundTime > SUDDEN_DEATH_START) {
+    if (!match.practice && match.mode === "lts" && match.roundTime > SUDDEN_DEATH_START) {
       const shrinkRate = 28; // px/s
       match.ringRadius = Math.max(RING_MIN_R, match.ringRadius - shrinkRate * dt);
     }
 
     // 3. Deathmatch timer
-    if (match.mode === "deathmatch") {
+    if (!match.practice && match.mode === "deathmatch") {
       match.dmRemaining = Math.max(0, match.dmRemaining - dt);
     }
 
@@ -668,7 +777,7 @@
       t.speedTimer = Math.max(0, t.speedTimer - dt);
 
       if (!t.alive) {
-        if (match.mode === "deathmatch") {
+        if (match.practice || match.mode === "deathmatch") {
           t.respawnTimer -= dt;
           if (t.respawnTimer <= 0) {
             const sp = safestSpawn(match);
@@ -681,8 +790,9 @@
             t.hp = t.maxHp;
             t.alive = true;
             t.ammo = MAX_AMMO;
-            t.spawnShield = 1.8;
+            t.spawnShield = SPAWN_SHIELD;
             t.shield = 0;
+            t.killedBy = null;
             events.push({ type: "respawn", tankId: t.id, x: t.x, y: t.y, color: t.color });
           }
         }
@@ -717,13 +827,13 @@
         const dashAngle = mag > 0.15 ? Math.atan2(my, mx) : t.hullAngle;
         t.dashTimer = DASH_DUR;
         t.dashCd = t.speedTimer > 0 ? DASH_CD * 0.65 : DASH_CD;
-        t.dashVx = Math.cos(dashAngle) * DASH_SPEED;
-        t.dashVy = Math.sin(dashAngle) * DASH_SPEED;
+        t.dashVx = Math.cos(dashAngle) * DASH_SPEED * paceScale(match);
+        t.dashVy = Math.sin(dashAngle) * DASH_SPEED * paceScale(match);
         t.hullAngle = dashAngle;
         events.push({ type: "dash", tankId: t.id, x: t.x, y: t.y, angle: dashAngle, color: t.color });
       }
 
-      const spd = TANK_SPEED * (t.speedTimer > 0 ? 1.36 : 1);
+      const spd = TANK_SPEED * paceScale(match) * (t.speedTimer > 0 ? 1.36 : 1);
       if (t.dashTimer > 0) {
         t.dashTimer -= dt;
         t.vx = t.dashVx;
@@ -789,7 +899,7 @@
       }
 
       // Sudden death ring damage
-      if (match.mode === "lts" && match.roundTime > SUDDEN_DEATH_START) {
+      if (!match.practice && match.mode === "lts" && match.roundTime > SUDDEN_DEATH_START) {
         const distFromCenter = Math.hypot(t.x - W / 2, t.y - H / 2);
         if (distFromCenter > match.ringRadius - TANK_R * 0.3) {
           t.ringTick += dt;
@@ -921,6 +1031,7 @@
         for (const t of match.tanks) {
           if (!t.alive) continue;
           if (t.id === b.ownerId) continue;
+          if (sameTeam(match, b.ownerId, t.id)) continue;
           if (b.hitIds.includes(t.id)) continue;
           if (Math.hypot(t.x - b.x, t.y - b.y) < TANK_R + b.r) {
             b.hitIds.push(t.id);
@@ -932,8 +1043,8 @@
               damageTank(match, t, b.dmg, b.ownerId, b.kind, events);
               // Knockback
               const spd = Math.hypot(b.vx, b.vy) || 1;
-              t.vx += (b.vx / spd) * 120;
-              t.vy += (b.vy / spd) * 120;
+              t.vx += (b.vx / spd) * 120 * paceScale(match);
+              t.vy += (b.vy / spd) * 120 * paceScale(match);
               if (!b.pierce) {
                 dead = true;
                 break;
@@ -949,9 +1060,14 @@
     }
 
     // 8. Check round / match end conditions
-    if (match.mode === "lts") {
+    if (match.practice) {
+      // Lobby practice never ends a round.
+    } else if (match.mode === "lts") {
       const alive = match.tanks.filter((t) => t.alive);
-      if (match.tanks.length >= 2 && alive.length <= 1) {
+      const sides = match.teams
+        ? new Set(alive.map((t) => t.team)).size
+        : alive.length;
+      if (match.tanks.length >= 2 && sides <= 1) {
         if (match.phaseTimer <= 0) {
           // Brief 0.9s linger so final explosion finishes & mutual kills register
           match.phaseTimer = 0.9;
@@ -965,9 +1081,25 @@
     } else if (match.mode === "deathmatch" && match.dmRemaining <= 0) {
       match.phase = "roundEnd";
       match.phaseTimer = 2.6;
-      const top = ranking(match)[0];
-      match.roundWinnerId = top ? top.id : null;
-      events.push({ type: "roundEnd", winnerId: match.roundWinnerId, draw: false });
+      if (match.teams) {
+        const score = (team) => match.players.filter((p) => p.team === team).reduce((s, p) => s + p.score, 0);
+        const red = score(0);
+        const blue = score(1);
+        if (red === blue) {
+          match.roundWinnerId = null;
+          match.roundDraw = true;
+        } else {
+          const team = red > blue ? 0 : 1;
+          const winner = ranking(match).find((p) => p.team === team);
+          match.roundWinnerId = winner ? winner.id : null;
+          match.roundDraw = false;
+        }
+      } else {
+        const top = ranking(match)[0];
+        match.roundWinnerId = top ? top.id : null;
+        match.roundDraw = false;
+      }
+      events.push({ type: "roundEnd", winnerId: match.roundWinnerId, draw: match.roundDraw });
     }
 
     return events;
@@ -984,6 +1116,7 @@
     }
     for (const t of match.tanks) {
       if (!t.alive || t.id === b.ownerId) continue;
+      if (sameTeam(match, b.ownerId, t.id)) continue;
       if (Math.hypot(t.x - b.x, t.y - b.y) <= b.splash + TANK_R) {
         damageTank(match, t, b.dmg, b.ownerId, "mega", events);
       }
@@ -993,7 +1126,17 @@
   function finishRound(match, alive, events) {
     match.phase = "roundEnd";
     match.phaseTimer = 3.4;
-    if (alive.length === 1) {
+    if (match.teams && alive.length) {
+      const team = alive[0].team;
+      match.players.forEach((p) => {
+        if (p.team === team) {
+          p.score += 3;
+          p.roundWins += 1;
+        }
+      });
+      match.roundWinnerId = alive[0].id;
+      match.roundDraw = false;
+    } else if (alive.length === 1) {
       const winner = match.players.find((p) => p.id === alive[0].id);
       if (winner) {
         winner.score += 3;
@@ -1048,16 +1191,33 @@
         maxHp: t ? t.maxHp : match.maxHp,
         ammo: t ? t.ammo : MAX_AMMO,
         maxAmmo: MAX_AMMO,
+        liveShells: t ? liveShellCount(match, t.id) : 0,
+        maxLiveShells: match.liveShells || 0,
         shield: t ? t.shield > 0 : false,
         weapon: t ? t.weapon : null,
         weaponAmmo: t ? t.weaponAmmo : 0,
         speed: t ? t.speedTimer > 0 : false,
         dashReady: t ? t.dashCd <= 0 : true,
         dashPct: t ? clamp(1 - t.dashCd / DASH_CD, 0, 1) : 1,
-        respawn: t && !t.alive && match.mode === "deathmatch" ? Math.ceil(t.respawnTimer) : 0,
+        respawn: t && !t.alive && (match.mode === "deathmatch" || match.practice) ? Math.ceil(t.respawnTimer) : 0,
+        colorName: p.colorName,
+        colorIdx: p.colorIdx,
+        team: p.team,
+        ready: !!p.ready,
+        killedBy: t && t.killedBy
+          ? ((match.players.find((x) => x.id === t.killedBy) || {}).name || null)
+          : null,
       },
+      teams: !!match.teams,
+      practice: !!match.practice,
+      phaseTimer: match.phaseTimer,
+      aliveCount: match.tanks.filter((x) => x.alive).length,
+      takenColors: match.players.map((x) => x.colorIdx),
+      readyCount: match.players.filter((x) => x.ready).length,
       roundWinner: match.roundWinnerId
-        ? (match.players.find((x) => x.id === match.roundWinnerId) || {}).name || null
+        ? (match.teams
+          ? ((match.players.find((x) => x.id === match.roundWinnerId) || {}).team === 0 ? "Red Team" : "Blue Team")
+          : (match.players.find((x) => x.id === match.roundWinnerId) || {}).name) || null
         : null,
       roundDraw: match.roundDraw,
       board:
@@ -1075,6 +1235,7 @@
     TANK_R,
     BARREL_LEN,
     MAX_AMMO,
+    DEFAULT_LIVE_SHELLS,
     DASH_CD,
     POWERUP_R,
     SUDDEN_DEATH_START,
@@ -1084,11 +1245,19 @@
     genCode,
     cleanCode,
     wrapAngle,
+    BULLET_SPEED,
+    SHELL_SPEEDS,
+    SPAWN_SHIELD,
+    COUNTDOWN,
     createMatch,
     addPlayer,
     removePlayer,
+    setColor,
+    setTeam,
+    setReady,
     startMatch,
     startRound,
+    startPractice,
     spawnPlayer,
     setInput,
     step,
