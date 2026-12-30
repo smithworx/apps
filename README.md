@@ -13,6 +13,7 @@ This repository contains lightweight apps, each in its own folder.
 - `feud`: family survey game (TV board, host panel, printable answers)
 - `flip7`: Flip 7 press-your-luck card game (Classic 94-card & With a Vengeance 108-card editions, pass-and-play, and card-counting bots)
 - `fuse`: Short Fuse, a hot-potato party game for any size group (one device is the bomb; twist cards, dares, no server)
+- `shellbros`: Shell Bros, a 2-player retro arcade brawler — bump floors, kick turtle shells, collect coins, knock out your rival
 - `hunch`: Wits & Wagers-style family game (TV board, phones as controllers, printable mat and sheets)
 - `metronome`: practice metronome with accents, subdivisions, tap tempo, speed trainer, silent bars, and session timer
 - `sharkboard`: Scoreboard, a scoreboard-first ref console + player display (formerly nerf-battle)

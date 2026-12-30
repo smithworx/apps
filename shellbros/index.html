@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Shell Bros — a 2-player retro arcade brawler inspired by classic sewer platformers. Bump floors, kick turtle shells, grab coins, and knock your rival out."
+    />
+    <meta name="theme-color" content="#070b14" />
+    <title>Shell Bros</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cellipse cx='32' cy='38' rx='22' ry='14' fill='%2322c55e' stroke='%2314532d' stroke-width='4'/%3E%3Cellipse cx='32' cy='46' rx='20' ry='6' fill='%23fef08a'/%3E%3Ccircle cx='24' cy='33' r='4' fill='%2386efac'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/shellbros.css?v=crouch" />
+  </head>
+  <body>
+    <div class="cabinet-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <a class="back-link" href="../" title="Back to Apps">&larr; Apps</a>
+          <span class="brand-badge">SHELL <b>BROS</b></span>
+          <span id="mode-pill" class="mode-pill">Classic Clash</span>
+          <span id="series-pill" class="mode-pill series-pill">0–0</span>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-pause" class="tool-btn" type="button" title="Pause (P)" hidden>Pause</button>
+          <button id="btn-touch" class="tool-btn" type="button" title="Show touch controls">Touch</button>
+          <button id="btn-crt" class="tool-btn active" type="button" title="Toggle CRT scanlines">CRT</button>
+          <button id="btn-mute" class="tool-btn" type="button" title="Mute / Unmute (M)">SFX On</button>
+          <button id="btn-rules" class="tool-btn" type="button" title="How to Play">?</button>
+          <button id="btn-menu" class="tool-btn" type="button" title="Mode &amp; Setup">Menu</button>
+        </div>
+      </header>
+
+      <main class="stage-wrap">
+        <div id="bezel" class="crt-bezel crt-on">
+          <canvas id="game" width="384" height="240" aria-label="Shell Bros arcade arena"></canvas>
+          <div class="scanlines" aria-hidden="true"></div>
+
+          <!-- ==================== TITLE / SETUP OVERLAY ==================== -->
+          <section id="overlay-title" class="overlay" aria-label="Game Setup">
+            <div class="overlay-card title-card">
+              <div class="marquee-kicker">2-PLAYER ARCADE SEWER CLASH</div>
+              <h1 class="pixel-title">
+                <span class="t-red">SHELL</span>
+                <span class="t-gold">BROS</span>
+              </h1>
+              <p class="tagline">
+                Bump floors to flip turtles, kick shells through pipes, snatch coins, and knock your rival out.
+              </p>
+
+              <div class="setup-block">
+                <div class="setup-label">Game Mode</div>
+                <div id="mode-grid" class="mode-grid" role="group" aria-label="Game Mode">
+                  <button type="button" class="choice-card active" data-mode="classic">
+                    <strong>Classic Clash</strong>
+                    <span>10 Coins <em>or</em> 3 KOs</span>
+                  </button>
+                  <button type="button" class="choice-card" data-mode="coinrush">
+                    <strong>Coin Rush</strong>
+                    <span>90s · KOs steal coins</span>
+                  </button>
+                  <button type="button" class="choice-card" data-mode="survival">
+                    <strong>Shell Survival</strong>
+                    <span>5 Lives · Pure KO</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setup-row">
+                <div class="setup-block compact">
+                  <div class="setup-label">Match Type</div>
+                  <div id="players-seg" class="seg-group" role="group" aria-label="Match Type">
+                    <button type="button" class="seg-btn active" data-players="2p">2P Local</button>
+                    <button type="button" class="seg-btn" data-players="cpu">1P vs CPU</button>
+                    <button type="button" class="seg-btn" data-players="cvc">CPU vs CPU</button>
+                  </div>
+                </div>
+
+                <div id="cpu-block" class="setup-block compact" hidden>
+                  <div class="setup-label">CPU Skill</div>
+                  <div id="cpu-seg" class="seg-group" role="group" aria-label="CPU Skill">
+                    <button type="button" class="seg-btn" data-cpu="easy">Easy</button>
+                    <button type="button" class="seg-btn active" data-cpu="normal">Normal</button>
+                    <button type="button" class="seg-btn" data-cpu="fierce">Fierce</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="title-actions">
+                <button id="btn-start" class="arcade-btn primary" type="button">START MATCH</button>
+                <button id="btn-title-rules" class="arcade-btn ghost" type="button">HOW TO PLAY</button>
+              </div>
+              <div class="start-hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to start &middot; Gamepads supported</div>
+            </div>
+          </section>
+
+          <!-- ==================== PAUSE OVERLAY ==================== -->
+          <section id="overlay-pause" class="overlay" hidden aria-label="Paused">
+            <div class="overlay-card compact-card">
+              <h2 class="pixel-heading">PAUSED</h2>
+              <div class="stack-actions">
+                <button id="btn-resume" class="arcade-btn primary" type="button">RESUME</button>
+                <button id="btn-pause-restart" class="arcade-btn ghost" type="button">RESTART MATCH</button>
+                <button id="btn-pause-menu" class="arcade-btn ghost" type="button">CHANGE MODE</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VICTORY OVERLAY ==================== -->
+          <section id="overlay-victory" class="overlay" hidden aria-label="Match Results">
+            <div class="overlay-card victory-card">
+              <div id="victory-reason" class="marquee-kicker">10 COINS COLLECTED!</div>
+              <h2 id="victory-title" class="pixel-title small">P1 WINS!</h2>
+
+              <div id="series-score" class="series-score">SERIES 0–0 · FIRST TO 3</div>
+              <div id="victory-stats" class="stats-grid"></div>
+
+              <div class="title-actions">
+                <button id="btn-rematch" class="arcade-btn primary" type="button">REMATCH</button>
+                <button id="btn-victory-menu" class="arcade-btn ghost" type="button">MODE SELECT</button>
+              </div>
+              <div class="start-hint">Press <kbd>Enter</kbd> or <kbd>R</kbd> for instant rematch</div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- ==================== CONTROL LEGEND BAR ==================== -->
+      <footer class="controls-bar" aria-label="Player Controls">
+        <div id="p1-keys" class="player-keys p1">
+          <span class="p-tag">P1 RED</span>
+          <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
+          <span><kbd>&uarr;</kbd> Jump</span>
+          <span><kbd>&darr;</kbd> Crouch</span>
+          <span><kbd>/</kbd> Grab·Throw</span>
+        </div>
+        <div class="controls-tip">
+          Bump floors under turtles &middot; Land on turtles to flip them &middot; Grab a flipped turtle, then grab again to throw &middot; Jump on sliding shells to stop!
+        </div>
+        <div id="p2-keys" class="player-keys p2">
+          <span class="p-tag">P2 GRN</span>
+          <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+          <span><kbd>W</kbd> Jump</span>
+          <span><kbd>S</kbd> Crouch</span>
+          <span><kbd>F</kbd> Grab·Throw</span>
+        </div>
+      </footer>
+
+      <div id="touch-controls" class="touch-controls" hidden>
+        <div class="touch-side p1" data-player="0">
+          <span class="p-tag">P1</span>
+          <button type="button" data-act="left" aria-label="Player 1 left">◀</button>
+          <button type="button" data-act="right" aria-label="Player 1 right">▶</button>
+          <button type="button" data-act="jump" aria-label="Player 1 jump">JUMP</button>
+          <button type="button" data-act="crouch" aria-label="Player 1 crouch">DUCK</button>
+          <button type="button" data-act="grab" aria-label="Player 1 grab">GRAB</button>
+        </div>
+        <div id="touch-p2" class="touch-side p2" data-player="1">
+          <span class="p-tag">P2</span>
+          <button type="button" data-act="left" aria-label="Player 2 left">◀</button>
+          <button type="button" data-act="right" aria-label="Player 2 right">▶</button>
+          <button type="button" data-act="jump" aria-label="Player 2 jump">JUMP</button>
+          <button type="button" data-act="crouch" aria-label="Player 2 crouch">DUCK</button>
+          <button type="button" data-act="grab" aria-label="Player 2 grab">GRAB</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY DIALOG ==================== -->
+    <dialog id="modal-rules" class="rules-modal">
+      <div class="rules-inner">
+        <div class="rules-head">
+          <h2>HOW TO PLAY</h2>
+          <button id="btn-close-rules" class="tool-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+
+        <p class="rules-lede">
+          Two rival plumbers battle in a wrap-around sewer arena. Win by hitting the coin target <strong>or</strong> knocking out all of your opponent&rsquo;s lives with turtle shells!
+        </p>
+
+        <ul class="rules-list">
+          <li>
+            <strong>Bump From Underneath:</strong> Jump into the underside of a platform to ripple it upward. Walking turtles standing above flip onto their backs! Bumping directly under your rival pops them up and shakes a coin loose.
+          </li>
+          <li>
+            <strong>Grab and Throw Turtle Shells:</strong> Press <strong>Grab</strong> (<kbd>/</kbd> for P1, <kbd>F</kbd> for P2) next to a flipped turtle to pick it up. Press Grab again to throw it. A thrown shell drops a bonus coin. Walking into a flipped turtle no longer kicks it away.
+          </li>
+          <li>
+            <strong>Crouch:</strong> Hold <strong>Down</strong> (<kbd>&darr;</kbd> for P1, <kbd>S</kbd> for P2) while big to duck. The smaller hitbox helps dodge shells and flames.
+          </li>
+          <li>
+            <strong>Pipe Ricochets:</strong> Kicked shells wrap around screen edges and warp into the bottom pipes &mdash; blasting straight out of the opposite top pipe! Watch out: after a split-second grace window, even your own shell can hit you!
+          </li>
+          <li>
+            <strong>Stomp Counter:</strong> Land on top of a walking turtle to flip it onto its back and bounce, then grab it. Land on a sliding shell to stop it cold and flip it back into ammo. Land on your rival&rsquo;s head to bounce off them and knock a coin loose! Walking into a turtle from the side bumps and stuns you, but does not cost a life. Shells and flames shrink a big player, and knock out a small one.
+          </li>
+          <li>
+            <strong>Big and Small:</strong> Both players start big. The first shell or flame hit shrinks you instead of costing a life. A later hit while small knocks you out. Rare mushrooms appear from the pipes; eat one while small to grow big again.
+          </li>
+          <li>
+            <strong>POW Block:</strong> Jump into the blue <strong>POW</strong> block in the lower center to flip every grounded turtle on screen, bounce your rival, and banish sewer flames. Good for 3 hits before recharging.
+          </li>
+          <li>
+            <strong>Series:</strong> Each match is part of a first-to-3 series. The series score stays up between rematches until someone takes it.
+          </li>
+        </ul>
+
+        <div class="rules-foot">
+          <button id="btn-rules-ok" class="arcade-btn primary" type="button">GOT IT</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/app.js?v=crouch"></script>
+  </body>
+</html>

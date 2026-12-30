@@ -306,6 +306,7 @@
 
       /* Per-app color signatures pulled from each app's own theme */
       .card[data-app="flip7"]      { --c: #34d399; --c-rgb: 52, 211, 153;  --c2-rgb: 251, 191, 36; }
+      .card[data-app="shellbros"]  { --c: #4ade80; --c-rgb: 74, 222, 128;  --c2-rgb: 239, 68, 68; }
       .card[data-app="songbook"]   { --c: #f5c46b; --c-rgb: 245, 196, 107; --c2-rgb: 217, 119, 6; }
       .card[data-app="fuse"]       { --c: #ff6b35; --c-rgb: 255, 107, 53;  --c2-rgb: 255, 59, 78; }
       .card[data-app="hunch"]      { --c: #fb7185; --c-rgb: 251, 113, 133; --c2-rgb: 255, 208, 77; }
@@ -382,6 +383,15 @@
       .m-note, .m-wager, .m-chip, .m-knight,
       .m-needle, .m-sb-l, .m-sb-r, .m-ring {
         transition: transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 220ms ease;
+      }
+
+      /* Shell Bros: shell spins and coin hops */
+      .m-shell { transform-origin: 28px 42px; }
+      .card.hot .m-shell, .card:focus-visible .m-shell { animation: shell-spin 700ms linear infinite; }
+      .card.hot .m-coin, .card:focus-visible .m-coin { transform: translateY(-5px); }
+      @keyframes shell-spin {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
       }
 
       /* Flip 7: cards fan open */
@@ -650,7 +660,7 @@
       </div>
 
       <div class="toolbar">
-        <span class="count">11 apps</span>
+        <span class="count">12 apps</span>
         <div class="sort-controls">
           <span class="sort-label" id="sort-label">Sort by</span>
           <div class="sort-group" role="group" aria-labelledby="sort-label">
@@ -673,6 +683,33 @@
         <a
           class="card"
           style="--i: 0"
+          href="./shellbros/"
+          data-app="shellbros"
+          data-created="2026-12-29T23:23"
+          data-updated="2026-12-29T23:23"
+        >
+          <svg class="motif" viewBox="0 0 72 72" aria-hidden="true">
+            <rect x="10" y="50" width="52" height="6" rx="1.5" fill="rgba(254,252,232,0.2)" stroke="#d9d08a" stroke-width="1.2" />
+            <g class="m-shell">
+              <ellipse cx="28" cy="42" rx="14" ry="9" fill="rgba(34,197,94,0.22)" stroke="#4ade80" stroke-width="1.7" />
+              <ellipse cx="28" cy="46" rx="12" ry="4" fill="#fef08a" opacity="0.85" />
+              <circle cx="23" cy="39" r="2.2" fill="#86efac" />
+            </g>
+            <g class="m-coin">
+              <ellipse cx="50" cy="28" rx="6.5" ry="8.5" fill="#facc15" stroke="#b45309" stroke-width="1.4" />
+              <rect x="48.4" y="23" width="2.2" height="10" rx="1" fill="#fef9c3" />
+            </g>
+          </svg>
+          <span class="pill">Arcade</span>
+          <h2>Shell Bros</h2>
+          <p>Two-player sewer clash — bump floors, kick turtle shells, race for coins, and knock your rival out.</p>
+          <div class="dates">
+            <time class="date-primary" datetime="2026-12-29">Created Dec 29, 2026</time>
+          </div>
+        </a>
+        <a
+          class="card"
+          style="--i: 1"
           href="./flip7/"
           data-app="flip7"
           data-created="2026-12-27T17:52"
@@ -986,7 +1023,7 @@
         </a>
         <a
           class="card"
-          style="--i: 9"
+          style="--i: 10"
           href="./tuner/"
           data-app="tuner"
           data-created="2026-12-05T23:28"
