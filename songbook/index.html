@@ -2,51 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta
-      name="description"
-      content="Family songbook with lyrics and chords: Christmas carols, campfire folk songs, classic hymns, sea shanties, and more. Optional finger charts for guitar, ukulele, banjo, or mandolin. Transpose, capo tips, and auto-scroll."
-    />
-    <meta name="theme-color" content="#123524" />
-    <title>Songbook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./css/songbook.css?v=37" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Songbook — Moved</title>
+    <link rel="canonical" href="https://songbook.smithworx.com/" />
+    <meta http-equiv="refresh" content="0; url=https://songbook.smithworx.com/" />
+    <script>
+      (function () {
+        var target = "https://songbook.smithworx.com/" + (location.hash || "");
+        location.replace(target);
+      })();
+    </script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: #0f172a;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        text-align: center;
+      }
+      a {
+        color: #f5c46b;
+      }
+    </style>
   </head>
   <body>
-    <div class="snow" aria-hidden="true"></div>
-    <main id="app" class="app"></main>
-
-    <dialog id="editor" class="editor">
-      <form method="dialog" class="editor-form">
-        <h2 id="editor-title">Your lyrics</h2>
-        <p class="editor-help">
-          Saved only in this browser. Put each chord in square brackets right before the syllable it lands on, like
-          <code>[C]Words go [G7]here</code>. Start a section with <code># Verse</code> or <code># Chorus</code>. Lines
-          starting with <code>|</code> are chord charts, and you can keep or delete them.
-        </p>
-        <textarea id="editor-text" spellcheck="false" autocomplete="off"></textarea>
-        <div class="editor-actions">
-          <button type="button" class="btn ghost danger" data-editor="delete">Delete my lyrics</button>
-          <span class="spacer"></span>
-          <button type="button" class="btn ghost" data-editor="cancel">Cancel</button>
-          <button type="button" class="btn primary" data-editor="save">Save</button>
-        </div>
-      </form>
-    </dialog>
-
-    <input id="restore-file" type="file" accept="application/json,.json" hidden />
-
-    <script src="./js/chords.js?v=32"></script>
-    <script src="./js/sheet.js?v=32"></script>
-    <script src="./data/songs.js?v=64"></script>
-    <script src="./data/campfire.js?v=1"></script>
-    <script src="./data/hymns.js?v=1"></script>
-    <script src="./data/shanties.js?v=1"></script>
-    <script src="./js/app.js?v=37"></script>
+    <p>Songbook has moved to <a href="https://songbook.smithworx.com/">songbook.smithworx.com</a>.</p>
   </body>
 </html>
