@@ -7,7 +7,7 @@ import {
   PHYSICS,
   MODES,
   PLAYER_DEFS,
-} from './constants.js?v=duck';
+} from './constants.js?v=turtlehit1';
 
 export function wrapX(x) {
   let r = x % GAME_W;
@@ -68,7 +68,10 @@ function createPlayer(def, mode) {
     jumpBufferTimer: 0,
     prevJump: false,
     prevGrab: false,
+    grabHeld: false,
+    grabBufferTimer: 0,
     prevCrouch: false,
+    crouchHoldTimer: 0,
     skidding: false,
     walkPhase: 0,
     carryingId: null,
@@ -76,6 +79,7 @@ function createPlayer(def, mode) {
     stompCooldown: 0,
     turtleBumpCooldown: 0,
     turtleBounceLock: 0,
+    stompRebound: false,
     invulnTimer: 0.8,
     dead: false,
     deathTimer: 0,
@@ -91,6 +95,7 @@ function createPlayer(def, mode) {
       stomps: 0,
       shellsKicked: 0,
       maxCombo: 0,
+      flips: 0,
     },
   };
 }
@@ -107,6 +112,7 @@ export function createGameState(options = {}) {
     attract: Boolean(options.attract),
     readyTimer: options.countdown && !options.attract ? PHYSICS.readyDuration : 0,
     readyMark: options.countdown && !options.attract ? 3 : 0,
+    showGoal: Boolean(options.showGoal && options.countdown && !options.attract),
     rngState: seed || 1337,
     nextEntityId: 1,
     elapsed: 0,
@@ -118,6 +124,7 @@ export function createGameState(options = {}) {
 
     players: PLAYER_DEFS.map((def) => createPlayer(def, mode)),
     turtles: [],
+    spikeys: [],
     coins: [],
     mushrooms: [],
     flames: [],
@@ -139,10 +146,13 @@ export function createGameState(options = {}) {
 
     spawner: {
       turtleTimer: 1.0,
+      spikeyTimer: 2.4,
       coinTimer: 2.2,
       flameTimer: mode.flameDelay,
       mushroomTimer: 14,
       lastPipe: 0,
+      pipeCooldown: 0,
+      pendingPipeCoins: 0,
     },
 
     events: [],
@@ -179,6 +189,38 @@ function addParticles(state, x, y, color, count = 6, speed = 80) {
       maxTimer: 0.6,
     });
   }
+}
+
+function kickCoinsOnly(state) {
+  return Boolean(state.mode.kickCoinsOnly);
+}
+
+function markPipeSpawn(state) {
+  if (kickCoinsOnly(state)) {
+    state.spawner.pipeCooldown = PHYSICS.pipeSpawnGap;
+  }
+}
+
+function pipeMouthOccupied(state) {
+  const nearMouth = (entity) => entity.y < 54 && (entity.x < 58 || entity.x + entity.w > GAME_W - 58);
+  if (state.turtles.some((t) => t.state !== 'dead' && nearMouth(t))) return true;
+  if (state.spikeys.some((s) => s.state !== 'dead' && nearMouth(s))) return true;
+  if (state.coins.some((c) => nearMouth(c))) return true;
+  if ((state.mushrooms || []).some((m) => nearMouth(m))) return true;
+  return false;
+}
+
+function pipesReady(state) {
+  if (!kickCoinsOnly(state)) return true;
+  return state.spawner.pipeCooldown <= 0 && !pipeMouthOccupied(state);
+}
+
+function spawnPipeCoin(state) {
+  if (kickCoinsOnly(state) && !pipesReady(state)) {
+    state.spawner.pendingPipeCoins += 1;
+    return null;
+  }
+  return spawnCoin(state);
 }
 
 export function spawnTurtle(state, opts = {}) {
@@ -230,8 +272,46 @@ export function spawnTurtle(state, opts = {}) {
   if (typeof opts.x !== 'number') {
     state.pipeFlashes[fromLeft ? 'topLeft' : 'topRight'] = 0.45;
     emitEvent(state, 'pipeSpawn', { kind });
+    markPipeSpawn(state);
   }
   return turtle;
+}
+
+export function spawnSpikey(state, opts = {}) {
+  const fromLeft = typeof opts.fromLeft === 'boolean'
+    ? opts.fromLeft
+    : (state.spawner.lastPipe = 1 - state.spawner.lastPipe) === 0;
+  const pipe = fromLeft ? PIPES.topLeft : PIPES.topRight;
+  const dir = typeof opts.dir === 'number' ? opts.dir : pipe.dir;
+  const speed = PHYSICS.spikeySpeed;
+
+  const spikey = {
+    id: state.nextEntityId++,
+    kind: 'spikey',
+    state: opts.state || 'walk', // 'walk' | 'flipped' | 'dead'
+    x: typeof opts.x === 'number' ? wrapX(opts.x) : (fromLeft ? pipe.exitX - 6 : pipe.exitX - 8),
+    y: typeof opts.y === 'number' ? opts.y : pipe.exitY,
+    w: PHYSICS.spikeyW,
+    h: PHYSICS.spikeyH,
+    vx: typeof opts.vx === 'number' ? opts.vx : dir * speed,
+    vy: typeof opts.vy === 'number' ? opts.vy : 0,
+    dir,
+    onGround: false,
+    groundPlatformId: null,
+    walkPhase: 0,
+    flippedTimer: opts.state === 'flipped' ? PHYSICS.flippedDuration : 0,
+    flippedBy: null,
+    warpCooldown: 0,
+    deadTimer: 0,
+  };
+
+  state.spikeys.push(spikey);
+  if (typeof opts.x !== 'number') {
+    state.pipeFlashes[fromLeft ? 'topLeft' : 'topRight'] = 0.45;
+    emitEvent(state, 'pipeSpawn', { kind: 'spikey' });
+    markPipeSpawn(state);
+  }
+  return spikey;
 }
 
 export function spawnCoin(state, opts = {}) {
@@ -259,6 +339,7 @@ export function spawnCoin(state, opts = {}) {
   state.coins.push(coin);
   if (typeof opts.x !== 'number') {
     state.pipeFlashes[fromLeft ? 'topLeft' : 'topRight'] = 0.35;
+    markPipeSpawn(state);
   }
   return coin;
 }
@@ -302,28 +383,23 @@ function spillPlayerCoins(state, victim, count) {
 }
 
 export function spawnOpening(state) {
-  spawnTurtle(state, { fromLeft: true, kind: 'green' });
-  spawnTurtle(state, { fromLeft: false, kind: 'green' });
-  if (state.modeKey !== 'survival') {
-    spawnCoin(state, { x: Math.round(GAME_W / 2 - 5), y: 92, vx: 0, vy: -20 });
+  if (state.mode.kickCoinsOnly) {
+    // Kick Coins opens with one pipe spawn. The rest come out one at a time.
+    spawnSpikey(state, { fromLeft: true });
+  } else {
+    spawnTurtle(state, { fromLeft: true, kind: 'green' });
+    spawnTurtle(state, { fromLeft: false, kind: 'green' });
+  }
+  if (state.modeKey !== 'survival' && !state.mode.kickCoinsOnly) {
+    // One floor coin in front of each spawn so the opening pickup is equal and obvious.
+    spawnCoin(state, { x: 108, y: 212, vx: 0, vy: 0 });
+    spawnCoin(state, { x: 266, y: 212, vx: 0, vy: 0 });
   }
 }
 
-function bumpByTurtle(state, player, turtle) {
-  if (player.dead || player.invulnTimer > 0 || player.turtleBumpCooldown > 0 || player.respawnPlatformTimer > 0) {
-    return;
-  }
+function turnWalkerAwayFromPlayer(turtle, player) {
   const away = wrappedDeltaX(wrapX(turtle.x + turtle.w / 2), wrapX(player.x + player.w / 2)) >= 0 ? 1 : -1;
-  player.stunTimer = Math.max(player.stunTimer, PHYSICS.turtleBumpStun);
-  player.turtleBumpCooldown = PHYSICS.turtleBumpCooldown;
-  player.invulnTimer = Math.max(player.invulnTimer, PHYSICS.turtleBumpInvuln);
-  player.vx = away * 96;
-  player.vy = -90;
-  player.onGround = false;
-  player.groundPlatformId = null;
-  addPopup(state, player.x + player.w / 2, player.y - 6, 'BUMP!', '#fde047');
-  addParticles(state, player.x + player.w / 2, player.y + player.h / 2, player.color, 5, 70);
-  emitEvent(state, 'turtleBump', { playerId: player.id });
+  setWalkerDir(turtle, away);
 }
 
 function applyPlayerHitbox(player) {
@@ -404,7 +480,7 @@ export function spawnMushroom(state, opts = {}) {
   const dir = typeof opts.dir === 'number' ? opts.dir : pipe.dir;
   const mushroom = {
     id: state.nextEntityId++,
-    x: typeof opts.x === 'number' ? wrapX(opts.x) : (fromLeft ? pipe.exitX - 4 : pipe.exitX - 8),
+    x: typeof opts.x === 'number' ? wrapX(opts.x) : (fromLeft ? pipe.exitX - 2 : pipe.exitX - 14),
     y: typeof opts.y === 'number' ? opts.y : pipe.exitY,
     w: PHYSICS.mushroomW,
     h: PHYSICS.mushroomH,
@@ -418,6 +494,7 @@ export function spawnMushroom(state, opts = {}) {
   if (typeof opts.x !== 'number') {
     state.pipeFlashes[fromLeft ? 'topLeft' : 'topRight'] = 0.4;
     emitEvent(state, 'mushroomSpawn');
+    markPipeSpawn(state);
   }
   return mushroom;
 }
@@ -491,7 +568,13 @@ export function koPlayer(state, victim, killerId = null, reason = 'shell') {
     killer.score += 1000;
     addPopup(state, victim.x + victim.w / 2, victim.y - 6, 'KO!', killer.color);
   } else {
-    addPopup(state, victim.x + victim.w / 2, victim.y - 6, reason === 'flame' ? 'ZAP!' : 'OOPS!', '#fb923c');
+    addPopup(
+      state,
+      victim.x + victim.w / 2,
+      victim.y - 6,
+      reason === 'flame' ? 'ZAP!' : reason === 'turtle' ? 'HIT!' : 'OOPS!',
+      '#fb923c'
+    );
   }
 
   addParticles(state, victim.x + victim.w / 2, victim.y + victim.h / 2, victim.color, 12, 115);
@@ -544,13 +627,14 @@ export function kickShell(state, turtle, player, dir, thrown = false) {
   player.stats.shellsKicked += 1;
   player.score += 200;
 
-  if (!turtle.coinDroppedOnKick) {
+  if (!kickCoinsOnly(state) && !turtle.coinDroppedOnKick) {
     turtle.coinDroppedOnKick = true;
     const count = turtle.kind === 'gold' ? 2 : 1;
     for (let i = 0; i < count; i++) {
+      // Wrap the drop so a kick at the screen edge still leaves a collectible coin.
       spawnCoin(state, {
-        x: turtle.x + 2,
-        y: turtle.y - 6,
+        x: wrapX(turtle.x + 2 - dir * i * 6),
+        y: Math.max(28, turtle.y - 6),
         vx: -dir * (42 + i * 28),
         vy: -165 - i * 20,
         life: 12,
@@ -573,6 +657,7 @@ function flipTurtle(state, turtle, byPlayerId, pushDx = 0) {
     turtle.groundPlatformId = null;
     turtle.flippedTimer = PHYSICS.flippedDuration;
     turtle.flippedBy = byPlayerId;
+    if (byPlayerId === 0 || byPlayerId === 1) state.players[byPlayerId].stats.flips += 1;
     addParticles(state, turtle.x + turtle.w / 2, turtle.y + turtle.h / 2, '#86efac', 6, 70);
     emitEvent(state, 'flip', { playerId: byPlayerId, kind: turtle.kind });
   } else if (turtle.state === 'flipped') {
@@ -594,8 +679,59 @@ function flipTurtle(state, turtle, byPlayerId, pushDx = 0) {
     turtle.groundPlatformId = null;
     turtle.flippedTimer = PHYSICS.flippedDuration;
     turtle.flippedBy = byPlayerId;
+    if (byPlayerId === 0 || byPlayerId === 1) state.players[byPlayerId].stats.flips += 1;
     emitEvent(state, 'flip', { playerId: byPlayerId, kind: turtle.kind });
   }
+}
+
+function flipSpikey(state, spikey, byPlayerId, pushDx = 0) {
+  if (spikey.state === 'walk') {
+    spikey.state = 'flipped';
+    spikey.vy = -175;
+    spikey.vx = pushDx === 0 ? 0 : Math.sign(pushDx) * 32;
+    spikey.onGround = false;
+    spikey.groundPlatformId = null;
+    spikey.flippedTimer = PHYSICS.flippedDuration;
+    spikey.flippedBy = byPlayerId;
+    if (byPlayerId === 0 || byPlayerId === 1) state.players[byPlayerId].stats.flips += 1;
+    addParticles(state, spikey.x + spikey.w / 2, spikey.y + spikey.h / 2, '#f9a8d4', 6, 70);
+    emitEvent(state, 'flip', { playerId: byPlayerId, kind: 'spikey' });
+  } else if (spikey.state === 'flipped') {
+    spikey.state = 'walk';
+    spikey.vy = -140;
+    spikey.onGround = false;
+    spikey.groundPlatformId = null;
+    spikey.vx = spikey.dir * PHYSICS.spikeySpeed;
+    emitEvent(state, 'unflip', { playerId: byPlayerId });
+  }
+}
+
+function vanishSpikey(state, spikey) {
+  spikey.state = 'dead';
+  spikey.deadTimer = 0;
+  addParticles(state, spikey.x + spikey.w / 2, spikey.y + spikey.h / 2, '#f9a8d4', 8, 85);
+  addPopup(state, spikey.x + spikey.w / 2, spikey.y - 6, 'POP!', '#f9a8d4');
+}
+
+export function kickSpikey(state, spikey, player, dir) {
+  vanishSpikey(state, spikey);
+  spikey.vx = dir * 40;
+  spikey.vy = -80;
+
+  player.score += 250;
+  emitEvent(state, 'kick', { playerId: player.id, kind: 'spikey', thrown: false });
+
+  // The kick pops the creature, and a coin comes out of a pipe.
+  spawnPipeCoin(state);
+}
+
+function stompSpikey(state, spikey, player) {
+  vanishSpikey(state, spikey);
+  player.y = spikey.y - player.h;
+  bouncePlayerOffTurtle(player);
+  player.score += 150;
+  player.stats.stomps += 1;
+  emitEvent(state, 'stompShell', { playerId: player.id });
 }
 
 function applyPlatformBump(state, plat, bumpX, ownerId) {
@@ -622,6 +758,18 @@ function applyPlatformBump(state, plat, bumpX, ownerId) {
     }
   }
 
+  for (const s of state.spikeys) {
+    if (s.state === 'dead') continue;
+    const onThisPlat =
+      s.groundPlatformId === plat.id ||
+      (Math.abs(s.y + s.h - plat.y) <= 7 && s.vy >= -20);
+    if (!onThisPlat) continue;
+    const dx = wrappedDeltaX(bumpX, wrapX(s.x + s.w / 2));
+    if (Math.abs(dx) <= 22) {
+      flipSpikey(state, s, ownerId, dx);
+    }
+  }
+
   // Affect opponent player standing above bumpX
   for (const p of state.players) {
     if (p.id === ownerId || p.dead || p.invulnTimer > 0 || p.respawnPlatformTimer > 0) continue;
@@ -636,7 +784,7 @@ function applyPlatformBump(state, plat, bumpX, ownerId) {
       p.onGround = false;
       p.groundPlatformId = null;
       p.stunTimer = Math.max(p.stunTimer, 0.45);
-      spillPlayerCoins(state, p, 1);
+      if (!kickCoinsOnly(state)) spillPlayerCoins(state, p, 1);
       state.players[ownerId].stats.bumps += 1;
       addPopup(state, p.x + p.w / 2, p.y - 6, 'BONK!', '#38bdf8');
       addParticles(state, p.x + p.w / 2, p.y + p.h, '#fde047', 6, 80);
@@ -678,6 +826,13 @@ export function triggerPow(state, ownerId) {
     }
   }
 
+  for (const s of state.spikeys) {
+    if (s.state === 'dead') continue;
+    if (s.onGround) {
+      flipSpikey(state, s, ownerId, 0);
+    }
+  }
+
   // Pop grounded opponent
   for (const p of state.players) {
     if (p.id === ownerId || p.dead || p.invulnTimer > 0 || p.respawnPlatformTimer > 0) continue;
@@ -686,7 +841,7 @@ export function triggerPow(state, ownerId) {
       p.onGround = false;
       p.groundPlatformId = null;
       p.stunTimer = Math.max(p.stunTimer, 0.55);
-      spillPlayerCoins(state, p, 1);
+      if (!kickCoinsOnly(state)) spillPlayerCoins(state, p, 1);
       addPopup(state, p.x + p.w / 2, p.y - 6, 'SHAKE!', '#60a5fa');
     }
   }
@@ -753,8 +908,16 @@ function updatePlayer(state, p, input, dt, surfaces) {
   const jumpPressed = Boolean(input.jump) && !p.prevJump;
   const jumpReleased = !input.jump && p.prevJump;
   const grabPressed = Boolean(input.grab) && !p.prevGrab;
+  p.grabHeld = Boolean(input.grab);
+  if (grabPressed && p.carryingId === null) {
+    p.grabBufferTimer = PHYSICS.grabBufferTime;
+  } else if (p.grabBufferTimer > 0) {
+    p.grabBufferTimer = Math.max(0, p.grabBufferTimer - dt);
+  }
   const crouchHeld = Boolean(input.crouch);
   const crouchPressed = crouchHeld && !p.prevCrouch;
+  const crouchReleased = !crouchHeld && p.prevCrouch;
+  if (crouchHeld) p.crouchHoldTimer += dt;
   p.prevJump = Boolean(input.jump);
   p.prevGrab = Boolean(input.grab);
   p.prevCrouch = crouchHeld;
@@ -802,12 +965,19 @@ function updatePlayer(state, p, input, dt, surfaces) {
   }
 
   // Horizontal acceleration & crisp Mario-style friction/skid
-  const maxSpd = p.crouching
-    ? PHYSICS.playerCrouchSpeed
-    : (p.carryingId !== null ? PHYSICS.playerCarrySpeed : PHYSICS.playerMaxSpeed);
+  const maxSpd = p.carryingId !== null ? PHYSICS.playerCarrySpeed : PHYSICS.playerMaxSpeed;
   p.skidding = false;
 
-  if (canControl && moveInput !== 0) {
+  if (p.crouching) {
+    // A squat keeps existing momentum and slides farther than a standing stop.
+    if (p.onGround) {
+      const decel = PHYSICS.playerCrouchFriction * dt;
+      if (Math.abs(p.vx) <= decel) p.vx = 0;
+      else p.vx -= Math.sign(p.vx) * decel;
+    } else {
+      p.vx *= Math.pow(0.92, dt * 60);
+    }
+  } else if (canControl && moveInput !== 0) {
     p.facing = moveInput;
     const reversing = p.vx !== 0 && Math.sign(p.vx) !== moveInput;
     if (p.onGround && reversing && Math.abs(p.vx) > 32) {
@@ -844,32 +1014,23 @@ function updatePlayer(state, p, input, dt, surfaces) {
     p.vy *= PHYSICS.playerJumpCut;
   }
 
-  // Grab / crouch: pick up a nearby flipped shell, then press again to throw.
+  // Grab throws or picks up. A quick Down tap picks up; holding Down only ducks.
   if (canControl) {
+    const tappedCrouch = crouchReleased && p.crouchHoldTimer > 0 && p.crouchHoldTimer <= 0.22;
     if (p.carryingId !== null && (grabPressed || crouchPressed)) {
       const shell = state.turtles.find((t) => t.id === p.carryingId);
       p.carryingId = null;
       if (shell && shell.state === 'carried') {
         kickShell(state, shell, p, p.facing, true);
       }
-    } else if (p.carryingId === null && (grabPressed || crouchPressed || crouchHeld)) {
-      const feet = p.y + p.h;
-      const reachH = Math.max(p.h, PHYSICS.playerH);
-      const reachBox = { x: p.x - 8, y: feet - reachH - 4, w: p.w + 16, h: reachH + 8 };
-      const target = state.turtles.find(
-        (t) => t.state === 'flipped' && overlapsWrapped(reachBox, t)
-      );
-      if (target) {
-        p.carryingId = target.id;
-        target.state = 'carried';
-        target.carriedBy = p.id;
-        target.vx = 0;
-        target.vy = 0;
-        target.onGround = false;
-        emitEvent(state, 'grab', { playerId: p.id });
-      }
+    } else if (
+      p.carryingId === null &&
+      (p.grabHeld || p.grabBufferTimer > 0 || tappedCrouch || (!p.big && crouchPressed))
+    ) {
+      if (tryPickupFlipped(state, p)) p.grabBufferTimer = 0;
     }
   }
+  if (crouchReleased) p.crouchHoldTimer = 0;
 
   // Apply gravity
   const g = p.vy < 0 ? PHYSICS.gravity : PHYSICS.fallGravity;
@@ -939,7 +1100,7 @@ function resolvePlayerVsPlayer(state, prevBottoms) {
     p1.vy = -248;
     p2.stunTimer = Math.max(p2.stunTimer, PHYSICS.stunDuration);
     p2.stompCooldown = PHYSICS.stompCooldown;
-    spillPlayerCoins(state, p2, 1);
+    if (!kickCoinsOnly(state)) spillPlayerCoins(state, p2, 1);
     p1.stats.stomps += 1;
     p1.score += 300;
     addPopup(state, p2.x + p2.w / 2, p2.y - 6, 'STOMP!', p1.color);
@@ -953,7 +1114,7 @@ function resolvePlayerVsPlayer(state, prevBottoms) {
     p2.vy = -248;
     p1.stunTimer = Math.max(p1.stunTimer, PHYSICS.stunDuration);
     p1.stompCooldown = PHYSICS.stompCooldown;
-    spillPlayerCoins(state, p1, 1);
+    if (!kickCoinsOnly(state)) spillPlayerCoins(state, p1, 1);
     p2.stats.stomps += 1;
     p2.score += 300;
     addPopup(state, p1.x + p1.w / 2, p1.y - 6, 'STOMP!', p2.color);
@@ -1110,11 +1271,18 @@ function updateTurtles(state, dt, surfaces) {
   // Turtle vs Turtle collisions
   for (let i = 0; i < state.turtles.length; i++) {
     const a = state.turtles[i];
-    if (a.state === 'dead' || a.state === 'carried') continue;
+    if (a.state === 'dead') continue;
     for (let j = i + 1; j < state.turtles.length; j++) {
       const b = state.turtles[j];
-      if (b.state === 'dead' || b.state === 'carried') continue;
+      if (b.state === 'dead') continue;
       if (!overlapsWrapped(a, b)) continue;
+
+      if (a.state === 'carried' || b.state === 'carried') {
+        const held = a.state === 'carried' ? a : b;
+        const incoming = a.state === 'carried' ? b : a;
+        if (heldShellHit(incoming)) clashHeldShell(state, held, incoming);
+        continue;
+      }
 
       if (a.state === 'shell' && b.state === 'shell') {
         // Shell clash! Both smash & drop bonus coins
@@ -1126,8 +1294,10 @@ function updateTurtles(state, dt, surfaces) {
         b.vy = -180;
         const midX = a.x + a.w / 2;
         const midY = a.y;
-        spawnCoin(state, { x: midX - 4, y: midY - 4, vx: -55, vy: -175 });
-        spawnCoin(state, { x: midX + 4, y: midY - 4, vx: 55, vy: -175 });
+        if (!kickCoinsOnly(state)) {
+          spawnCoin(state, { x: midX - 4, y: midY - 4, vx: -55, vy: -175 });
+          spawnCoin(state, { x: midX + 4, y: midY - 4, vx: 55, vy: -175 });
+        }
         addParticles(state, midX, midY, '#fde047', 12, 110);
         addPopup(state, midX, midY - 8, 'CLASH!', '#fde047');
         emitEvent(state, 'shellClash');
@@ -1144,23 +1314,38 @@ function updateTurtles(state, dt, surfaces) {
           owner.score += 400 * shell.combo;
           owner.stats.maxCombo = Math.max(owner.stats.maxCombo, shell.combo);
         }
-        spawnCoin(state, {
-          x: victim.x + 2,
-          y: victim.y - 4,
-          vx: -shell.dir * 45,
-          vy: -165,
-        });
+        if (!kickCoinsOnly(state)) {
+          spawnCoin(state, {
+            x: victim.x + 2,
+            y: victim.y - 4,
+            vx: -shell.dir * 45,
+            vy: -165,
+          });
+        }
         addParticles(state, victim.x + victim.w / 2, victim.y + victim.h / 2, '#4ade80', 8, 90);
         if (shell.combo >= 2) {
           addPopup(state, victim.x + victim.w / 2, victim.y - 8, `${shell.combo}x!`, '#38bdf8');
         }
         emitEvent(state, 'shellHitEnemy', { combo: shell.combo });
-      } else if (a.state === 'walk' && b.state === 'walk' && a.dir !== b.dir) {
-        // Two walking turtles turn around cleanly
-        a.dir = -a.dir;
-        b.dir = -b.dir;
-        a.vx = -a.vx;
-        b.vx = -b.vx;
+      } else if (a.state === 'walk' && b.state === 'walk') {
+        // Send each turtle away from the other so they do not reverse back into a loop.
+        bounceWalkersApart(a, b);
+      } else if (
+        (a.state === 'walk' && b.state === 'flipped') ||
+        (a.state === 'flipped' && b.state === 'walk')
+      ) {
+        // A walker bumps a turtle on its back and turns around instead of passing through.
+        const walker = a.state === 'walk' ? a : b;
+        const flipped = a.state === 'flipped' ? a : b;
+        const side = wrappedDeltaX(
+          wrapX(flipped.x + flipped.w / 2),
+          wrapX(walker.x + walker.w / 2)
+        );
+        const fromLeft = side < 0 || (side === 0 && walker.dir > 0);
+        walker.dir = fromLeft ? -1 : 1;
+        const spd = (PHYSICS.turtleSpeed[walker.kind] || 42) + (walker.enraged ? PHYSICS.turtleEnragedBonus : 0);
+        walker.vx = walker.dir * spd;
+        walker.x = wrapX(fromLeft ? flipped.x - walker.w - 0.5 : flipped.x + flipped.w + 0.5);
       }
     }
   }
@@ -1169,20 +1354,151 @@ function updateTurtles(state, dt, surfaces) {
   state.turtles = state.turtles.filter((t) => !(t.state === 'dead' && (t.deadTimer <= 0 || t.y > GAME_H + 30)));
 }
 
+function walkerSpeed(entity) {
+  if (entity.kind === 'spikey') return PHYSICS.spikeySpeed;
+  return (PHYSICS.turtleSpeed[entity.kind] || 42) + (entity.enraged ? PHYSICS.turtleEnragedBonus : 0);
+}
+
+function setWalkerDir(turtle, dir) {
+  turtle.dir = dir;
+  turtle.vx = dir * walkerSpeed(turtle);
+}
+
+function bounceWalkersApart(a, b) {
+  const side = wrappedDeltaX(wrapX(a.x + a.w / 2), wrapX(b.x + b.w / 2));
+  const left = side >= 0 ? a : b;
+  const right = side >= 0 ? b : a;
+  setWalkerDir(left, -1);
+  setWalkerDir(right, 1);
+  right.x = wrapX(left.x + left.w + 0.5);
+}
+
+function smashTurtle(turtle) {
+  turtle.state = 'dead';
+  turtle.deadTimer = 0.6;
+  turtle.vy = -180;
+  turtle.vx = 0;
+  turtle.carriedBy = null;
+}
+
+// A held shell blocks an incoming turtle. Both shells pop, and the holder stays safe.
+function releaseHeldTurtle(state, turtle) {
+  const holder = state.players.find((p) => p.carryingId === turtle.id);
+  if (holder) holder.carryingId = null;
+  turtle.carriedBy = null;
+}
+
+function clashHeldShell(state, held, incoming) {
+  releaseHeldTurtle(state, held);
+  releaseHeldTurtle(state, incoming);
+  smashTurtle(held);
+  smashTurtle(incoming);
+  const midX = held.x + held.w / 2;
+  const midY = held.y;
+  addParticles(state, midX, midY, '#fde047', 12, 110);
+  addPopup(state, midX, midY - 8, 'CLASH!', '#fde047');
+  emitEvent(state, 'shellClash');
+}
+
+function heldShellHit(turtle) {
+  return turtle.state === 'walk' || turtle.state === 'shell' || turtle.state === 'carried';
+}
+
+function tryPickupFlipped(state, player) {
+  const feet = player.y + player.h;
+  const reachH = Math.max(player.h, PHYSICS.playerH);
+  const reach = PHYSICS.grabReach;
+  const reachBox = { x: player.x - reach, y: feet - reachH - 6, w: player.w + reach * 2, h: reachH + 12 };
+  let target = null;
+  let best = Infinity;
+  for (const turtle of state.turtles) {
+    if (turtle.state !== 'flipped' || !overlapsWrapped(reachBox, turtle)) continue;
+    const dist = Math.abs(
+      wrappedDeltaX(wrapX(turtle.x + turtle.w / 2), wrapX(player.x + player.w / 2))
+    );
+    if (dist < best) {
+      best = dist;
+      target = turtle;
+    }
+  }
+  if (!target) return false;
+  player.carryingId = target.id;
+  target.state = 'carried';
+  target.carriedBy = player.id;
+  target.vx = 0;
+  target.vy = 0;
+  target.onGround = false;
+  emitEvent(state, 'grab', { playerId: player.id });
+  return true;
+}
+
+function playerFullyInFrontOfBottomPipe(player, pipe) {
+  if (!player.onGround) return false;
+  const feet = player.y + player.h;
+  if (Math.abs(feet - 224) > 2) return false;
+  const x = wrapX(player.x);
+  return x >= pipe.x && x + player.w <= pipe.x + pipe.w;
+}
+
+function creatureGoingIntoBottomPipe(creature, intoLeft) {
+  if (!creature.onGround) return false;
+  // The hit happens at the pipe mouth, often just before the creature
+  // overlaps the pipe itself.
+  return intoLeft ? creature.vx < 0 : creature.vx > 0;
+}
+
+// Players are drawn in front of the pipes. A creature walking into a bottom
+// pipe passes behind a player who is standing fully in front of that pipe.
+function shelteredByEnteringPipe(player, creature) {
+  if (
+    playerFullyInFrontOfBottomPipe(player, PIPES.bottomLeft) &&
+    creatureGoingIntoBottomPipe(creature, true)
+  ) {
+    return true;
+  }
+  return (
+    playerFullyInFrontOfBottomPipe(player, PIPES.bottomRight) &&
+    creatureGoingIntoBottomPipe(creature, false)
+  );
+}
+
 function resolvePlayerVsTurtles(state, prevBottoms) {
   for (const p of state.players) {
+    if (p.onGround) p.stompRebound = false;
     if (p.dead || p.respawnPlatformTimer > 0) continue;
 
     for (const t of state.turtles) {
       if (t.state === 'dead' || t.state === 'carried') continue;
       if (!overlapsWrapped(p, t)) continue;
+      if (shelteredByEnteringPipe(p, t)) continue;
+
+      // Holding a shell shields the player. A turtle that reaches the holder
+      // smashes with the held shell, and both disappear.
+      if (p.carryingId !== null && (t.state === 'walk' || t.state === 'shell')) {
+        const held = state.turtles.find((shell) => shell.id === p.carryingId);
+        if (held && held.state === 'carried') {
+          clashHeldShell(state, held, t);
+          continue;
+        }
+      }
 
       if (t.state === 'flipped') {
-        // Flipped turtles are picked up with Grab. Landing on one only bounces the player.
+        // The first jump flips a walking turtle. The bounce from that jump must
+        // not kick it. After landing, jump on the flipped turtle to kick it,
+        // or pick it up. Walking into a flipped turtle still kicks it.
         const landingOnFlipped = p.turtleBounceLock <= 0 && p.vy > 15 && prevBottoms[p.id] <= t.y + 8;
-        if (landingOnFlipped) {
-          p.y = t.y - p.h;
+        const fromAbove = prevBottoms[p.id] <= t.y + 10;
+        if (p.stompRebound) {
+          continue;
+        } else if (landingOnFlipped) {
+          const kickDir = Math.sign(p.vx) || p.facing || 1;
+          kickShell(state, t, p, kickDir, false);
           bouncePlayerOffTurtle(p);
+        } else if (!fromAbove && p.grabHeld && p.carryingId === null && p.stunTimer <= 0) {
+          tryPickupFlipped(state, p);
+        } else if (!fromAbove && p.carryingId === null && Math.abs(p.vx) > 8) {
+          const kickDir = Math.sign(p.vx) || p.facing || 1;
+          kickShell(state, t, p, kickDir, false);
         }
       } else if (t.state === 'shell') {
         // Brief grace period right after kicking your own shell
@@ -1198,14 +1514,21 @@ function resolvePlayerVsTurtles(state, prevBottoms) {
           t.vx = 0;
           t.vy = -30;
           t.flippedTimer = PHYSICS.flippedDuration;
+          p.stompRebound = true;
           addParticles(state, t.x + t.w / 2, t.y, '#f8fafc', 6, 70);
           addPopup(state, t.x + t.w / 2, t.y - 6, 'STOP!', '#a5f3fc');
           emitEvent(state, 'stompShell', { playerId: p.id });
+        } else if (p.crouching) {
+          // Big crouched players duck under sliding shells.
+          continue;
         } else {
           // LETHAL SHELL HIT!
           const ko = koPlayer(state, p, t.ownerId, 'shell');
-          if (ko) {
-            // Shell bounces dramatically after scoring a KO
+          if (ko && p.dead) {
+            // A knockout lets the shell keep going through the player.
+            t.graceTimer = 0.25;
+          } else if (ko) {
+            // A shrink hit still bounces the shell back.
             t.vx = -t.vx * 0.7;
             t.dir = Math.sign(t.vx) || t.dir;
             t.graceTimer = 0.25;
@@ -1213,19 +1536,174 @@ function resolvePlayerVsTurtles(state, prevBottoms) {
         }
       } else if (t.state === 'walk') {
         // Landing on a walking turtle flips it and bounces the player.
-        // Side or underside contact still hurts.
+        // Side or underside contact shrinks a big player and KOs a small one.
         const stompingTurtle = p.turtleBounceLock <= 0 && p.vy > 15 && prevBottoms[p.id] <= t.y + 8;
         if (stompingTurtle) {
           p.y = t.y - p.h;
           bouncePlayerOffTurtle(p);
           flipTurtle(state, t, p.id, 0);
+          p.stompRebound = true;
           addPopup(state, t.x + t.w / 2, t.y - 6, 'FLIP!', '#86efac');
-        } else {
-          bumpByTurtle(state, p, t);
+        } else if (koPlayer(state, p, null, 'turtle')) {
+          turnWalkerAwayFromPlayer(t, p);
         }
       }
     }
   }
+}
+
+function updateSpikeys(state, dt, surfaces) {
+  for (const s of state.spikeys) {
+    if (s.warpCooldown > 0) s.warpCooldown = Math.max(0, s.warpCooldown - dt);
+
+    if (s.state === 'dead') {
+      s.deadTimer -= dt;
+      continue;
+    }
+
+    if (s.state === 'flipped') {
+      s.flippedTimer -= dt;
+      if (s.onGround) {
+        s.vx *= Math.pow(0.75, dt * 60);
+        if (Math.abs(s.vx) < 2) s.vx = 0;
+      }
+      if (s.flippedTimer <= 0) {
+        s.state = 'walk';
+        s.vy = -125;
+        s.vx = s.dir * PHYSICS.spikeySpeed;
+        addPopup(state, s.x + s.w / 2, s.y - 6, 'WAKE!', '#f9a8d4');
+        emitEvent(state, 'unflip');
+      }
+    } else if (s.state === 'walk') {
+      s.vx = s.dir * PHYSICS.spikeySpeed;
+      s.walkPhase += Math.abs(s.vx) * dt * 0.14;
+    }
+
+    s.vy = Math.min(PHYSICS.maxFallSpeed, s.vy + PHYSICS.gravity * dt);
+    s.x = wrapX(s.x + s.vx * dt);
+    const prevBottom = s.y + s.h;
+    s.y += s.vy * dt;
+    s.onGround = false;
+    s.groundPlatformId = null;
+
+    for (const plat of surfaces) {
+      if (!platformOverlapX(s, plat)) continue;
+      if (s.vy >= 0 && prevBottom <= plat.y + 5 && s.y + s.h >= plat.y) {
+        s.y = plat.y - s.h;
+        s.vy = 0;
+        s.onGround = true;
+        s.groundPlatformId = plat.id;
+        break;
+      }
+    }
+
+    if (s.groundPlatformId === 'floor' && s.warpCooldown <= 0 && s.state === 'walk') {
+      if (s.vx < 0 && s.x <= PIPES.bottomLeft.enterX - 6) {
+        warpFromBottomPipe(state, s, true);
+      } else if (s.vx > 0 && s.x + s.w >= PIPES.bottomRight.enterX + 6) {
+        warpFromBottomPipe(state, s, false);
+      }
+    }
+  }
+
+  for (let i = 0; i < state.spikeys.length; i++) {
+    const a = state.spikeys[i];
+    if (a.state === 'dead') continue;
+    for (let j = i + 1; j < state.spikeys.length; j++) {
+      const b = state.spikeys[j];
+      if (b.state === 'dead' || !overlapsWrapped(a, b)) continue;
+      if (a.state === 'walk' && b.state === 'walk') {
+        bounceWalkersApart(a, b);
+      } else if (
+        (a.state === 'walk' && b.state === 'flipped') ||
+        (a.state === 'flipped' && b.state === 'walk')
+      ) {
+        const walker = a.state === 'walk' ? a : b;
+        const flipped = a.state === 'flipped' ? a : b;
+        const side = wrappedDeltaX(wrapX(flipped.x + flipped.w / 2), wrapX(walker.x + walker.w / 2));
+        const fromLeft = side < 0 || (side === 0 && walker.dir > 0);
+        walker.dir = fromLeft ? -1 : 1;
+        walker.vx = walker.dir * PHYSICS.spikeySpeed;
+        walker.x = wrapX(fromLeft ? flipped.x - walker.w - 0.5 : flipped.x + flipped.w + 0.5);
+      }
+    }
+  }
+
+  for (const s of state.spikeys) {
+    if (s.state === 'dead') continue;
+    for (const t of state.turtles) {
+      if (t.state === 'dead' || t.state === 'carried') continue;
+      if (!overlapsWrapped(s, t)) continue;
+
+      if (t.state === 'shell') {
+        s.state = 'dead';
+        s.deadTimer = 0.45;
+        s.vy = -180;
+        s.vx = t.dir * 50;
+        t.combo += 1;
+        if (t.ownerId !== null) {
+          const owner = state.players[t.ownerId];
+          owner.score += 400 * t.combo;
+          owner.stats.maxCombo = Math.max(owner.stats.maxCombo, t.combo);
+        }
+        addParticles(state, s.x + s.w / 2, s.y + s.h / 2, '#f9a8d4', 8, 90);
+        emitEvent(state, 'shellHitEnemy', { combo: t.combo });
+      } else if (t.state === 'walk' && s.state === 'walk') {
+        bounceWalkersApart(t, s);
+      } else if (t.state === 'walk' && s.state === 'flipped') {
+        const side = wrappedDeltaX(wrapX(s.x + s.w / 2), wrapX(t.x + t.w / 2));
+        const fromLeft = side < 0 || (side === 0 && t.dir > 0);
+        t.dir = fromLeft ? -1 : 1;
+        t.vx = t.dir * walkerSpeed(t);
+        t.x = wrapX(fromLeft ? s.x - t.w - 0.5 : s.x + s.w + 0.5);
+      } else if (t.state === 'flipped' && s.state === 'walk') {
+        const side = wrappedDeltaX(wrapX(t.x + t.w / 2), wrapX(s.x + s.w / 2));
+        const fromLeft = side < 0 || (side === 0 && s.dir > 0);
+        s.dir = fromLeft ? -1 : 1;
+        s.vx = s.dir * PHYSICS.spikeySpeed;
+        s.x = wrapX(fromLeft ? t.x - s.w - 0.5 : t.x + t.w + 0.5);
+      }
+    }
+  }
+
+  state.spikeys = state.spikeys.filter((s) => !(s.state === 'dead' && s.deadTimer <= 0));
+}
+
+function resolvePlayerVsSpikeys(state, prevBottoms) {
+  for (const p of state.players) {
+    if (p.dead || p.respawnPlatformTimer > 0) continue;
+
+    for (const s of state.spikeys) {
+      if (s.state === 'dead') continue;
+      if (!overlapsWrapped(p, s)) continue;
+      if (shelteredByEnteringPipe(p, s)) continue;
+
+      const landingOnSpikey = p.turtleBounceLock <= 0 && p.vy > 15 && prevBottoms[p.id] <= s.y + 8;
+      if (landingOnSpikey) {
+        // Spikes are up while the creature is walking. Landing on it hurts the
+        // player and leaves the spikey alive. A flipped one can still be stomped.
+        if (s.state === 'walk') {
+          koPlayer(state, p, null, 'spikey');
+        } else {
+          stompSpikey(state, s, p);
+        }
+        continue;
+      }
+
+      if (s.state === 'flipped') {
+        const fromAbove = prevBottoms[p.id] <= s.y + 10;
+        if (!fromAbove && p.carryingId === null && Math.abs(p.vx) > 8) {
+          const kickDir = Math.sign(p.vx) || p.facing || 1;
+          kickSpikey(state, s, p, kickDir);
+        }
+      } else if (s.state === 'walk') {
+        // Upright spikes hurt on contact: big players shrink, small players die.
+        koPlayer(state, p, null, 'spikey');
+      }
+    }
+  }
+
+  state.spikeys = state.spikeys.filter((s) => s.state !== 'dead' || s.deadTimer > 0);
 }
 
 function updateMushrooms(state, dt, surfaces) {
@@ -1331,6 +1809,7 @@ function updateFlames(state, dt) {
 
     for (const p of state.players) {
       if (p.dead || p.invulnTimer > 0 || p.respawnPlatformTimer > 0) continue;
+      if (p.crouching) continue;
       if (overlapsWrapped(p, f)) {
         koPlayer(state, p, null, 'flame');
       }
@@ -1340,24 +1819,60 @@ function updateFlames(state, dt) {
 }
 
 function updateSpawners(state, dt) {
-  // Desired turtle count scales gently from 3 -> 5 over the first 45s
-  const targetTurtles = Math.min(5, 3 + Math.floor(state.elapsed / 22));
-  const activeTurtles = state.turtles.filter((t) => t.state !== 'dead').length;
+  if (state.spawner.pipeCooldown > 0) {
+    state.spawner.pipeCooldown = Math.max(0, state.spawner.pipeCooldown - dt);
+  }
 
-  state.spawner.turtleTimer -= dt;
-  if (state.spawner.turtleTimer <= 0) {
-    if (activeTurtles < targetTurtles) {
-      spawnTurtle(state);
-      state.spawner.turtleTimer = activeTurtles < 2 ? 1.4 : 3.2;
+  if (kickCoinsOnly(state)) {
+    // One pipe emission at a time. Pending kick-coins go out before the next creature.
+    if (state.spawner.pendingPipeCoins > 0 && pipesReady(state)) {
+      spawnCoin(state);
+      state.spawner.pendingPipeCoins -= 1;
+    }
+
+    const activeSpikeys = state.spikeys.filter((s) => s.state !== 'dead').length;
+    const activeTurtles = state.turtles.filter((t) => t.state !== 'dead').length;
+    const targetSpikeys = Math.min(4, 3 + Math.floor(state.elapsed / 28));
+    const targetTurtles = state.elapsed > 18 ? 2 : 1;
+
+    state.spawner.spikeyTimer -= dt;
+    state.spawner.turtleTimer -= dt;
+
+    if (pipesReady(state) && state.spawner.pendingPipeCoins === 0) {
+      if (state.spawner.spikeyTimer <= 0 && activeSpikeys < targetSpikeys) {
+        spawnSpikey(state);
+        state.spawner.spikeyTimer = activeSpikeys < 2 ? 1.5 : 2.6;
+      } else if (state.spawner.turtleTimer <= 0 && activeTurtles < targetTurtles) {
+        spawnTurtle(state);
+        state.spawner.turtleTimer = 7.5;
+      } else {
+        if (state.spawner.spikeyTimer <= 0) state.spawner.spikeyTimer = 0.35;
+        if (state.spawner.turtleTimer <= 0) state.spawner.turtleTimer = 0.45;
+      }
     } else {
-      state.spawner.turtleTimer = 1.2;
+      if (state.spawner.spikeyTimer <= 0) state.spawner.spikeyTimer = 0.2;
+      if (state.spawner.turtleTimer <= 0) state.spawner.turtleTimer = 0.25;
+    }
+  } else {
+    // Desired turtle count scales gently from 3 -> 5 over the first 45s
+    const targetTurtles = Math.min(5, 3 + Math.floor(state.elapsed / 22));
+    const activeTurtles = state.turtles.filter((t) => t.state !== 'dead').length;
+
+    state.spawner.turtleTimer -= dt;
+    if (state.spawner.turtleTimer <= 0) {
+      if (activeTurtles < targetTurtles) {
+        spawnTurtle(state);
+        state.spawner.turtleTimer = activeTurtles < 2 ? 1.4 : 3.2;
+      } else {
+        state.spawner.turtleTimer = 1.2;
+      }
     }
   }
 
   // Pipe coins keep both win conditions thrilling
   state.spawner.coinTimer -= dt;
   if (state.spawner.coinTimer <= 0) {
-    if (state.coins.length < 4 && state.modeKey !== 'survival') {
+    if (state.coins.length < 4 && state.modeKey !== 'survival' && !kickCoinsOnly(state)) {
       spawnCoin(state);
     }
     state.spawner.coinTimer = state.modeKey === 'coinrush' ? 2.6 : 4.0;
@@ -1381,7 +1896,11 @@ function updateSpawners(state, dt) {
       const someoneSmall = state.players.some((p) => !p.dead && !p.big);
       const chance = someoneSmall ? 0.42 : 0.18;
       if (state.mushrooms.length === 0 && state.elapsed > 12 && nextRand(state) < chance) {
-        spawnMushroom(state);
+        if (pipesReady(state)) {
+          spawnMushroom(state);
+        } else {
+          state.spawner.mushroomTimer = 0.3;
+        }
       }
       state.spawner.mushroomTimer = 16 + nextRand(state) * 10;
     }
@@ -1472,6 +1991,8 @@ export function stepGame(state, inputs = [{}, {}], rawDt = 1 / 60) {
   resolvePlayerVsPlayer(state, prevBottoms);
   updateTurtles(state, dt, surfaces);
   resolvePlayerVsTurtles(state, prevBottoms);
+  updateSpikeys(state, dt, surfaces);
+  resolvePlayerVsSpikeys(state, prevBottoms);
   updateCoins(state, dt, surfaces);
   updateMushrooms(state, dt, surfaces);
   updateFlames(state, dt);

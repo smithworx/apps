@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./css/shellbros.css?v=duck" />
+    <link rel="stylesheet" href="./css/shellbros.css?v=turtlehit1" />
   </head>
   <body>
     <div class="cabinet-shell">
@@ -62,7 +62,7 @@
                 <div id="mode-grid" class="mode-grid" role="group" aria-label="Game Mode">
                   <button type="button" class="choice-card active" data-mode="classic">
                     <strong>Classic Clash</strong>
-                    <span>10 Coins <em>or</em> 3 KOs</span>
+                    <span>15 Coins <em>or</em> 3 KOs</span>
                   </button>
                   <button type="button" class="choice-card" data-mode="coinrush">
                     <strong>Coin Rush</strong>
@@ -71,6 +71,10 @@
                   <button type="button" class="choice-card" data-mode="survival">
                     <strong>Shell Survival</strong>
                     <span>5 Lives · Pure KO</span>
+                  </button>
+                  <button type="button" class="choice-card" data-mode="kickcoins">
+                    <strong>Kick Coins</strong>
+                    <span>Kick spikeys · First to 10</span>
                   </button>
                 </div>
               </div>
@@ -118,7 +122,7 @@
           <!-- ==================== VICTORY OVERLAY ==================== -->
           <section id="overlay-victory" class="overlay" hidden aria-label="Match Results">
             <div class="overlay-card victory-card">
-              <div id="victory-reason" class="marquee-kicker">10 COINS COLLECTED!</div>
+              <div id="victory-reason" class="marquee-kicker">15 COINS COLLECTED!</div>
               <h2 id="victory-title" class="pixel-title small">P1 WINS!</h2>
 
               <div id="series-score" class="series-score">SERIES 0–0 · FIRST TO 3</div>
@@ -144,7 +148,7 @@
           <span><kbd>/</kbd> Grab·Throw</span>
         </div>
         <div class="controls-tip">
-          Bump floors under turtles &middot; Land on turtles to flip them &middot; Crouch by a flipped shell to pick it up, then press Down again to throw &middot; Jump on sliding shells to stop!
+          Hold Down to duck &middot; Tap Down by a flipped shell to pick it up, then press Down to throw!
         </div>
         <div id="p2-keys" class="player-keys p2">
           <span class="p-tag">P2 GRN</span>
@@ -184,34 +188,16 @@
         </div>
 
         <p class="rules-lede">
-          Two rival plumbers battle in a wrap-around sewer arena. Win by hitting the coin target <strong>or</strong> knocking out all of your opponent&rsquo;s lives with turtle shells!
+          Collect the coin goal, or knock out your rival. Win 3 matches to take the series.
         </p>
 
         <ul class="rules-list">
-          <li>
-            <strong>Bump From Underneath:</strong> Jump into the underside of a platform to ripple it upward. Walking turtles standing above flip onto their backs! Bumping directly under your rival pops them up and shakes a coin loose.
-          </li>
-          <li>
-            <strong>Grab and Throw Turtle Shells:</strong> Crouch or press Down next to a flipped turtle to pick it up. Press Down again to throw it. Grab still works on <kbd>/</kbd> for P1 and <kbd>F</kbd> for P2. A thrown shell drops a bonus coin. Walking into a flipped turtle no longer kicks it away.
-          </li>
-          <li>
-            <strong>Crouch:</strong> Hold <strong>Down</strong> (<kbd>&darr;</kbd> for P1, <kbd>S</kbd> for P2) while big to duck. The smaller hitbox helps dodge shells and flames. If a flipped shell is beside you, Down picks it up instead.
-          </li>
-          <li>
-            <strong>Pipe Ricochets:</strong> Kicked shells wrap around screen edges and warp into the bottom pipes &mdash; blasting straight out of the opposite top pipe! Watch out: after a split-second grace window, even your own shell can hit you!
-          </li>
-          <li>
-            <strong>Stomp Counter:</strong> Land on top of a walking turtle to flip it onto its back and bounce, then grab it. Land on a sliding shell to stop it cold and flip it back into ammo. Land on your rival&rsquo;s head to bounce off them and knock a coin loose! Walking into a turtle from the side bumps and stuns you, but does not cost a life. Shells and flames shrink a big player, and knock out a small one.
-          </li>
-          <li>
-            <strong>Big and Small:</strong> Both players start big. The first shell or flame hit shrinks you instead of costing a life. A later hit while small knocks you out. Rare mushrooms appear from the pipes; eat one while small to grow big again.
-          </li>
-          <li>
-            <strong>POW Block:</strong> Jump into the blue <strong>POW</strong> block in the lower center to flip every grounded turtle on screen, bounce your rival, and banish sewer flames. Good for 3 hits before recharging.
-          </li>
-          <li>
-            <strong>Series:</strong> Each match is part of a first-to-3 series. The series score stays up between rematches until someone takes it.
-          </li>
+          <li><strong>Bump:</strong> Jump under a platform to flip the turtles and spikeys on it.</li>
+          <li><strong>Turtles:</strong> The first jump flips one. Walk into it, or jump again, to kick it. Grab, or tap Down, to pick it up, then press again to throw.</li>
+          <li><strong>Crouch:</strong> Hold Down to duck. You slide with your momentum, then stop.</li>
+          <li><strong>Hits:</strong> A walking turtle, shell, flame, or upright spikey shrinks you while big and knocks you out while small.</li>
+          <li><strong>Kick Coins:</strong> Kick a flipped spikey and a coin comes out of a pipe. An upright spikey hurts on contact.</li>
+          <li><strong>POW:</strong> Hit the blue block to flip every grounded creature. Kicked shells come back out of the opposite pipe.</li>
         </ul>
 
         <div class="rules-foot">
@@ -220,6 +206,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="./js/app.js?v=duck"></script>
+    <script type="module" src="./js/app.js?v=turtlehit1"></script>
   </body>
 </html>

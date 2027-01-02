@@ -1,387 +1,542 @@
-import { GAME_W, GAME_H, PLATFORMS, PIPES, PHYSICS } from './constants.js?v=duck';
-import { wrapX, wrappedDeltaX } from './engine.js?v=duck';
+import { GAME_W, GAME_H, PLATFORMS, PIPES, PHYSICS } from './constants.js?v=turtlehit1';
+import { wrapX, wrappedDeltaX } from './engine.js?v=turtlehit1';
+
+// Lowest painted row of a sprite matrix. Grounded art is planted on this row
+// so empty padding underneath cannot make a creature look like it is floating.
+export function lowestOpaqueRow(rows) {
+  for (let y = rows.length - 1; y >= 0; y--) {
+    const row = rows[y];
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] !== '.') return y;
+    }
+  }
+  return 0;
+}
+
+export function groundedSpriteY(y, h, footRow) {
+  return Math.round(y + h - (footRow + 1));
+}
 
 // Palette keys for compact pixel-art sprite matrices
 // Plumber palettes
 const P1_PAL = {
-  R: '#ef4444', // cap & shirt (red)
+  R: '#f03a12', // cap & shirt (red)
   r: '#b91c1c', // shirt shadow
-  B: '#3b82f6', // overalls (blue)
-  b: '#1d4ed8', // overalls shadow
-  S: '#fed7aa', // skin
-  H: '#78350f', // hair / mustache / boots
-  Y: '#fde047', // overall buttons
-  W: '#ffffff', // gloves / eye white
-  K: '#111827', // eye pupil
+  B: '#6b3a1f', // overalls
+  b: '#4a2614', // overalls shadow
+  S: '#f3c09a', // skin
+  H: '#1a120c', // hair / mustache
+  T: '#ff6a1f', // shoes
+  Y: '#f6d56a', // overall buttons
+  W: '#ffffff',
+  K: '#140e0a', // outline / eye
 };
 
 const P2_PAL = {
   R: '#22c55e', // cap & shirt (green)
   r: '#15803d', // shirt shadow
-  B: '#4f46e5', // overalls (indigo)
-  b: '#312e81', // overalls shadow
-  S: '#fed7aa', // skin
-  H: '#713f12', // hair / mustache / boots
-  Y: '#fde047', // overall buttons
-  W: '#ffffff', // gloves / eye white
-  K: '#111827', // eye pupil
+  B: '#6b3a1f', // overalls
+  b: '#4a2614', // overalls shadow
+  S: '#f3c09a', // skin
+  H: '#1a120c', // hair / mustache
+  T: '#ff6a1f', // shoes
+  Y: '#f6d56a', // overall buttons
+  W: '#ffffff',
+  K: '#140e0a', // outline / eye
 };
 
-// 16x20 Plumber pixel art (facing right)
+// 16x20 small plumber (facing right). Classic cap, sideburn, and dark overalls.
+// Feet sit on the last row so the small player stands on the platform.
 const PLUMBER_IDLE = [
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HSHHSSSHHH...',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '....RRBBRRR.....',
-  '...RRRBBRRRR....',
-  '..RRRBBBBBRRR...',
-  '..WWBBYBBYBBWW..',
-  '..WWBBBBBBBBWW..',
-  '....BBBBBBBB....',
-  '...BBBB..BBBB...',
-  '...BBB....BBB...',
-  '..HHHH....HHHH..',
-  '..HHHH....HHHH..',
   '................',
   '................',
   '................',
+  '................',
+  '.....KKKKKK.....',
+  '....KRRRRRRKK...',
+  '...KRRRRRRRRRK..',
+  '..KRRRRRRRRRRRK.',
+  '..KKKKKKKKKKKKK.',
+  '..KKHHSSSSSKKK..',
+  '.KHSSSKWSSSSSSK.',
+  '.KHSSSKWSSSSSKK.',
+  '..KKHHSSSSSSKK..',
+  '...KKSHHSSSSK...',
+  '..KRRRKKKKRRRK..',
+  '.KRRRRRKKKRRRRK.',
+  '.KRRSSKBBBKSRRK.',
+  '..KSSKBBBBBKKSK.',
+  '...KBBBBBBBBBK..',
+  '...KTTTK.KTTTK..',
 ];
 
 const PLUMBER_WALK1 = [
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HSHHSSSHHH...',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '....RRBBRR......',
-  '...RRRBBRRRR....',
-  '..WWBBBBBBBRWW..',
-  '..WWBBYBBYBBWW..',
-  '....BBBBBBBB....',
-  '...BBBB..BBBB...',
-  '..BBB......BBB..',
-  '..HHHH......HHH.',
-  '............HHH.',
   '................',
   '................',
   '................',
   '................',
+  '.....KKKKKK.....',
+  '....KRRRRRRKK...',
+  '...KRRRRRRRRRK..',
+  '..KRRRRRRRRRRRK.',
+  '..KKKKKKKKKKKKK.',
+  '..KKHHSSSSSKKK..',
+  '.KHSSSKWSSSSSSK.',
+  '.KHSSSKWSSSSSKK.',
+  '..KKHHSSSSSSKK..',
+  '...KKSHHSSSSK...',
+  '...KRRKKKKRRRRK.',
+  '..KRRRRKKKRRRSK.',
+  '.KSSKKBBBBBBKKK.',
+  '..KKBBBB..BBBBK.',
+  '..KTTK....KTTTK.',
+  '.KTTTK.....KTTK.',
 ];
 
 const PLUMBER_WALK2 = [
   '................',
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HSHHSSSHHH...',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '....RRBBRRR.....',
-  '...RRRBBRRRR....',
-  '...WWBBBBBBWW...',
-  '....BBYBBYBB....',
-  '....BBBBBBBB....',
-  '....BBB..BBB....',
-  '....HHH..HHH....',
-  '...HHHH..HHHH...',
   '................',
   '................',
   '................',
-  '................',
+  '.....KKKKKK.....',
+  '....KRRRRRRKK...',
+  '...KRRRRRRRRRK..',
+  '..KRRRRRRRRRRRK.',
+  '..KKKKKKKKKKKKK.',
+  '..KKHHSSSSSKKK..',
+  '.KHSSSKWSSSSSSK.',
+  '.KHSSSKWSSSSSKK.',
+  '..KKHHSSSSSSKK..',
+  '...KKSHHSSSSK...',
+  '.KRRRRKKKKRRRK..',
+  'KSSRRRRKKKRRRRK.',
+  '.KKSSKBBBBBKKSK.',
+  '...KBBBBBBBBK...',
+  '....KTTK.KTTK...',
+  '...KTTTK.KTTTK..',
 ];
 
 const PLUMBER_JUMP = [
-  '.....RRRRRR..WW.',
-  '....RRRRRRRRRWW.',
-  '....HHHSSKS.RRR.',
-  '...HSHSSSKSSRR..',
-  '...HSHHSSSHHHR..',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '..WW.RRBBRR.....',
-  '..WWRRRBBBB.....',
-  '....RRBBYBBB....',
-  '.....BBBBBBBB...',
-  '....BBBB..BBBB..',
-  '...BBBB....HHHH.',
-  '..HHHH.....HHHH.',
-  '..HHH...........',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
+  '.........KSSSK..',
+  '.........KSSSK..',
+  '.....KKKKKKSSK..',
+  '....KRRRRRRKSK..',
+  '...KRRRRRRRRRK..',
+  '..KRRRRRRRRRRRK.',
+  '..KKKKKKKKKKKKK.',
+  '..KKHHSSSSSKKK..',
+  '.KHSSSKWSSSSSSK.',
+  '.KHSSSKWSSSSSKK.',
+  '..KKHHSSSSSSKK..',
+  '...KKSHHSSSSK...',
+  '.KRRRRRKKKRRRK..',
+  'KSSSKRRKKKKRRRK.',
+  '.KKKRRRKBBBKRKK.',
+  '...KSKBBBBBBK...',
+  '...KBBBBBBBBK...',
+  '...KBBB..BBBK...',
+  '..KTTTK..KTTTK..',
+  '...KKK....KKK...',
 ];
 
 const PLUMBER_BIG_IDLE = [
   '................',
-  '................',
-  '................',
-  '................',
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HSHHSSSHHH...',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '....RRRRRRRR....',
-  '...RRRBBRRRRR...',
-  '..RRRRBBBBRRRR..',
-  '..RRRBBBBBBRRR..',
-  '..WWBBYBBYBBWW..',
-  '..WWBBBBBBBBWW..',
-  '...WBBBBBBBBW...',
-  '....BBBBBBBB....',
-  '....BBBBBBBB....',
-  '....BBBBBBBB....',
-  '...BBBB..BBBB...',
-  '...BBBB..BBBB...',
-  '...BBB....BBB...',
-  '...BBB....BBB...',
-  '..HHHH....HHHH..',
-  '..HHHH....HHHH..',
-  '.HHHHH....HHHHH.',
+  '......KKKKKK....',
+  '.....KRRRRRRKK..',
+  '....KRRRRRRRRRK.',
+  '...KRRRRRRRRRRRK',
+  '...KKKKKKKKKKKKK',
+  '...KKHHSSSSKKKK.',
+  '..KKHSSKWSSKSSKK',
+  '..KHSSSKWSSKSSKK',
+  '..KHSSSWSHSSSSK.',
+  '.KKHHHHHHHSSSKK.',
+  '...HHHSHHHSSSK..',
+  '.....KSSSSSSK...',
+  '....KRRRRRRRRK..',
+  '...KRRRRKKRRRRK.',
+  '..KRRRRRKBBKRRRK',
+  '..KSRRRKKBBKKRSK',
+  '..KSSSKKBBBBKSSK',
+  '...KKKKBBBBBBKK.',
+  '....KBBBYYBBBBK.',
+  '....KBBBBBBBBBK.',
+  '....KBBBBBBBBBK.',
+  '....KBBBK.KBBBK.',
+  '....KBBK...KBBK.',
+  '....KBBK...KBBK.',
+  '....KTTTK.KTTTK.',
+  '...KTTTTK.KTTTTK',
+  '...KTTTTK.KTTTTK',
 ];
 
 const PLUMBER_BIG_WALK1 = [
   '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HSHHSSSHHH...',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '....RRRRRRR.....',
-  '...RRRBBRRRR....',
-  '..RRRRBBBBRRR...',
-  '.WWRRBBBBBBRRW..',
-  '.WWBBYBBYBBWW...',
-  '...BBBBBBBB.....',
-  '...BBBBBBBB.....',
-  '...BBBBBBBB.....',
-  '..BBBB..BBBB....',
-  '..BBB....BBB....',
-  '.BBB......BBB...',
-  '.HHH.......HHH..',
-  'HHHH.......HHHH.',
+  '......KKKKKK....',
+  '.....KRRRRRRKK..',
+  '....KRRRRRRRRRK.',
+  '...KRRRRRRRRRRRK',
+  '...KKKKKKKKKKKKK',
+  '...KKHHSSSSSKKK.',
+  '..KHHSSKWWSSKSSK',
+  '..KHSSSKWWSSKSSK',
+  '..KHSSSHSSSSSSK.',
+  '.KKHHHHHHSSSSKK.',
+  '...HHHSSHHSSSK..',
+  '.....KSSSSSSK...',
+  '....KRRRRRRRRK..',
+  '...KRRRRKKRRRRK.',
+  '..KRRRRRKBBKRRRK',
+  '.KSSKRRRKBBKKRRK',
+  '..KKKSKBBBBKKSSK',
+  '....KBBBBBBBBK..',
+  '....KBBBYYBBBK..',
+  '...KBBBBBBBBBBK.',
+  '...KBBBB..BBBBK.',
+  '..KBBBK....KBBK.',
+  '.KBBBK......KBBK',
+  '.KBBK........KBK',
+  'KTTTK........KTT',
+  'KTTTTK......KTTT',
+  'KTTTTK.......KTT',
 ];
 
 const PLUMBER_BIG_WALK2 = [
   '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HSHHSSSHHH...',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '....RRRRRRRR....',
-  '...RRRBBRRRRR...',
-  '..RRRRBBBBRRRR..',
-  '...WWBBBBBBWW...',
-  '....BBYBBYBB....',
-  '....BBBBBBBB....',
-  '....BBBBBBBB....',
-  '....BBBBBBBB....',
-  '....BBB..BBB....',
-  '....BBB..BBB....',
-  '...HHHH..HHHH...',
-  '...HHHH..HHHH...',
+  '......KKKKKK....',
+  '.....KRRRRRRKK..',
+  '....KRRRRRRRRRK.',
+  '...KRRRRRRRRRRRK',
+  '...KKKKKKKKKKKKK',
+  '...KKHHSSSSSKKK.',
+  '..KHSSSKWWSSKSSK',
+  '..KHSSSKWWSSKSSK',
+  '..KHSSSSHSSSSSK.',
+  '.KKHHHHHHSSSSKK.',
+  '...HHHSSHHSSSK..',
+  '.....KSSSSSSK...',
+  '....KRRRRRRRRK..',
+  '...KRRRRKKRRRRK.',
+  '..KSSRRRKBBKRRRK',
+  '.KRRRRRKBBKKRRK.',
+  '..KSSKKBBBBKKSK.',
+  '...KKKKBBBBBBKK.',
+  '....KBBBYYBBBBK.',
+  '....KBBBBBBBBBK.',
+  '.....KBBBBBBBK..',
+  '.....KBBB.KBBK..',
+  '.....KBBK.KBBK..',
+  '....KBBBK.KBBBK.',
+  '....KTTTK.KTTTK.',
+  '...KTTTTK.KTTTTK',
+  '...KTTTK...KTTTK',
 ];
 
 const PLUMBER_BIG_JUMP = [
-  '.....RRRRRR..WW.',
-  '....RRRRRRRRRWW.',
-  '....HHHSSKS.RRR.',
-  '...HSHSSSKSSRR..',
-  '...HSHHSSSHHHR..',
-  '...HHSSSSHHH....',
-  '.....SSSSSS.....',
-  '..WW.RRRRRRR....',
-  '..WWRRRBBBRRR...',
-  '...RRRBBBBBRR...',
-  '....RRBBYBBBB...',
-  '.....BBBBBBBB...',
-  '.....BBBBBBBB...',
-  '....BBBBBBBBBB..',
-  '....BBBB..BBBB..',
-  '...BBBB....BBBB.',
-  '..BBBB......HHHH',
-  '..HHHH......HHHH',
-  '..HHH...........',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................',
+  '..........KSSSK.',
+  '..........KSSSK.',
+  '......KKKKKSSSK.',
+  '.....KRRRRRRSSK.',
+  '....KRRRRRRRRRK.',
+  '...KRRRRRRRRRRRK',
+  '...KKKKKKKKKKKKK',
+  '...KKHHSSSSSKKK.',
+  '..KHSSSKWSSSSSSK',
+  '..KHSSSKWSSSSSKK',
+  '..KHSSSSSSSSSSK.',
+  '.KKHHHHHHSSSSKK.',
+  '...HHHSSSSSSSK..',
+  '.....KSSSSSSK...',
+  '.KKKRRRRRRRRRK..',
+  'KSSSKRRRRKBBKRRK',
+  '.KKKKRRRKBBKKRSK',
+  '...KSSKKBBBBKSSK',
+  '....KKKBBBBBBKK.',
+  '....KBBBYYBBBBK.',
+  '....KBBBBBBBBBK.',
+  '...KBBBB..BBBBK.',
+  '..KBBBK....KTTTK',
+  '..KTTTK....KTTTK',
+  '...KKK......KKK.',
   '................',
   '................',
   '................',
 ];
 
 const PLUMBER_BIG_CROUCH = [
-  '................',
-  '.....RRRRRR.....',
-  '....RRRRRRRRR...',
-  '....HHHSSKS.....',
-  '...HSHSSSKSS....',
-  '...HHSSSSHHH....',
-  '....RRRRRRRR....',
-  '...RRRBBRRRRR...',
-  '..WWBBYBBYBBWW..',
-  '...BBBBBBBBBB...',
-  '..BBBB....BBBB..',
-  '.BBBB......BBBB.',
-  '.HHHH......HHHH.',
-  'HHHHH......HHHHH',
+  '.....KKKKKK.....',
+  '....KRRRRRRKK...',
+  '...KRRRRRRRRRK..',
+  '..KKKKKKKKKKKK..',
+  '..KKHHSSSSSKKK..',
+  '.KHSSSKWSSSSSSK.',
+  '.KHSSSKWSSSSSK..',
+  '.KKHHHHKKKRRRRK.',
+  '.KSSKKBBBBBKKSSK',
+  '.KBBBBB...BBBBBK',
+  '.KTTTTK...KTTTTK',
+  '.KTTTTK...KTTTTK',
 ];
 
 const PLUMBER_KO = [
-  '.....RRRRRR.....',
-  '....RRRRRRRR....',
-  '....HSSWWSSH....',
-  '...HSSWKKWSSH...',
-  '...HSSWWWWSSH...',
-  '....SSHHHHSS....',
-  '..WW.RRRRRR.WW..',
-  '..WWRBBBBBRWW...',
-  '....BBYBBYBB....',
-  '....BBBBBBBB....',
-  '...BBBB..BBBB...',
-  '..HHHH....HHHH..',
   '................',
   '................',
   '................',
   '................',
-  '................',
-  '................',
-  '................',
-  '................',
+  '.....KKKKKK.....',
+  '....KRRRRRRKK...',
+  '...KRRRRRRRRRK..',
+  '..KKKKKKKKKKKK..',
+  '..KSSSKWWKSSSK..',
+  '.KSSSKWKKWKSSSK.',
+  '.KSSSKWWWWKSSSK.',
+  '..KKSSSKKKKSSK..',
+  '.KKKRRRRRRRRKKK.',
+  'KSSKKRRKKRRKKSSK',
+  '.KKKKBBBBBBKKKK.',
+  '...KBBBYYBBBBK..',
+  '...KBBBBBBBBBK..',
+  '..KBBBB..BBBBK..',
+  '..KTTTK..KTTTK..',
+  '..KTTTK..KTTTK..',
 ];
 
 // Turtle palettes (green, red, gold)
 const TURTLE_PALS = {
   green: {
-    G: '#22c55e',
-    g: '#15803d',
-    L: '#bbf7d0',
-    Y: '#facc15',
-    y: '#ca8a04',
-    W: '#ffffff',
-    K: '#111827',
-    C: '#fef08a',
+    G: '#00a800',
+    g: '#006000',
+    L: '#80d010',
+    Y: '#f0a040',
+    y: '#c06020',
+    W: '#fcfcfc',
+    K: '#000000',
+    C: '#fcfcfc',
   },
   red: {
-    G: '#ef4444',
-    g: '#991b1b',
-    L: '#fecaca',
-    Y: '#fde047',
-    y: '#ca8a04',
-    W: '#ffffff',
-    K: '#111827',
-    C: '#fef9c3',
+    G: '#e03020',
+    g: '#880000',
+    L: '#f07050',
+    Y: '#f0a040',
+    y: '#c06020',
+    W: '#fcfcfc',
+    K: '#000000',
+    C: '#fcfcfc',
   },
   gold: {
-    G: '#f59e0b',
-    g: '#b45309',
-    L: '#fef08a',
-    Y: '#fef9c3',
-    y: '#d97706',
-    W: '#ffffff',
-    K: '#111827',
-    C: '#ffffff',
+    G: '#f0b000',
+    g: '#a06800',
+    L: '#ffe060',
+    Y: '#f0a040',
+    y: '#c06020',
+    W: '#fcfcfc',
+    K: '#000000',
+    C: '#fcfcfc',
   },
 };
 
-// 16x14 Turtle facing right
+// 16x16 turtle facing right, after the reference: orange head and feet, patterned
+// shell, and a white shell rim. The shell covers the legs down to the feet.
 const TURTLE_WALK1 = [
-  '..........YYY...',
-  '.........YYWKY..',
-  '...GGGG..YYWKY..',
-  '..GLLGGG.YYYYY..',
-  '.GGLGGGgG..YY...',
-  '.GGGGgGGgG.Y....',
-  'GGgGGGGGgGG.....',
-  'gGGGGGGGGgG.....',
-  '.CCCCCCCCCC.....',
-  '..YYYYYYYY......',
-  '..YYY...YYY.....',
-  '.yyy.....yyy....',
+  '.........YYYY...',
+  '........YYWWKK..',
+  '........YYWWKK..',
+  '....GGGG.YYYY...',
+  '...GLLGGG.YYY...',
+  '..GGgGGgGG.YY...',
+  '.GGGGGGGGGG.YY..',
+  '.GgGGGGGGgGGY...',
+  '.GGGGGGGGGGG....',
+  '.GgGGGGGGGgG....',
+  '..GGGGGGGGG.....',
+  '..WWWWWWWWW.....',
+  '...YY....YYY....',
+  '..yyy.....yyy...',
   '................',
   '................',
 ];
 
 const TURTLE_WALK2 = [
-  '..........YYY...',
-  '.........YYWKY..',
-  '...GGGG..YYWKY..',
-  '..GLLGGG.YYYYY..',
-  '.GGLGGGgG..YY...',
-  '.GGGGgGGgG.Y....',
-  'GGgGGGGGgGG.....',
-  'gGGGGGGGGgG.....',
-  '.CCCCCCCCCC.....',
-  '..YYYYYYYY......',
-  '...YYY.YYY......',
-  '...yyy.yyy......',
+  '.........YYYY...',
+  '........YYWWKK..',
+  '........YYWWKK..',
+  '....GGGG.YYYY...',
+  '...GLLGGG.YYY...',
+  '..GGgGGgGG.YY...',
+  '.GGGGGGGGGG.YY..',
+  '.GgGGGGGGgGGY...',
+  '.GGGGGGGGGGG....',
+  '.GgGGGGGGGgG....',
+  '..GGGGGGGGG.....',
+  '..WWWWWWWWW.....',
+  '....YY..YY......',
+  '....yy..yy......',
   '................',
   '................',
 ];
 
-// Flipped upside-down kicking legs
+// Flipped upside-down kicking legs. Drawing plants the lowest painted row on
+// the platform, so the shell rests on the ground instead of floating or sinking.
 const TURTLE_FLIP1 = [
-  '..yyy.....yyy...',
-  '...YYY...YYY....',
-  '..YYYYYYYYYY....',
-  '.CCCCCCCCCCCC...',
-  'gGGGGGGGGGGGGg..',
-  'GGgGGGGGgGGGGg..',
-  '.GGGGgGGgGGGG...',
-  '..GGLLGGGGGG....',
-  '...GGGGGGGG.....',
   '................',
   '................',
   '................',
+  '................',
+  '..yyy...yyy.....',
+  '...YYY.YYY......',
+  '...YYYYYYY......',
+  '..WWWWWWWWW.....',
+  '..GGGGGGGGG.....',
+  '.GgGGGGGGgGG....',
+  '.GGGGGGGGGG.....',
+  '..GGgGGgGG......',
+  '...GLLGGG.......',
+  '....GGGG........',
   '................',
   '................',
 ];
 
 const TURTLE_FLIP2 = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '...yy...yy......',
+  '...YYY.YYY......',
+  '...YYYYYYY......',
+  '..WWWWWWWWW.....',
+  '..GGGGGGGGG.....',
+  '.GgGGGGGGgGG....',
+  '.GGGGGGGGGG.....',
+  '..GGgGGgGG......',
+  '...GLLGGG.......',
+  '....GGGG........',
+  '................',
+  '................',
+];
+
+const SPIKEY_PAL = {
+  R: '#e11d2e',
+  r: '#9f1239',
+  L: '#fecaca',
+  Y: '#facc15',
+  y: '#ca8a04',
+  C: '#fef08a',
+  W: '#ffffff',
+  K: '#111827',
+};
+
+// 16x16 spiked turtle facing right: yellow head, red shell, white rim,
+// and exactly three white spikes, with one large spike in the middle.
+const SPIKEY_WALK1 = [
+  '.......WW.......',
+  '......WWWW......',
+  '..W...WWWW...W..',
+  '.WWW..WWWW..WWW.',
+  'WWRRRRRRRRRRRRRW',
+  '.RRLLRRRRRRRRRr.',
+  'WWWWWWWWWWWW.YY.',
+  '.WWWWWWWWWW.YWKY',
+  '..YYYYYYYY..YYYY',
+  '..YYY...YYY..Y..',
+  '.yyy.....yyy....',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
+const SPIKEY_WALK2 = [
+  '.......WW.......',
+  '......WWWW......',
+  '..W...WWWW...W..',
+  '.WWW..WWWW..WWW.',
+  'WWRRRRRRRRRRRRRW',
+  '.RRLLRRRRRRRRRr.',
+  'WWWWWWWWWWWW.YY.',
+  '.WWWWWWWWWW.YWKY',
+  '..YYYYYYYY..YYYY',
+  '...YYY.YYY...Y..',
+  '...yyy.yyy......',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
+const SPIKEY_FLIP1 = [
+  '..yyy.....yyy...',
+  '...YYY...YYY....',
+  '..YYYYYYYYYY....',
+  '.WWWWWWWWWWWW...',
+  'WWRRRRRRRRRRRRRW',
+  '.WWW..WWWW..WWW.',
+  '..W...WWWW...W..',
+  '......WWWW......',
+  '.......WW.......',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
+const SPIKEY_FLIP2 = [
   '....yyy.yyy.....',
   '...YYY...YYY....',
   '..YYYYYYYYYY....',
-  '.CCCCCCCCCCCC...',
-  'gGGGGGGGGGGGGg..',
-  'GGgGGGGGgGGGGg..',
-  '.GGGGgGGgGGGG...',
-  '..GGLLGGGGGG....',
-  '...GGGGGGGG.....',
+  '.WWWWWWWWWWWW...',
+  'WWRRRRRRRRRRRRRW',
+  '.WWW..WWWW..WWW.',
+  '..W...WWWW...W..',
+  '......WWWW......',
+  '.......WW.......',
   '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
+// Flipped and about to re-awaken: the three spikes start turning back up.
+const SPIKEY_WARN1 = [
+  '.......WW.......',
+  '......WWWW......',
+  '..W...WWWW...W..',
+  '..yyy.....yyy...',
+  '...YYY...YYY....',
+  '..YYYYYYYYYY....',
+  '.WWWWWWWWWWWW...',
+  'WWRRRRRRRRRRRRRW',
+  '.WWW..WWWW..WWW.',
+  '..W...WWWW...W..',
+  '......WWWW......',
+  '.......WW.......',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
+const SPIKEY_WARN2 = [
+  '......WW........',
+  '.....WWWW.......',
+  '.W...WWWW....W..',
+  '....yyy.yyy.....',
+  '...YYY...YYY....',
+  '..YYYYYYYYYY....',
+  '.WWWWWWWWWWWW...',
+  'WWRRRRRRRRRRRRRW',
+  '.WWW..WWWW..WWW.',
+  '..W...WWWW...W..',
+  '......WWWW......',
+  '.......WW.......',
   '................',
   '................',
   '................',
@@ -390,78 +545,114 @@ const TURTLE_FLIP2 = [
 
 // Spinning shell (14x12)
 const SHELL_SPIN1 = [
-  '...GGGGGGGG...',
-  '..GLLGGGGGGG..',
-  '.GGLGGgGGGGgG.',
-  'GGGGgGGGGgGGGG',
-  'GGgGGGGgGGGGgG',
-  'gGGGGGGGGGGGGg',
-  'CCCCCCCCCCCCCC',
-  '.CCCCCCCCCCCC.',
-  '..gggggggggg..',
+  '....GGGGGG....',
+  '...GLLGGGGG...',
+  '..GGgGGgGGG...',
+  '.GGGGGGGGGGG..',
+  '.GgGGGGGGgGG..',
+  '..GGGGGGGGG...',
+  '..WWWWWWWWW...',
+  '...WWWWWWW....',
+  '..............',
   '..............',
   '..............',
   '..............',
 ];
 
 const SHELL_SPIN2 = [
-  '...GGGGGGGG...',
-  '..GGGGGGLLGG..',
-  '.GgGGGGgGGLGG.',
-  'GGGGgGGGGgGGGG',
-  'GgGGGGgGGGGgGG',
-  'gGGGGGGGGGGGGg',
-  'CCCCCCCCCCCCCC',
-  '.CCCCCCCCCCCC.',
-  '..gggggggggg..',
+  '....GGGGGG....',
+  '...GGGGLLGG...',
+  '..GGgGGgGGG...',
+  '.GGGGGGGGGGG..',
+  '.gGGGGGGgGGG..',
+  '..GGGGGGGGG...',
+  '..WWWWWWWWW...',
+  '...WWWWWWW....',
+  '..............',
   '..............',
   '..............',
   '..............',
 ];
 
-// Flame palette & 12x14 sprites (classic purple/cyan arcade fireball from screenshot!)
+// 12x14 fireball facing right: yellow core, orange body, red flame tips.
 const FLAME_PAL = {
-  C: '#67e8f9',
-  B: '#38bdf8',
-  P: '#7c3aed',
-  p: '#4c1d95',
-  W: '#ffffff',
-  M: '#f472b6',
+  Y: '#fde047',
+  O: '#f97316',
+  R: '#ef4444',
+  r: '#b91c1c',
+  W: '#fff7ed',
 };
 
+// Round fireball. The silhouette stays circular while the hot core swirls.
 const FLAME_1 = [
-  '.....C......',
-  '....CB.C....',
-  '...CCBCC....',
-  '..CPPBPPP...',
-  '..PPPPPPP...',
-  '.PPWPPPWPP..',
-  '.PPWPPPWPP..',
-  '.PPPPPPPPP..',
-  '.PPPMMMPPP..',
-  '.PPpPMPpPP..',
-  '..PPPPPPP...',
-  '..ppPPPpp...',
+  '....RRRR....',
+  '..RROOOORR..',
+  '.ROOYYYYOOR.',
+  '.ROYYWWYYOR.',
+  'ROOYWWWWYOOR',
+  'ROOYYWWYYOOR',
+  '.ROOYYYYOOR.',
+  '.RROOOOOORR.',
+  '..RROOOORR..',
+  '....RRRR....',
+  '............',
+  '............',
   '............',
   '............',
 ];
 
 const FLAME_2 = [
-  '......C.....',
-  '...C.BC.....',
-  '...CCBCC....',
-  '..PPPBCPP...',
-  '..PPPPPPP...',
-  '.PPWPPPWPP..',
-  '.PPWPPPWPP..',
-  '.PPPPPPPPP..',
-  '.PPpMMMpPP..',
-  '.PPPMMMPPP..',
-  '..PPPPPPP...',
-  '..ppPPPpp...',
+  '....RRRR....',
+  '..RROOOORR..',
+  '.ROOYYYYOOR.',
+  '.ROOYYWWYOR.',
+  'ROOOYWWWWYOR',
+  'ROOOYYWWYOOR',
+  '.ROOYYYYOOR.',
+  '.RROOOOOORR.',
+  '..RROOOORR..',
+  '....RRRR....',
+  '............',
+  '............',
   '............',
   '............',
 ];
+
+const FLAME_3 = [
+  '....RRRR....',
+  '..RROOOORR..',
+  '.ROOYYYYOOR.',
+  '.ROYYWWYYOR.',
+  'ROOYYWWYYOOR',
+  'ROOYWWWWYOOR',
+  '.ROYWWYYOOR.',
+  '.RROOOOOORR.',
+  '..RROOOORR..',
+  '....RRRR....',
+  '............',
+  '............',
+  '............',
+  '............',
+];
+
+const FLAME_4 = [
+  '....RRRR....',
+  '..RROOOORR..',
+  '.ROOYYYYOOR.',
+  '.ROYWWYYOOR.',
+  'ROYWWWWYOOOR',
+  'ROOYWWYYOOOR',
+  '.ROOYYYYOOR.',
+  '.RROOOOOORR.',
+  '..RROOOORR..',
+  '....RRRR....',
+  '............',
+  '............',
+  '............',
+  '............',
+];
+
+const FLAME_FRAMES = [FLAME_1, FLAME_2, FLAME_3, FLAME_4];
 
 // Cache baked pixel art onto tiny offscreen canvases for blazing-fast integer blits
 const spriteCache = new Map();
@@ -488,6 +679,7 @@ function bakeSprite(key, rows, palette, flipX = false) {
     }
   }
 
+  canvas.footRow = lowestOpaqueRow(rows);
   spriteCache.set(cacheKey, canvas);
   return canvas;
 }
@@ -592,31 +784,22 @@ function drawPipeSegment(ctx, x, y, w, h, verticalHighlight = false, flash = 0) 
 }
 
 function drawPipes(ctx, flashes) {
-  // Top-left curved green pipe
+  // Top-left straight pipe, same shape as the bottom pipe
   {
     const f = flashes.topLeft;
-    // Wall horizontal entry (lower)
-    drawPipeSegment(ctx, 0, 32, 22, 16, false, f);
-    // Vertical bend upward
-    drawPipeSegment(ctx, 14, 24, 14, 24, true, f);
-    // Upper horizontal exit
-    drawPipeSegment(ctx, 20, 24, 18, 16, false, f);
-    // Flared mouth lip facing right
-    drawPipeSegment(ctx, 36, 22, 6, 20, true, f);
-    // Dark inner opening
+    drawPipeSegment(ctx, 0, PIPES.topLeft.y + 2, 26, 18, false, f);
+    drawPipeSegment(ctx, 25, PIPES.topLeft.y, 7, 22, true, f);
     ctx.fillStyle = '#052e16';
-    ctx.fillRect(41, 24, 1, 16);
+    ctx.fillRect(31, PIPES.topLeft.y + 2, 1, 18);
   }
 
-  // Top-right curved green pipe (mirrored)
+  // Top-right straight pipe, same shape as the bottom pipe
   {
     const f = flashes.topRight;
-    drawPipeSegment(ctx, GAME_W - 22, 32, 22, 16, false, f);
-    drawPipeSegment(ctx, GAME_W - 28, 24, 14, 24, true, f);
-    drawPipeSegment(ctx, GAME_W - 38, 24, 18, 16, false, f);
-    drawPipeSegment(ctx, GAME_W - 42, 22, 6, 20, true, f);
+    drawPipeSegment(ctx, GAME_W - 26, PIPES.topRight.y + 2, 26, 18, false, f);
+    drawPipeSegment(ctx, GAME_W - 32, PIPES.topRight.y, 7, 22, true, f);
     ctx.fillStyle = '#052e16';
-    ctx.fillRect(GAME_W - 42, 24, 1, 16);
+    ctx.fillRect(GAME_W - 32, PIPES.topRight.y + 2, 1, 18);
   }
 
   // Bottom-left horizontal pipe resting on brick floor
@@ -688,19 +871,23 @@ function drawMushroom(ctx, mushroom) {
   drawWrapped(ctx, mushroom.x, mushroom.w, (rx) => {
     const x = Math.round(rx);
     const y = Math.round(mushroom.y);
+    // Wide cap and a thick stem so the mushroom reads as fat.
     ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(x + 3, y + 6, 6, 6);
+    ctx.fillRect(x + 4, y + 7, 8, 5);
     ctx.fillStyle = '#fecaca';
-    ctx.fillRect(x + 4, y + 7, 2, 4);
+    ctx.fillRect(x + 5, y + 8, 2, 3);
     ctx.fillStyle = '#dc2626';
-    ctx.fillRect(x + 1, y + 2, 10, 5);
-    ctx.fillRect(x + 2, y + 1, 8, 1);
+    ctx.fillRect(x + 3, y + 1, 10, 1);
+    ctx.fillRect(x + 1, y + 2, 14, 1);
+    ctx.fillRect(x, y + 3, 16, 3);
+    ctx.fillRect(x + 1, y + 6, 14, 1);
     ctx.fillStyle = '#fef2f2';
-    ctx.fillRect(x + 3, y + 3, 2, 2);
+    ctx.fillRect(x + 3, y + 3, 3, 2);
     ctx.fillRect(x + 7, y + 2, 2, 2);
+    ctx.fillRect(x + 10, y + 4, 3, 2);
     ctx.fillStyle = '#111827';
-    ctx.fillRect(x + 4, y + 8, 1, 1);
-    ctx.fillRect(x + 7, y + 8, 1, 1);
+    ctx.fillRect(x + 6, y + 8, 1, 2);
+    ctx.fillRect(x + 9, y + 8, 1, 2);
   });
 }
 
@@ -776,24 +963,63 @@ function drawTurtle(ctx, t, elapsed) {
 
   drawWrapped(ctx, t.x, t.w, (rx) => {
     const dx = rx - Math.floor((sprite.width - t.w) / 2) + shakeX;
-    const dy = Math.round(t.y + t.h - sprite.height + 2);
+    const dy = groundedSpriteY(t.y, t.h, sprite.footRow);
 
     // Speed trail behind sliding shells!
     if (t.state === 'shell') {
-      ctx.fillStyle = t.kind === 'red' ? 'rgba(239,68,68,0.35)' : 'rgba(250,204,21,0.32)';
-      ctx.fillRect(dx - t.dir * 5, dy + 3, 5, 5);
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.fillRect(dx - t.dir * 9, dy + 4, 4, 3);
+      if (t.kind === 'gold') {
+        ctx.fillStyle = 'rgba(253,224,71,0.85)';
+        ctx.fillRect(dx - t.dir * 6, dy + 2, 6, 6);
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(dx - t.dir * 11, dy + 4, 3, 3);
+        ctx.fillRect(dx - t.dir * 15, dy + 2, 2, 2);
+      } else {
+        ctx.fillStyle = t.kind === 'red' ? 'rgba(239,68,68,0.35)' : 'rgba(250,204,21,0.32)';
+        ctx.fillRect(dx - t.dir * 5, dy + 3, 5, 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(dx - t.dir * 9, dy + 4, 4, 3);
+      }
     }
 
     ctx.drawImage(sprite, dx, dy);
+  });
+}
 
-    // Enraged aura glint
-    if (t.enraged && t.state === 'walk' && Math.floor(elapsed * 12) % 2 === 0) {
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(dx + 5, dy - 2, 2, 2);
-      ctx.fillRect(dx + 9, dy - 3, 2, 2);
+function drawSpikey(ctx, s, elapsed) {
+  if (s.state === 'dead') return;
+  const flipX = s.dir < 0;
+  let sprite;
+  let shakeX = 0;
+
+  if (s.state === 'flipped') {
+    const warn = s.flippedTimer < PHYSICS.flippedWarnTime;
+    const urgent = s.flippedTimer < 0.7;
+    const frame = Math.floor(elapsed * (warn ? 16 : 6)) % 2;
+    if (warn) shakeX = Math.sin(elapsed * (urgent ? 70 : 45)) > 0 ? 1 : -1;
+    // Blink faster as the wake-up gets closer so the re-awaken is obvious.
+    if (warn && Math.floor(elapsed * (urgent ? 18 : 10)) % 2 === 0) {
+      return;
     }
+    sprite = bakeSprite(
+      warn ? `spikey_warn_${frame}` : `spikey_flip_${frame}`,
+      warn ? (frame === 0 ? SPIKEY_WARN1 : SPIKEY_WARN2) : (frame === 0 ? SPIKEY_FLIP1 : SPIKEY_FLIP2),
+      SPIKEY_PAL,
+      false
+    );
+  } else {
+    const frame = Math.floor(s.walkPhase) % 2;
+    sprite = bakeSprite(
+      `spikey_walk_${frame}`,
+      frame === 0 ? SPIKEY_WALK1 : SPIKEY_WALK2,
+      SPIKEY_PAL,
+      flipX
+    );
+  }
+
+  drawWrapped(ctx, s.x, s.w, (rx) => {
+    const dx = rx - Math.floor((sprite.width - s.w) / 2) + shakeX;
+    const dy = groundedSpriteY(s.y, s.h, sprite.footRow);
+    ctx.drawImage(sprite, dx, dy);
   });
 }
 
@@ -808,7 +1034,7 @@ function drawPlayer(ctx, p, elapsed, ready = false) {
   }
 
   const pal = p.id === 0 ? P1_PAL : P2_PAL;
-  const flipX = p.facing < 0;
+  const flipX = p.facing > 0;
 
   const big = Boolean(p.big) && !p.dead && p.stunTimer <= 0;
   let rows = big ? PLUMBER_BIG_IDLE : PLUMBER_IDLE;
@@ -852,16 +1078,8 @@ function drawPlayer(ctx, p, elapsed, ready = false) {
     }
 
     const dx = rx - Math.floor((sprite.width - p.w) / 2);
-    const dy = Math.round(p.y + p.h - sprite.height);
+    const dy = groundedSpriteY(p.y, p.h, sprite.footRow);
     ctx.drawImage(sprite, dx, dy);
-
-    // Subtle P1/P2 marker pixel pip above head during hectic scrambles
-    if (!p.dead) {
-      ctx.fillStyle = p.color;
-      ctx.fillRect(rx + 5, Math.round(p.y) - 4, 4, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(rx + 6, Math.round(p.y) - 3, 2, 1);
-    }
 
     // Stunned spinning stars above head
     if (p.stunTimer > 0 && !p.dead) {
@@ -883,18 +1101,27 @@ function drawFlame(ctx, f, elapsed) {
   if (f.warmTimer > 0) {
     // Telegraph ember flicker before active
     if (Math.floor(elapsed * 16) % 2 === 0) {
-      ctx.fillStyle = '#a855f7';
+      ctx.fillStyle = '#f97316';
       ctx.fillRect(Math.round(f.x + 3), Math.round(f.y + 4), 6, 6);
-      ctx.fillStyle = '#67e8f9';
+      ctx.fillStyle = '#fde047';
       ctx.fillRect(Math.round(f.x + 5), Math.round(f.y + 6), 2, 2);
     }
     return;
   }
 
-  const frame = Math.floor(elapsed * 12) % 2;
-  const sprite = bakeSprite(`flame_${frame}`, frame === 0 ? FLAME_1 : FLAME_2, FLAME_PAL, f.dir < 0);
+  // Advance the swirl with both time and travel so the fire keeps spinning as it moves.
+  const frame = Math.floor(elapsed * 18 + f.x * 0.2) % FLAME_FRAMES.length;
+  const sprite = bakeSprite(`flame_${frame}`, FLAME_FRAMES[frame], FLAME_PAL, f.dir < 0);
   drawWrapped(ctx, f.x, f.w, (rx) => {
-    ctx.drawImage(sprite, rx, Math.round(f.y));
+    const y = Math.round(f.y);
+    // Dying embers stay close to the ball and nearly black, so they do not read as a tail.
+    const trailX = f.dir > 0 ? rx - 2 : rx + f.w;
+    const trailY = y + 5 + (frame % 2);
+    ctx.fillStyle = '#1a120e';
+    ctx.fillRect(trailX, trailY, 2, 2);
+    ctx.fillStyle = '#3a2418';
+    ctx.fillRect(trailX + (f.dir > 0 ? -2 : 2), trailY + 1, 1, 1);
+    ctx.drawImage(sprite, rx, y);
   });
 }
 
@@ -939,6 +1166,12 @@ function drawHud(ctx, state) {
     ctx.fillText(`KO:${p1.stats.kos}`, p1LivesX, 3);
   }
 
+  const p1SizeX = state.mode.lives > 0
+    ? p1LivesX + state.mode.lives * 7 + 2
+    : p1LivesX + Math.ceil(ctx.measureText(`KO:${p1.stats.kos}`).width) + 4;
+  ctx.fillStyle = p1.big ? '#fca5a5' : '#94a3b8';
+  ctx.fillText(p1.big ? 'BIG' : 'SML', p1SizeX, 3);
+
   // Center indicator (Timer or Goal)
   ctx.textAlign = 'center';
   if (state.mode.timeLimit > 0) {
@@ -947,6 +1180,9 @@ function drawHud(ctx, state) {
     const s = String(secs % 60).padStart(2, '0');
     ctx.fillStyle = secs <= 15 ? '#f87171' : '#38bdf8';
     ctx.fillText(`${m}:${s}`, GAME_W / 2, 3);
+  } else if (state.mode.kickCoinsOnly) {
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('KICK', GAME_W / 2, 3);
   } else if (state.mode.coinGoal > 0) {
     ctx.fillStyle = '#fb923c';
     ctx.fillText('CLASH', GAME_W / 2, 3);
@@ -987,6 +1223,13 @@ function drawHud(ctx, state) {
     ctx.fillStyle = '#94a3b8';
     ctx.fillText(`KO:${p2.stats.kos}`, p2CoinX - 7, 3);
   }
+
+  const p2SizeRight = state.mode.lives > 0
+    ? (p2CoinX - 12) - state.mode.lives * 7 - 4
+    : p2CoinX - 7 - Math.ceil(ctx.measureText(`KO:${p2.stats.kos}`).width) - 4;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = p2.big ? '#86efac' : '#94a3b8';
+  ctx.fillText(p2.big ? 'BIG' : 'SML', p2SizeRight, 3);
 
   // Subtle divider line
   ctx.fillStyle = '#1e293b';
@@ -1044,12 +1287,19 @@ export function renderGame(ctx, state) {
     }
   }
 
+  for (const s of state.spikeys || []) {
+    drawSpikey(ctx, s, state.elapsed);
+  }
+
   // Sewer flames
   for (const f of state.flames) {
     drawFlame(ctx, f, state.elapsed);
   }
 
-  // Players
+  // Pipes cover the edges so turtles and coins emerge from inside them.
+  drawPipes(ctx, state.pipeFlashes);
+
+  // Players stand in front of the pipes.
   for (const p of state.players) {
     drawPlayer(ctx, p, state.elapsed, state.phase === 'ready');
   }
@@ -1060,9 +1310,6 @@ export function renderGame(ctx, state) {
       drawTurtle(ctx, t, state.elapsed);
     }
   }
-
-  // Pipes drawn over edges so turtles/coins emerge cleanly from inside!
-  drawPipes(ctx, state.pipeFlashes);
 
   // Particles
   for (const pt of state.particles) {
@@ -1090,14 +1337,26 @@ export function renderGame(ctx, state) {
 
   if (state.phase === 'ready') {
     const label = state.readyTimer > 0.45 ? String(Math.max(1, Math.ceil(state.readyTimer - 0.45))) : 'GO!';
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(0, 96, GAME_W, 42);
-    ctx.font = 'bold 22px monospace';
+    const showGoal = Boolean(state.showGoal && state.mode.goalHint);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillRect(0, showGoal ? 78 : 96, GAME_W, showGoal ? 68 : 42);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    if (showGoal) {
+      ctx.font = 'bold 8px monospace';
+      ctx.fillStyle = '#000000';
+      ctx.fillText(state.mode.name.toUpperCase(), GAME_W / 2 + 1, 91);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(state.mode.name.toUpperCase(), GAME_W / 2, 90);
+      ctx.fillStyle = '#000000';
+      ctx.fillText(state.mode.goalHint, GAME_W / 2 + 1, 105);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(state.mode.goalHint, GAME_W / 2, 104);
+    }
+    ctx.font = 'bold 22px monospace';
     ctx.fillStyle = '#000000';
-    ctx.fillText(label, GAME_W / 2 + 1, 118);
+    ctx.fillText(label, GAME_W / 2 + 1, showGoal ? 128 : 118);
     ctx.fillStyle = label === 'GO!' ? '#86efac' : '#fde047';
-    ctx.fillText(label, GAME_W / 2, 117);
+    ctx.fillText(label, GAME_W / 2, showGoal ? 127 : 117);
   }
 }

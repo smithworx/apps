@@ -1,8 +1,8 @@
-import { GAME_W, GAME_H, MODES, SERIES_TARGET } from './constants.js?v=duck';
-import { createGameState, stepGame, spawnTurtle, spawnCoin } from './engine.js?v=duck';
-import { createBotController } from './ai.js?v=duck';
-import { renderGame } from './sprites.js?v=duck';
-import { createAudio } from './audio.js?v=duck';
+import { GAME_W, GAME_H, MODES, SERIES_TARGET } from './constants.js?v=turtlehit1';
+import { createGameState, stepGame, spawnTurtle, spawnSpikey, spawnCoin } from './engine.js?v=turtlehit1';
+import { createBotController } from './ai.js?v=turtlehit1';
+import { renderGame } from './sprites.js?v=turtlehit1';
+import { createAudio } from './audio.js?v=turtlehit1';
 
 const STORAGE_KEY = 'shellbros_prefs_v1';
 
@@ -221,9 +221,14 @@ function initAttractMode() {
   syncTouchUI();
 
   gameState = createGameState({ mode: prefs.mode, attract: true });
-  spawnTurtle(gameState, { fromLeft: true, kind: 'green' });
-  spawnTurtle(gameState, { fromLeft: false, kind: 'red' });
-  spawnCoin(gameState, { fromLeft: true });
+  if (gameState.mode.kickCoinsOnly) {
+    spawnSpikey(gameState, { fromLeft: true });
+    spawnTurtle(gameState, { x: 280, y: 172 - 14, vx: -42, vy: 0, kind: 'green' });
+  } else {
+    spawnTurtle(gameState, { fromLeft: true, kind: 'green' });
+    spawnTurtle(gameState, { fromLeft: false, kind: 'red' });
+    spawnCoin(gameState, { fromLeft: true });
+  }
   attractBots = [createBotController('normal'), createBotController('normal')];
 }
 
@@ -236,7 +241,13 @@ function startMatch() {
   btnPause.hidden = false;
   btnPause.textContent = 'Pause';
 
-  gameState = createGameState({ mode: prefs.mode, attract: false, countdown: true });
+  const firstMatch = series.p1 === 0 && series.p2 === 0;
+  gameState = createGameState({
+    mode: prefs.mode,
+    attract: false,
+    countdown: true,
+    showGoal: firstMatch,
+  });
 
   cpuBot = createBotController(prefs.cpu);
   cpuBot2 = createBotController(prefs.cpu);
@@ -297,6 +308,7 @@ function showVictory() {
     ['Coins', p1.coins, p2.coins],
     ['Shell KOs', p1.stats.kos, p2.stats.kos],
     ['Shells Kicked', p1.stats.shellsKicked, p2.stats.shellsKicked],
+    ['Turtle Flips', p1.stats.flips, p2.stats.flips],
     ['Floor Bumps', p1.stats.bumps, p2.stats.bumps],
     ['Head Stomps', p1.stats.stomps, p2.stats.stomps],
   ];
@@ -322,6 +334,7 @@ document.querySelectorAll('#mode-grid .choice-card').forEach((btn) => {
     savePrefs();
     resetSeries();
     syncPrefsUI();
+    if (uiScreen === 'title') initAttractMode();
   });
 });
 
