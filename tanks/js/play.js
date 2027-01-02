@@ -25,6 +25,30 @@
 
   const send = (m) => { if (conn && conn.open) { try { conn.send(m); } catch (e) { /* ignore */ } } };
   const sendInput = () => send({ t: "input", ...input });
+  const VIEWPORT = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+
+  function resetZoom() {
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return;
+    meta.setAttribute("content", "width=device-width, initial-scale=1");
+    requestAnimationFrame(() => meta.setAttribute("content", VIEWPORT));
+  }
+
+  function lockGestures() {
+    const block = (e) => e.preventDefault();
+    document.addEventListener("gesturestart", block, { passive: false });
+    document.addEventListener("gesturechange", block, { passive: false });
+    document.addEventListener("gestureend", block, { passive: false });
+    document.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+    if (window.visualViewport) {
+      visualViewport.addEventListener("resize", () => {
+        if (document.body.classList.contains("playing") && visualViewport.scale > 1.02) resetZoom();
+      });
+    }
+  }
 
   function connect(code, name) {
     saved = { code, name, pid: saved && saved.code === code ? saved.pid : null, scheme };
@@ -60,13 +84,13 @@
 
   function dial() {
     if (conn) { try { conn.close(); } catch (e) { /* ignore */ } }
-    const c = peer.connect(ID_PREFIX + saved.code, { reliable: true });
+    const c = peer.connect(ID_PREFIX + saved.code, { reliable: true, serialization: "json" });
     conn = c;
     c.on("open", () => { lastMsg = Date.now(); c.send({ t: "hello", name: saved.name, pid: saved.pid }); });
     c.on("data", onData);
     c.on("close", () => { if (conn === c) lost(1200); });
     c.on("error", () => { if (conn === c) lost(2000); });
-    setTimeout(() => { if (conn === c && !c.open) lost(1500); }, 12000);
+    setTimeout(() => { if (conn === c && (!c.open || !view)) lost(1500, true); }, 12000);
   }
 
   function lost(delay, rebuild) {
@@ -149,13 +173,23 @@
 
   function joinHtml() {
     const params = new URLSearchParams(location.search);
-    const code = TankEngine.cleanCode(params.get("c") || (saved && saved.code) || "");
+    const urlCode = TankEngine.cleanCode(params.get("c") || "");
+    const code = urlCode || TankEngine.cleanCode((saved && saved.code) || "");
+    const name = (saved && saved.name) || "";
+    const canRejoin = !!(saved && saved.code && saved.name);
+    const codeField = urlCode
+      ? `<div class="join-code-lock"><span class="muted">Game</span><b>${esc(urlCode)}</b><input id="cd" type="hidden" value="${esc(urlCode)}" /></div>`
+      : `<div><label for="cd">Game code</label><input id="cd" class="code" maxlength="4" value="${esc(code)}" placeholder="ABCD" autocapitalize="characters" autocorrect="off" spellcheck="false" /></div>`;
+    const rejoin = canRejoin && !urlCode
+      ? `<button class="btn wide good" type="button" id="rejoinBtn">Rejoin ${esc(saved.code)} as ${esc(saved.name)}</button>`
+      : "";
     return `<div class="screen">
-      <div class="phone-hero"><h1>Tanks</h1><p class="muted">Drive. Aim. Fire.</p></div>
+      <div class="phone-hero"><h1>Tanks</h1><p class="muted">${urlCode ? "Scan worked. Enter your name to join." : "Drive. Aim. Fire."}</p></div>
+      ${rejoin}
       <form class="phone-card" id="jf" autocomplete="off">
-        <div><label for="nm">Your name</label><input id="nm" maxlength="14" value="${esc((saved && saved.name) || "")}" placeholder="e.g. Captain" /></div>
-        <div><label for="cd">Game code</label><input id="cd" class="code" maxlength="4" value="${code}" placeholder="ABCD" autocapitalize="characters" autocorrect="off" spellcheck="false" /></div>
-        <button class="btn wide" type="submit">Join battle</button>
+        <div><label for="nm">Your name</label><input id="nm" type="text" maxlength="14" value="${esc(name)}" placeholder="e.g. Captain" autocomplete="nickname" /></div>
+        ${codeField}
+        <button class="btn wide" type="submit">${urlCode ? "Join " + esc(urlCode) : "Join battle"}</button>
         <p class="msg" id="jm">${esc(joinMsg)}</p>
       </form>
     </div>`;
@@ -174,7 +208,8 @@
     const v = view;
     const app = $("#app");
     const practicing = !!(v.practice && v.phase === "playing");
-    const playing = practicing || (!v.lobby && ["countdown", "playing", "roundEnd"].includes(v.phase));
+    const waitingSeat = !!(v.you && v.you.inArena === false && !v.lobby && !v.practice);
+    const playing = !waitingSeat && (practicing || (!v.lobby && ["countdown", "playing", "roundEnd"].includes(v.phase)));
     document.body.classList.toggle("playing", playing && status === "in");
     paintScheme();
 
@@ -196,6 +231,12 @@
       paintHud(v);
       paintPracticeBar(v);
       overlay(v);
+      return;
+    }
+    if (waitingSeat) {
+      document.body.classList.remove("playing");
+      const next = v.phase === "matchEnd" ? "You'll join when the next match starts." : "You're in. You'll spawn next round.";
+      app.innerHTML = `<div class="screen"><div class="phone-card center"><p style="font-size:22px">${esc(v.you.name)}</p><p>${next}</p><p class="muted">Keep this page open.</p></div></div>`;
       return;
     }
     const bar = $("#practiceBar");
@@ -450,6 +491,7 @@
     const tm = e.target.closest("[data-team]");
     if (tm) { send({ t: "team", team: Number(tm.dataset.team) }); return; }
     if (e.target.id === "readyBtn" && view && view.you) send({ t: "ready", ready: !view.you.ready });
+    if (e.target.id === "rejoinBtn" && saved && saved.code && saved.name) connect(saved.code, saved.name);
   });
   document.addEventListener("click", (e) => {
     if (e.target.id === "schemeBtn") {
@@ -471,8 +513,10 @@
     if (e.target.id === "cd") e.target.value = TankEngine.cleanCode(e.target.value);
   });
 
+  lockGestures();
   paintScheme();
   const urlCode = TankEngine.cleanCode(new URLSearchParams(location.search).get("c") || "");
   if (saved && saved.pid && saved.code && (!urlCode || urlCode === saved.code)) connect(saved.code, saved.name);
+  else if (urlCode && saved && saved.name && saved.code === urlCode) connect(urlCode, saved.name);
   else render();
 })();

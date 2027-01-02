@@ -1187,6 +1187,7 @@
         rank: ranked.indexOf(p) + 1,
         total: match.players.length,
         alive: t ? t.alive : true,
+        inArena: !!t,
         hp: t ? t.hp : match.maxHp,
         maxHp: t ? t.maxHp : match.maxHp,
         ammo: t ? t.ammo : MAX_AMMO,

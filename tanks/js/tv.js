@@ -201,22 +201,16 @@
     let p = m.pid && match.players.find((x) => x.id === m.pid && !x.bot);
     if (!p) {
       if (C.phase === "setup") return void c.send({ t: "closed", why: "This game is not open yet." });
-      if (match.phase === "matchEnd") return void c.send({ t: "closed", why: "This match is over." });
-      if (C.phase !== "lobby" && match.phase !== "lobby" && match.phase !== "countdown" && match.players.length >= 1) {
-        // Allow mid-round join only in deathmatch, seated if a slot is open.
-        if (match.mode !== "deathmatch") {
-          return void c.send({ t: "closed", why: "A round is in progress. Wait for the next match." });
-        }
-      }
       if (match.players.length >= MAX_PLAYERS) return void c.send({ t: "closed", why: "This game is full (8 tanks)." });
       let name = String(m.name || "").trim().slice(0, 14) || "Tank " + (match.players.length + 1);
       const base = name;
       for (let k = 2; match.players.some((x) => x.name.toLowerCase() === name.toLowerCase()); k++) name = base + " " + k;
       p = TankEngine.addPlayer(match, { id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 99), name, bot: false });
       if (!p) return void c.send({ t: "closed", why: "This game is full." });
-      if (match.practice || (match.mode === "deathmatch" && (match.phase === "playing" || match.phase === "countdown"))) {
-        TankEngine.spawnPlayer(match, p.id);
-      }
+      const seatNow = match.practice
+        || match.phase === "countdown"
+        || (match.mode === "deathmatch" && match.phase === "playing");
+      if (seatNow) TankEngine.spawnPlayer(match, p.id);
       if (C.phase === "lobby") syncPractice();
       Sfx.join();
       save();
@@ -369,7 +363,12 @@
     conns.clear();
     match = null;
     brains.clear();
-    C = defaultCfg();
+    C = {
+      ...C,
+      code: TankEngine.genCode(),
+      phase: "setup",
+      roster: [],
+    };
     resuming = false;
     save();
     render();
@@ -617,10 +616,19 @@
     return new URL("play.html?c=" + C.code, location.href).href;
   }
 
+  function qrSvg(cell) {
+    try {
+      const q = qrcode(0, "M");
+      q.addData(joinUrl());
+      q.make();
+      return q.createSvgTag({ cellSize: cell || 4, margin: 2, scalable: true });
+    } catch (e) {
+      return "";
+    }
+  }
+
   function lobbyHtml() {
     const url = joinUrl();
-    let qr = "";
-    try { const q = qrcode(0, "M"); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { /* code only */ }
     const mapName = C.mapId === "random" ? "Random arenas" : TankMaps.getMap(C.mapId).name;
     const mode = C.mode === "lts" ? `Last Tank Standing · ${C.rounds} rounds` : `Deathmatch · ${C.dmTime / 60} min`;
     const teams = C.teams ? " · Teams" : "";
@@ -628,12 +636,12 @@
       <div class="bar"><div class="logo">Tanks</div><div class="sub">${esc(mode)}${teams} · ${esc(mapName)}</div></div>
       <div class="lobby-grid">
         <div class="join-box">
-          <div class="qr">${qr}</div>
+          <div class="qr">${qrSvg(5)}</div>
           <div class="room-code">${C.code}</div>
           <div class="join-url">${esc(url.replace(/^https?:\/\//, "").replace(/\?.*/, ""))}</div>
         </div>
         <div class="roster-col">
-          <p class="sub" style="font-size:20px"><b>Scan the code</b> with your phone camera, or open the link and type the code.</p>
+          <p class="sub lobby-scan"><b>Scan to join</b> with a phone camera.</p>
           <div class="pgrid ${C.teams ? "teams" : ""}" id="players">${rosterHtml()}</div>
           <p class="lobby-status" id="lobbyStatus">${lobbyStatusText()}</p>
           <div class="lobby-actions">
@@ -655,9 +663,6 @@
   }
 
   function practiceHtml() {
-    const url = joinUrl();
-    let qr = "";
-    try { const q = qrcode(0, "M"); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }); } catch (e) { /* code only */ }
     return `
       <div class="hud-bar">
         <div class="hud-left">
@@ -677,7 +682,7 @@
           <canvas id="arena"></canvas>
           <div class="kill-feed" id="killFeed"></div>
           <div class="practice-join">
-            <div class="qr tiny">${qr}</div>
+            <div class="qr tiny">${qrSvg(3)}</div>
             <div>
               <div class="room-code mini">${C.code}</div>
               <div class="sub" id="lobbyStatus">${lobbyStatusText()}</div>
@@ -765,6 +770,10 @@
           <div class="kill-feed" id="killFeed"></div>
           <div class="center-banner" id="centerBanner"></div>
           <div id="sudden" hidden class="sudden-pill">Sudden death</div>
+          <div class="arena-join">
+            <div class="qr tiny">${qrSvg(3)}</div>
+            <div class="room-code mini">${C.code}</div>
+          </div>
         </div>
       </div>`;
   }
@@ -777,6 +786,13 @@
       <div class="podium-wrap">
         <div class="podium">${step(ranked[1], 2)}${step(ranked[0], 1)}${step(ranked[2], 3)}</div>
         <div class="rest-list">${ranked.slice(3).map((p, i) => `<span class="score-pill" style="--c:${p.color}"><span class="dot"></span>${i + 4}. ${esc(p.name)} <span class="pts">${p.score}</span></span>`).join("")}</div>
+        <div class="podium-join">
+          <div class="qr tiny">${qrSvg(3)}</div>
+          <div>
+            <div class="sub">Scan to join the next match</div>
+            <div class="room-code mini">${C.code}</div>
+          </div>
+        </div>
         <div class="lobby-actions">
           <button class="btn" data-act="again">Play again</button>
           <button class="btn ghost" data-act="new">New game</button>

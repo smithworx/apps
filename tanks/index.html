@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/common.css?v=5" />
+    <link rel="stylesheet" href="css/common.css?v=6" />
     <style>
       body { min-height: 100dvh; background: radial-gradient(circle at 18% 8%, rgba(249,115,22,.18), transparent 38%), radial-gradient(circle at 88% 90%, rgba(34,211,238,.14), transparent 42%), #0b1120; }
       main { max-width: 860px; margin: 0 auto; padding: 36px 20px 64px; display: grid; gap: 20px; }
@@ -40,13 +40,14 @@
           <h2>Join on your phone</h2>
           <input id="code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code" />
           <button class="btn" type="submit">Join</button>
+          <a class="btn" id="rejoin" hidden href="play.html">Rejoin last game</a>
         </form>
       </div>
 
       <div class="card">
         <h2>How to play</h2>
         <ol>
-          <li><b>Join.</b> Scan the QR code on the TV, or type the 4-letter code, pick a name and a color, then tap Ready.</li>
+          <li><b>Join.</b> Scan the QR code on the TV, including during a match. Then enter your name. Late players spawn next round.</li>
           <li><b>Practice.</b> Drive and shoot in the lobby before the match starts.</li>
           <li><b>Drive.</b> One stick drives and aims by default. Twin-stick is there if you want separate aim. Hold Fire; tap Dash.</li>
           <li><b>Ricochet.</b> Shells travel slowly and bounce off walls. Use cover, bank shots, and breakable crates.</li>
@@ -60,6 +61,15 @@
         const c = document.getElementById("code").value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
         location.href = "play.html" + (c ? "?c=" + c : "");
       });
+      try {
+        const last = JSON.parse(localStorage.getItem("tanks.play.v1"));
+        if (last && last.code) {
+          const a = document.getElementById("rejoin");
+          a.hidden = false;
+          a.href = "play.html?c=" + encodeURIComponent(last.code);
+          a.textContent = "Rejoin " + last.code + (last.name ? " as " + last.name : "");
+        }
+      } catch (e) { /* ignore */ }
     </script>
   </body>
 </html>

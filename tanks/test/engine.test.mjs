@@ -206,6 +206,7 @@ describe("hud", () => {
     assert.equal(hud.you.id, "a");
     assert.equal(hud.you.maxAmmo, Engine.MAX_AMMO);
     assert.equal(hud.you.maxLiveShells, 3);
+    assert.equal(hud.you.inArena, true);
     assert.equal(hud.phase, "countdown");
     assert.equal(hud.you.ready, false);
     assert.ok(hud.you.colorName);
@@ -357,6 +358,19 @@ describe("slower shells, spawn, teams, practice", () => {
     assert.ok(["roundEnd", "matchEnd"].includes(m.phase) || ev.some((e) => e.type === "roundEnd"));
     assert.equal(m.players.find((p) => p.id === "a").roundWins, 1);
     assert.equal(m.players.find((p) => p.id === "c").roundWins, 1);
+  });
+
+  it("lets a late player spawn on the next round", () => {
+    const m = twoPlayerMatch({ mapId: "courtyard", rounds: 3 });
+    Engine.startMatch(m);
+    skipCountdown(m);
+    Engine.addPlayer(m, { id: "c", name: "Charlie" });
+    assert.equal(m.tanks.some((t) => t.id === "c"), false);
+    m.phase = "roundEnd";
+    m.phaseTimer = 0.01;
+    Engine.step(m, 0.05);
+    assert.equal(m.phase, "countdown");
+    assert.ok(m.tanks.some((t) => t.id === "c"));
   });
 
   it("runs lobby practice without ending the round", () => {

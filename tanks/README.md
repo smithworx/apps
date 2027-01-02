@@ -7,12 +7,12 @@ Live: <https://apps.smithworx.com/tanks>
 ## Play
 
 1. On the TV or laptop, open `tv.html`, pick a mode and arena, and click **Open the lobby**.
-2. Everyone scans the QR code (or opens `play.html` and types the 4-letter code), enters a name, picks a color, and taps Ready. Lobby practice is on as soon as a tank joins.
+2. Everyone scans the QR code on the TV, including during a match, or opens `play.html` and types the 4-letter code. Enter a name, pick a color, and tap Ready. Late players join the next round. Lobby practice is on as soon as a tank joins.
 3. Press **Start match** (Space or Enter also works). You need at least two tanks.
 
 ### Controls (phone)
 
-Hold the phone **sideways**.
+Hold the phone **sideways**. The controller page stays locked at 1× zoom so two thumbs, double taps, or a pinch cannot push Fire off the screen.
 
 | Control | Action |
 |---------|--------|
@@ -47,7 +47,7 @@ Settings on the setup screen: rounds or match length, tank health, bounce count 
 
 ## How it connects
 
-- The TV page opens a [PeerJS](https://peerjs.com) room named `smithworx-tanks-<CODE>`. Phones dial that room by code. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
+- The TV page opens a [PeerJS](https://peerjs.com) room named `smithworx-tanks-<CODE>`. Phones and tablets dial that room by code. Connections use JSON so Safari on iPad can join the same way phones do. PeerJS's free public broker is used only to introduce the devices; game data then flows directly between them.
 - Everyone needs internet, but they do not have to be on the same Wi-Fi.
 - Phones that lose connection or go to sleep rejoin on their own.
 - `lib/peerjs.min.js` (PeerJS 1.5.4) and `lib/qrcode.js` (qrcode-generator 1.4.4, MIT) are vendored, so there is nothing to install.
